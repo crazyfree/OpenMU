@@ -977,5 +977,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized AddItemPriceDefinitionsPlugIn_Description text.</summary>
         public static string AddItemPriceDefinitionsPlugIn_Description => ResourceManager.GetString("AddItemPriceDefinitionsPlugIn_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized FieldMonsterSpawnsUpdatePlugInBase_Name text.</summary>
+        public static string FieldMonsterSpawnsUpdatePlugInBase_Name => ResourceManager.GetString("FieldMonsterSpawnsUpdatePlugInBase_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FieldMonsterSpawnsUpdatePlugInBase_Description text.</summary>
+        public static string FieldMonsterSpawnsUpdatePlugInBase_Description => ResourceManager.GetString("FieldMonsterSpawnsUpdatePlugInBase_Description", resourceCulture)!;
+
     }
 }
