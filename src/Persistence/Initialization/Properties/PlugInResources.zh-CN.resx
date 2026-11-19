@@ -405,4 +405,6 @@
   </data>
   <data name="FieldMonsterSpawnsUpdatePlugInBase_Name" xml:space="preserve"><value>移除地下城和失落之塔中重复的怪物刷新点</value></data>
   <data name="FieldMonsterSpawnsUpdatePlugInBase_Description" xml:space="preserve"><value>移除被重复定义的怪物刷新点：地下城 254 个（因此怪物数量是预期的两倍），失落之塔 2 个。其他刷新点保持不变。</value></data>
+  <data name="HideSkillEffectTimesPlugIn_Name" xml:space="preserve"><value>隐藏技能效果的时间</value></data>
+  <data name="HideSkillEffectTimesPlugIn_Description" xml:space="preserve"><value>关闭发送第6季数据曾为其发送持续时间的技能效果：Infinite Arrow 以及 Fire Slash 与 Beast Uppercut 的防御降低效果。原版游戏不显示技能效果的时间。它会覆盖当前设置，包括在效果时间页面上所做的设置。</value></data>
 </root>
