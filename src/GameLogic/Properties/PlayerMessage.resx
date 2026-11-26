@@ -1183,4 +1183,13 @@ Inventory Extensions: {18}</value>
   <data name="CastleSiegeInProgress" xml:space="preserve">
     <value>Castle Siege is in progress.</value>
   </data>
+  <data name="TradeZenChangeRefused" xml:space="preserve">
+    <value>You can't change the Zen of the trade, the Zen in the window would exceed your Zen limit. Cancel the trade to get it back.</value>
+  </data>
+  <data name="TradeZenLimitReached" xml:space="preserve">
+    <value>Trade cancelled: the received Zen would exceed your Zen limit.</value>
+  </data>
+  <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
+    <value>Trade cancelled: {0} can't receive that much Zen, it would exceed the Zen limit.</value>
+  </data>
 </root>

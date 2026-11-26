@@ -1183,4 +1183,13 @@ Mở rộng túi đồ: {18}</value>
   <data name="CastleSiegeInProgress" xml:space="preserve">
     <value>Công Thành Chiến đang diễn ra.</value>
   </data>
+  <data name="TradeZenChangeRefused" xml:space="preserve">
+    <value>No puedes cambiar el zen del intercambio: el zen de la ventana superaría tu límite. Cancela el intercambio para recuperarlo.</value>
+  </data>
+  <data name="TradeZenLimitReached" xml:space="preserve">
+    <value>Intercambio cancelado: el zen recibido superaría tu límite de zen.</value>
+  </data>
+  <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
+    <value>Intercambio cancelado: {0} no puede recibir tanto zen, superaría el límite de zen.</value>
+  </data>
 </root>
