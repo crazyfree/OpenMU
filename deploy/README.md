@@ -15,6 +15,8 @@ The deployment guides moved to the documentation website:
   deployment on Kubernetes, experimental; the Helm chart is in
   [kubernetes/openmu](kubernetes/openmu)
 * [Startup parameters and environment variables](../docs-website/docs/deployment/startup-parameters.md)
+* [Maintenance scripts](scripts/README.md) — e.g. wiping the players before
+  an open beta while keeping the configuration
 
 The website is built from the [docs-website](../docs-website) folder of this
 repository, so the links above work on GitHub as well.
