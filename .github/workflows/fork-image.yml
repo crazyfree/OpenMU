@@ -1,0 +1,100 @@
+# This fork's own release of the server: pushing a tag like v0.11.0-cf.1 (a release of MUnique/OpenMU plus this
+# fork's fixes, on a release/* branch) tests it and builds the all-in-one image (connect, game and chat servers and
+# admin panel) with src/Startup/Dockerfile. The image is pushed to this repository owner's GitHub container registry
+# as ghcr.io/<owner>/openmu:<version> and :latest, e.g. ghcr.io/crazyfree/openmu:0.11.0-cf.1.
+#
+# Upstream's own images go to Docker Hub as munique/openmu, see docker.yml. GitHub creates the package as private;
+# make it public in its package settings, or log in on the server with a token that may read packages.
+name: Fork server image
+
+on:
+  push:
+    tags:
+      - 'v*-cf.*'
+
+concurrency:
+  group: fork-image-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test src/MUnique.OpenMU.sln --configuration Release -p:ci=true
+
+  image:
+    name: Build and push
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Check the tag
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          # A release tag with this fork's suffix: v0.11.0-cf.1.
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-cf\.[0-9]+$ ]]; then
+            echo "::error::The tag must look like v0.11.0-cf.1, not '$TAG'."
+            exit 1
+          fi
+          # The registry needs a lower-case name.
+          echo "image=ghcr.io/${OWNER,,}/openmu" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to the GitHub container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: src
+          file: src/Startup/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.tag.outputs.image }}:${{ steps.tag.outputs.version }}
+            ${{ steps.tag.outputs.image }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.tag.outputs.version }}
+            org.opencontainers.image.description=OpenMU ${{ github.ref_name }} (all in one), built from ${{ github.repository }}
+
+      - name: Summary
+        env:
+          IMAGE: ${{ steps.tag.outputs.image }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          {
+            echo "### OpenMU image"
+            echo
+            echo "\`$IMAGE:$VERSION\` (also \`:latest\`)"
+            echo
+            echo "In docker-compose.yml: \`image: $IMAGE:$VERSION\`"
+          } >> "$GITHUB_STEP_SUMMARY"
