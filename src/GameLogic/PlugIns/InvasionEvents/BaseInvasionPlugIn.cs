@@ -108,6 +108,7 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
             monster.Initialize();
             await gameMap.AddAsync(monster).ConfigureAwait(false);
             monster.OnSpawn();
+            logger.LogInformation("Invasion monster {Monster} spawned on {Map} at {X},{Y}.", monsterDefinition.Designation, gameMap.Definition.Name, monster.Position.X, monster.Position.Y);
 
             var state = this.GetStateByGameContext(gameContext);
             state.AddMonster(monster);
