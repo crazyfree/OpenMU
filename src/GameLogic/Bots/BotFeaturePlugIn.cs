@@ -29,6 +29,18 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
     private static readonly TimeSpan StartupDelay = TimeSpan.FromSeconds(15);
 
     private static readonly TimeSpan MaintenanceInterval = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// How long a game server which doesn't generate the bots waits for a requested reset before it spawns
+    /// its share anyway. The generating server clears the flag of the shared configuration once it deleted
+    /// the old bots; a server of another process may never see that change, so it doesn't wait forever.
+    /// </summary>
+    private static readonly TimeSpan ResetWaitTimeout = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// The delay between two checks of a server which waits for a requested reset.
+    /// </summary>
+    private static readonly TimeSpan ResetWaitRetryInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PartyReformInterval = TimeSpan.FromMinutes(60);
 
     /// <summary>
@@ -81,6 +93,16 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
     public static BotConfiguration? GetConfiguration(IGameContext gameContext)
         => gameContext.FeaturePlugIns.GetPlugIn<BotFeaturePlugIn>()?.Configuration;
 
+    /// <summary>
+    /// Determines whether a game server which doesn't generate the bots still waits for a requested reset
+    /// of another game server, before it spawns its share of the population.
+    /// </summary>
+    /// <param name="waitStartedUtc">The time since which the server waits.</param>
+    /// <param name="utcNow">The current time.</param>
+    /// <returns><c>true</c>, if the server still waits; <c>false</c>, if it waited long enough.</returns>
+    public static bool IsWaitingForReset(DateTime waitStartedUtc, DateTime utcNow)
+        => utcNow - waitStartedUtc < ResetWaitTimeout;
+
     /// <inheritdoc />
     public async ValueTask ExecuteTaskAsync(GameContext gameContext)
     {
@@ -119,15 +141,25 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
             return;
         }
 
+        var postponed = false;
         try
         {
-            await this.SpawnPopulationAsync(gameContext, state, configuration).ConfigureAwait(false);
+            postponed = !await this.SpawnPopulationAsync(gameContext, state, configuration).ConfigureAwait(false);
         }
         finally
         {
-            // Like before: the startup runs once, even when parts of it failed (the errors are
-            // logged); the maintenance pass takes over from here.
-            Interlocked.Exchange(ref state.StartupState, (int)StartupPhase.Done);
+            if (postponed)
+            {
+                // Waiting for the reset of another game server: try again shortly.
+                state.NextRunUtc = DateTime.UtcNow + ResetWaitRetryInterval;
+                Interlocked.Exchange(ref state.StartupState, (int)StartupPhase.NotStarted);
+            }
+            else
+            {
+                // Like before: the startup runs once, even when parts of it failed (the errors are
+                // logged); the maintenance pass takes over from here.
+                Interlocked.Exchange(ref state.StartupState, (int)StartupPhase.Done);
+            }
         }
     }
 
@@ -270,7 +302,8 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         }
     }
 
-    private async ValueTask SpawnPopulationAsync(GameContext gameContext, ServerState state, BotConfiguration configuration)
+    /// <returns><c>false</c>, if the startup was postponed because another game server still has to reset the bots; otherwise, <c>true</c>.</returns>
+    private async ValueTask<bool> SpawnPopulationAsync(GameContext gameContext, ServerState state, BotConfiguration configuration)
     {
         var logger = gameContext.LoggerFactory.CreateLogger(this.GetType().Name);
         using var scope = logger.BeginScope(gameContext);
@@ -280,8 +313,23 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
 
         if (configuration.ResetBots && !partition.IsGenerator)
         {
-            // Not silent: the flag is set, but this server is not the one which acts on it.
-            logger.LogInformation("Reset requested: another game server of the deployment carries it out.");
+            // The generating server deletes all bot accounts. Spawning them here before that happened
+            // would leave bots running whose accounts are gone - their saves fail from then on, and
+            // they play next to the regenerated population.
+            state.ResetWaitStartedUtc ??= DateTime.UtcNow;
+            if (IsWaitingForReset(state.ResetWaitStartedUtc.Value, DateTime.UtcNow))
+            {
+                if (!state.ResetWaitLogged)
+                {
+                    // Not silent: the flag is set, but this server is not the one which acts on it.
+                    logger.LogInformation("Reset requested: another game server of the deployment carries it out; the bots of this server start afterwards.");
+                    state.ResetWaitLogged = true;
+                }
+
+                return false;
+            }
+
+            logger.LogWarning("Reset requested, but it was not carried out within {Timeout}; the bots of this server start anyway.", ResetWaitTimeout);
         }
 
         if (configuration.ResetBots && partition.IsGenerator)
@@ -386,6 +434,7 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         }
 
         this.LogBufferShortage(state, logger);
+        return true;
     }
 
     /// <summary>
@@ -725,6 +774,16 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         /// Gets or sets the time of this server's (single) startup pass.
         /// </summary>
         public DateTime NextRunUtc { get; set; } = DateTime.UtcNow + StartupDelay;
+
+        /// <summary>
+        /// Gets or sets the time since which this server waits for another game server to reset the bots.
+        /// </summary>
+        public DateTime? ResetWaitStartedUtc { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the wait for the reset of another game server was logged.
+        /// </summary>
+        public bool ResetWaitLogged { get; set; }
 
         /// <summary>
         /// Gets or sets the time of this server's next maintenance pass.
