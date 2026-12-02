@@ -4618,6 +4618,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized ResetItemCostTier_RequiredItemAmount_Name text.</summary>
         public static string ResetItemCostTier_RequiredItemAmount_Name => ResourceManager.GetString("ResetItemCostTier_RequiredItemAmount_Name", resourceCulture)!;
 
+        /// <summary>Gets the localized ResetConfiguration_RequiredLevelTiers_Name text.</summary>
+        public static string ResetConfiguration_RequiredLevelTiers_Name => ResourceManager.GetString("ResetConfiguration_RequiredLevelTiers_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ResetLevelTier_MinimumResetCount_Name text.</summary>
+        public static string ResetLevelTier_MinimumResetCount_Name => ResourceManager.GetString("ResetLevelTier_MinimumResetCount_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ResetLevelTier_RequiredLevel_Name text.</summary>
+        public static string ResetLevelTier_RequiredLevel_Name => ResourceManager.GetString("ResetLevelTier_RequiredLevel_Name", resourceCulture)!;
+
         /// <summary>Gets the localized ActorHitRecorderPlugIn_Name text.</summary>
         public static string ActorHitRecorderPlugIn_Name => ResourceManager.GetString("ActorHitRecorderPlugIn_Name", resourceCulture)!;
 
