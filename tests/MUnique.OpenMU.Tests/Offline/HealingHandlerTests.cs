@@ -6,13 +6,16 @@ namespace MUnique.OpenMU.Tests.Offline;
 
 using Moq;
 using MUnique.OpenMU.DataModel;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.MuHelper;
 using MUnique.OpenMU.GameLogic.Offline;
+using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 using MUnique.OpenMU.GameServer.RemoteView.MuHelper;
+using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Tests for <see cref="HealingHandler"/>.
@@ -20,15 +23,25 @@ using MUnique.OpenMU.GameServer.RemoteView.MuHelper;
 [TestFixture]
 public class HealingHandlerTests
 {
+    private const short ManaSkillNumber = 300;
+    private const int ManaSkillCost = 50;
+    private const float FullDurability = 3;
+
+    private static readonly byte BackpackSlot = (byte)(InventoryConstants.LastEquippableItemSlotIndex + 1);
+
     private IGameContext _gameContext = null!;
 
     /// <summary>
-    /// Sets up a fresh game context before each test.
+    /// Sets up a fresh game context before each test, with the potions of the tests drinkable.
     /// </summary>
     [SetUp]
     public void SetUp()
     {
-        this._gameContext = GameContextTestHelper.CreateGameContext();
+        this._gameContext = GameContextTestHelper.CreateGameContext(
+        [
+            new PlugInConfiguration { TypeId = typeof(SmallHealthPotionConsumeHandlerPlugIn).GUID, IsActive = true },
+            new PlugInConfiguration { TypeId = typeof(SmallManaPotionConsumeHandler).GUID, IsActive = true },
+        ]);
     }
 
     /// <summary>
@@ -70,10 +83,98 @@ public class HealingHandlerTests
         var handler = new HealingHandler(player, config);
 
         // Act
-        await handler.PerformHealthRecoveryAsync().ConfigureAwait(false);
+        await handler.PerformPotionRecoveryAsync().ConfigureAwait(false);
 
         // Assert
         Assert.That(player.Inventory?.GetItem(potion.ItemSlot), Is.Not.Null);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="HealingHandler.PerformPotionRecoveryAsync"/> drinks a health potion
+    /// when the player's HP is at or below the threshold.
+    /// </summary>
+    [Test]
+    public async ValueTask DrinksHealthPotionBelowThresholdAsync()
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = player.Attributes[Stats.MaximumHealth] * 0.3f;
+        var potion = await this.AddPotionAsync(player, ItemConstants.SmallHealingPotion, BackpackSlot).ConfigureAwait(false);
+        var handler = new HealingHandler(player, new MuHelperSettings { UseHealPotion = true, PotionThresholdPercent = 50 });
+
+        // Act
+        await handler.PerformPotionRecoveryAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(potion.Durability, Is.EqualTo(FullDurability - 1));
+    }
+
+    /// <summary>
+    /// Tests that a human's offline session drinks a mana potion when its configured skill costs more mana
+    /// than is left, like the game client does - although the human MU Helper settings have no mana potion
+    /// setting (<see cref="IMuHelperSettings.UseManaPotion"/> is <c>false</c>).
+    /// </summary>
+    [Test]
+    public async ValueTask DrinksManaPotionWhenConfiguredSkillCostsMoreManaAsync()
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        await AddManaSkillAsync(player).ConfigureAwait(false);
+        player.Attributes![Stats.CurrentMana] = ManaSkillCost - 1;
+        var potion = await this.AddPotionAsync(player, ItemConstants.SmallManaPotion, BackpackSlot).ConfigureAwait(false);
+        var handler = new HealingHandler(player, new MuHelperSettings { BasicSkillId = ManaSkillNumber });
+
+        // Act
+        await handler.PerformPotionRecoveryAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(potion.Durability, Is.EqualTo(FullDurability - 1));
+    }
+
+    /// <summary>
+    /// Tests that a human's offline session keeps its mana potions while its configured skill is affordable.
+    /// </summary>
+    [Test]
+    public async ValueTask DoesNotDrinkManaPotionWhenConfiguredSkillIsAffordableAsync()
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        await AddManaSkillAsync(player).ConfigureAwait(false);
+        player.Attributes![Stats.CurrentMana] = ManaSkillCost;
+        var potion = await this.AddPotionAsync(player, ItemConstants.SmallManaPotion, BackpackSlot).ConfigureAwait(false);
+        var handler = new HealingHandler(player, new MuHelperSettings { BasicSkillId = ManaSkillNumber });
+
+        // Act
+        await handler.PerformPotionRecoveryAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(potion.Durability, Is.EqualTo(FullDurability));
+    }
+
+    /// <summary>
+    /// Tests that the offline player doesn't drink the potions it offers in its personal store.
+    /// </summary>
+    [Test]
+    public async ValueTask DoesNotDrinkPotionOfPersonalStoreAsync()
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = player.Attributes[Stats.MaximumHealth] * 0.3f;
+        var potion = await this.AddPotionAsync(player, ItemConstants.SmallHealingPotion, InventoryConstants.FirstStoreItemSlotIndex).ConfigureAwait(false);
+        var handler = new HealingHandler(player, new MuHelperSettings { UseHealPotion = true, PotionThresholdPercent = 50 });
+
+        // Act
+        await handler.PerformPotionRecoveryAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(potion.Durability, Is.EqualTo(FullDurability));
+    }
+
+    private static async ValueTask AddManaSkillAsync(OfflinePlayer player)
+    {
+        var skill = new Persistence.BasicModel.Skill { Number = ManaSkillNumber, SkillType = SkillType.DirectHit };
+        skill.ConsumeRequirements.Add(new Persistence.BasicModel.AttributeRequirement { Attribute = Stats.CurrentMana, MinimumValue = ManaSkillCost });
+        await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
     }
 
     private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync()
@@ -81,14 +182,24 @@ public class HealingHandlerTests
         return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext).ConfigureAwait(false);
     }
 
-    private MUnique.OpenMU.DataModel.Entities.Item CreateHealthPotion()
+    private async ValueTask<MUnique.OpenMU.DataModel.Entities.Item> AddPotionAsync(OfflinePlayer player, ItemIdentifier potionKind, byte slot)
+    {
+        var potion = this.CreatePotion(potionKind);
+        potion.Durability = FullDurability;
+        await player.Inventory!.AddItemAsync(slot, potion).ConfigureAwait(false);
+        return potion;
+    }
+
+    private MUnique.OpenMU.DataModel.Entities.Item CreateHealthPotion() => this.CreatePotion(ItemConstants.SmallHealingPotion);
+
+    private MUnique.OpenMU.DataModel.Entities.Item CreatePotion(ItemIdentifier potionKind)
     {
         var definition = new Mock<MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition>();
         definition.SetupAllProperties();
         definition.Setup(d => d.BasePowerUpAttributes).Returns(new List<ItemBasePowerUpDefinition>());
         definition.Setup(d => d.PossibleItemOptions).Returns(new List<ItemOptionDefinition>());
-        definition.Object.Number = ItemConstants.SmallHealingPotion.Number!.Value;
-        definition.Object.Group = ItemConstants.SmallHealingPotion.Group;
+        definition.Object.Number = potionKind.Number!.Value;
+        definition.Object.Group = potionKind.Group;
 
         var item = new Mock<MUnique.OpenMU.DataModel.Entities.Item>();
         item.SetupAllProperties();

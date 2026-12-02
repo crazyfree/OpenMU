@@ -164,7 +164,10 @@ public sealed class MuHelperSettings : IMuHelperSettings
     public bool AutoSelectBuffs => false;
 
     /// <inheritdoc />
-    /// <remarks>The client-side MU Helper has no mana potion setting; this only exists for server-side bots.</remarks>
+    /// <remarks>
+    /// The client-side MU Helper has no mana potion setting, so a human's offline session doesn't keep a
+    /// reserve. It still drinks a mana potion when a configured skill can't be afforded, like the client.
+    /// </remarks>
     public bool UseManaPotion => false;
 
     /// <inheritdoc />

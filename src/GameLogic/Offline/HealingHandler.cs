@@ -61,7 +61,38 @@ public sealed class HealingHandler
     }
 
     /// <summary>
-    /// Performs health recovery actions for the player and their party.
+    /// Drinks a health potion when the health is at or below the potion threshold, otherwise a mana
+    /// potion when the mana is needed.
+    /// </summary>
+    /// <remarks>
+    /// Like the client's MU Helper, which drinks its potion first on every tick, this is called on every
+    /// tick before anything that can wait - also while a skill cooldown holds back the other actions.
+    /// The mana potion is drunk when a configured attack skill costs more mana than is left, which is
+    /// what the client does when a skill can't be afforded. Without it, a caster would stand idle once
+    /// its mana ran out, until the monsters around it killed it.
+    /// One potion per call: they share the potion cooldown, so a second one would be refused anyway.
+    /// </remarks>
+    public async ValueTask PerformPotionRecoveryAsync()
+    {
+        if (this._config is null || this._player.Attributes is null)
+        {
+            return;
+        }
+
+        if (this._config.UseHealPotion && this.IsHealthBelowThreshold(this._player, this._config.PotionThresholdPercent))
+        {
+            await this.UseHealthPotionAsync().ConfigureAwait(false);
+            return;
+        }
+
+        if (this.IsManaPotionNeeded())
+        {
+            await this.UsePotionAsync(ManaPotionPriority).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Casts the heal skill for the player and their party.
     /// </summary>
     public async ValueTask PerformHealthRecoveryAsync()
     {
@@ -75,31 +106,47 @@ public sealed class HealingHandler
         await this.PerformPartyHealingAsync().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Determines whether the slot belongs to the backpack (including its extensions) - not to the
+    /// equipment and not to the personal store, whose items are up for sale.
+    /// </summary>
+    private static bool IsBackpackSlot(byte slot)
+        => slot > InventoryConstants.LastEquippableItemSlotIndex
+           && slot < InventoryConstants.FirstStoreItemSlotIndex;
+
     private async ValueTask PerformSelfHealingAsync()
     {
-        if (this.IsHealthBelowThreshold(this._player, this._config!.HealThresholdPercent))
+        if (!this._config!.AutoHeal || !this.IsHealthBelowThreshold(this._player, this._config.HealThresholdPercent))
         {
-            var healSkill = this.FindSkillByType(SkillType.Regeneration);
-            if (healSkill is not null && this._config.AutoHeal)
-            {
-                await this._player.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(
-                    p => p.ShowSkillAnimationAsync(this._player, this._player, healSkill.Skill!, true),
-                    includeThis: true).ConfigureAwait(false);
-                await this._player.ApplyRegenerationAsync(this._player, healSkill).ConfigureAwait(false);
-                return;
-            }
-        }
-
-        if (this._config!.UseHealPotion && this.IsHealthBelowThreshold(this._player, this._config.PotionThresholdPercent))
-        {
-            await this.UseHealthPotionAsync().ConfigureAwait(false);
             return;
         }
 
-        if (this._config.UseManaPotion && this.IsManaBelowThreshold())
+        if (this.FindSkillByType(SkillType.Regeneration) is { } healSkill)
         {
-            await this.UsePotionAsync(ManaPotionPriority).ConfigureAwait(false);
+            await this._player.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(
+                p => p.ShowSkillAnimationAsync(this._player, this._player, healSkill.Skill!, true),
+                includeThis: true).ConfigureAwait(false);
+            await this._player.ApplyRegenerationAsync(this._player, healSkill).ConfigureAwait(false);
         }
+    }
+
+    private bool IsManaPotionNeeded()
+    {
+        if (this._config!.UseManaPotion && this.IsManaBelowThreshold())
+        {
+            return true;
+        }
+
+        return this.IsConfiguredAttackSkillShortOfMana(this._config.BasicSkillId)
+               || this.IsConfiguredAttackSkillShortOfMana(this._config.ActivationSkill1Id)
+               || this.IsConfiguredAttackSkillShortOfMana(this._config.ActivationSkill2Id);
+    }
+
+    private bool IsConfiguredAttackSkillShortOfMana(int skillId)
+    {
+        return skillId > 0
+               && this._player.SkillList?.GetSkill((ushort)skillId) is { } skillEntry
+               && !this._player.HasEnoughMana(skillEntry);
     }
 
     private bool IsManaBelowThreshold()
@@ -174,7 +221,8 @@ public sealed class HealingHandler
         foreach (var identifier in priority)
         {
             var potion = this._player.Inventory.Items
-                .FirstOrDefault(i => i.Definition?.Group == identifier.Group
+                .FirstOrDefault(i => IsBackpackSlot(i.ItemSlot)
+                                     && i.Definition?.Group == identifier.Group
                                      && i.Definition.Number == identifier.Number);
             if (potion is not null)
             {

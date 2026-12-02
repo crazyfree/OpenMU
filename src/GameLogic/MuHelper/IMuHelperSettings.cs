@@ -177,9 +177,13 @@ public interface IMuHelperSettings
     bool AutoSelectBuffs { get; }
 
     /// <summary>
-    /// Gets a value indicating whether to drink a mana potion when mana runs low, so casters can keep
-    /// casting. There is no client-side MU Helper setting for this; it is used by server-side bots.
+    /// Gets a value indicating whether to drink a mana potion as soon as mana runs low, so casters keep
+    /// a reserve. There is no client-side MU Helper setting for this; it is used by server-side bots.
     /// </summary>
+    /// <remarks>
+    /// Independent of this, a mana potion is always drunk when a configured attack skill costs more mana
+    /// than is left, as the game client does (see <see cref="Offline.HealingHandler.PerformPotionRecoveryAsync"/>).
+    /// </remarks>
     bool UseManaPotion { get; }
 
     /// <summary>

@@ -193,12 +193,16 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
         await this._repairHandler.PerformRepairsAsync().ConfigureAwait(false);
         await this._petHandler.CheckPetDurabilityAsync().ConfigureAwait(false);
 
+        // Potions never wait behind actions that can, like in CMuHelper::Work() - not even behind the
+        // skill cooldown below, which would let a character run dry between two of its attacks.
+        await this._healingHandler.PerformPotionRecoveryAsync().ConfigureAwait(false);
+
         if (this.IsOnSkillCooldown())
         {
             return;
         }
 
-        // CMuHelper::Work() order: Buff → RecoverHealth → ObtainItem → Regroup → Attack.
+        // CMuHelper::Work() order: Potion → Buff → RecoverHealth → ObtainItem → Regroup → Attack.
         if (!await this._buffHandler.PerformBuffsAsync().ConfigureAwait(false))
         {
             return;

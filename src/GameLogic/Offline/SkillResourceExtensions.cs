@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic.Offline;
 
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic.Attributes;
 
 /// <summary>
 /// Extensions to check the resources of a player for a skill, without consuming them.
@@ -35,5 +36,24 @@ internal static class SkillResourceExtensions
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Checks that the player has enough mana to cast the skill. Unlike <see cref="HasEnoughResources"/>,
+    /// it ignores the ability (AG), which no potion restores.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="skillEntry">The skill entry.</param>
+    /// <returns><c>true</c>, if the player has enough mana to cast the skill.</returns>
+    internal static bool HasEnoughMana(this Player player, SkillEntry skillEntry)
+    {
+        if (skillEntry.Skill is not { } skill || player.Attributes is not { } attributes)
+        {
+            return true;
+        }
+
+        return skill.ConsumeRequirements
+            .Where(requirement => requirement.Attribute == Stats.CurrentMana)
+            .All(requirement => attributes[Stats.CurrentMana] >= player.GetRequiredValue(requirement, skillEntry));
     }
 }
