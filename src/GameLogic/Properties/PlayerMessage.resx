@@ -1168,4 +1168,19 @@ Inventory Extensions: {18}</value>
   <data name="MapIsNotActive" xml:space="preserve">
     <value>This map is not available.</value>
   </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>Castle Siege starts in {0} minute(s).</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>Castle Siege guild registration is open.</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>Castle Siege mark registration is open.</value>
+  </data>
+  <data name="CastleSiegePreparationsInProgress" xml:space="preserve">
+    <value>Castle Siege preparations are in progress.</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>Castle Siege is in progress.</value>
+  </data>
 </root>

@@ -1168,4 +1168,19 @@ Mở rộng túi đồ: {18}</value>
   <data name="MapIsNotActive" xml:space="preserve">
     <value>Bản đồ này hiện không khả dụng.</value>
   </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>Công Thành Chiến sẽ bắt đầu sau {0} phút.</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>Đã mở đăng ký bang hội tham gia Công Thành Chiến.</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>Đã mở nộp Dấu Hiệu Chúa Tể cho Công Thành Chiến.</value>
+  </data>
+  <data name="CastleSiegePreparationsInProgress" xml:space="preserve">
+    <value>Công Thành Chiến đang trong giai đoạn chuẩn bị.</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>Công Thành Chiến đang diễn ra.</value>
+  </data>
 </root>

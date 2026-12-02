@@ -1015,4 +1015,19 @@ Inventarerweiterungen: {18}</value>
   <data name="MapIsNotActive" xml:space="preserve">
     <value>Diese Karte ist nicht verfügbar.</value>
   </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>Die Burgbelagerung beginnt in {0} Minute(n).</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>Die Gildenanmeldung zur Burgbelagerung ist geöffnet.</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>Die Abgabe der Zeichen zur Burgbelagerung ist geöffnet.</value>
+  </data>
+  <data name="CastleSiegePreparationsInProgress" xml:space="preserve">
+    <value>Die Vorbereitungen zur Burgbelagerung laufen.</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>Die Burgbelagerung ist im Gange.</value>
+  </data>
 </root>

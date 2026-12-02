@@ -1168,4 +1168,19 @@ Extensões de inventário: {18}</value>
   <data name="MiniGameTicketRequired" xml:space="preserve">
     <value>Você precisa de um ingresso para entrar neste evento.</value>
   </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>O Cerco ao Castelo começa em {0} minuto(s).</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>As inscrições de guildas para o Cerco ao Castelo estão abertas.</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>O registro de marcas para o Cerco ao Castelo está aberto.</value>
+  </data>
+  <data name="CastleSiegePreparationsInProgress" xml:space="preserve">
+    <value>Os preparativos para o Cerco ao Castelo estão em andamento.</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>O Cerco ao Castelo está em andamento.</value>
+  </data>
 </root>
