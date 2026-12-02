@@ -1388,6 +1388,12 @@
   <data name="WhiteWizardInvasionPlugIn_Description" xml:space="preserve"><value>Enables the White Wizard Invasion feature.</value></data>
   <data name="ItemRegistrationConfiguration_Rules_Name" xml:space="preserve"><value>NPC Registration Rules</value></data>
   <data name="ItemRegistrationConfiguration_Rules_Description" xml:space="preserve"><value>Configure item registration rules for different NPCs.</value></data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve"><value>Item Registration</value></data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve"><value>Configures at which NPCs players register items, e.g. Renas at the Golden Archer, which items are accepted and which character attribute counts them.</value></data>
+  <data name="ItemRegistrationNpcTalkPlugIn_Name" xml:space="preserve"><value>Item Registration NPC Dialog</value></data>
+  <data name="ItemRegistrationNpcTalkPlugIn_Description" xml:space="preserve"><value>Opens the item registration window when a player talks to an NPC which has an item registration rule.</value></data>
+  <data name="GoldenArcherRegistrationStrategy_Name" xml:space="preserve"><value>Golden Archer Item Registration</value></data>
+  <data name="GoldenArcherRegistrationStrategy_Description" xml:space="preserve"><value>Registers items at the Golden Archer (NPC 236) and counts them as registered Renas of the character.</value></data>
   <data name="NpcItemRegistrationRule_NpcNumber_Name" xml:space="preserve"><value>NPC Number</value></data>
   <data name="NpcItemRegistrationRule_NpcNumber_Description" xml:space="preserve"><value>The NPC definition number (e.g. 236 for Golden Archer).</value></data>
   <data name="NpcItemRegistrationRule_AcceptedItemGroup_Name" xml:space="preserve"><value>Accepted Item Group</value></data>

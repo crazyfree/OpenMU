@@ -17,6 +17,7 @@ using MUnique.OpenMU.PlugIns;
 /// The default implementation of the <see cref="IItemRegistrationResultPlugIn"/> which is forwarding everything to the game client with specific data packets.
 /// </summary>
 [PlugIn]
+[Display(Name = nameof(PlugInResources.ItemRegistrationResultPlugIn_Name), Description = nameof(PlugInResources.ItemRegistrationResultPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("4A1B2C3D-4E5F-6A7B-8C9D-0E1F2A3B4C5D")]
 public class ItemRegistrationResultPlugIn : IItemRegistrationResultPlugIn
 {

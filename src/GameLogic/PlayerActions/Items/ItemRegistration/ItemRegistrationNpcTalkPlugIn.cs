@@ -17,6 +17,7 @@ using MUnique.OpenMU.PlugIns;
 /// </summary>
 [Guid("F0C60C89-6F12-40DB-A24F-418E6DE04300")]
 [PlugIn]
+[Display(Name = nameof(PlugInResources.ItemRegistrationNpcTalkPlugIn_Name), Description = nameof(PlugInResources.ItemRegistrationNpcTalkPlugIn_Description), ResourceType = typeof(PlugInResources))]
 public class ItemRegistrationNpcTalkPlugIn : IPlayerTalkToNpcPlugIn
 {
     /// <inheritdoc />

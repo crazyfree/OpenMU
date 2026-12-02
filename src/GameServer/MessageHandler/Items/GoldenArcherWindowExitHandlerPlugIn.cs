@@ -18,6 +18,7 @@ using MUnique.OpenMU.PlugIns;
 /// Handler for Golden Archer exit dialog packets (0x97).
 /// </summary>
 [PlugIn]
+[Display(Name = nameof(PlugInResources.GoldenArcherWindowExitHandlerPlugIn_Name), Description = nameof(PlugInResources.GoldenArcherWindowExitHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("ED982BA5-39A0-449D-BB11-4BD31C77926A")]
 [MinimumClient(0, 90, ClientLanguage.Invariant)]
 internal class GoldenArcherWindowExitHandlerPlugIn : IPacketHandlerPlugIn

@@ -1405,6 +1405,24 @@
   <data name="ItemRegistrationConfiguration_Rules_Description" xml:space="preserve">
     <value>配置不同 NPC 接收物品登记的规则。</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>物品登记</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置玩家可以在哪些NPC处登记物品（例如在黄金弓箭手处登记Rena）、接受哪些物品以及由哪个角色属性计数。</value>
+  </data>
+  <data name="ItemRegistrationNpcTalkPlugIn_Name" xml:space="preserve">
+    <value>物品登记NPC对话</value>
+  </data>
+  <data name="ItemRegistrationNpcTalkPlugIn_Description" xml:space="preserve">
+    <value>玩家与配置了物品登记规则的NPC对话时，打开物品登记窗口。</value>
+  </data>
+  <data name="GoldenArcherRegistrationStrategy_Name" xml:space="preserve">
+    <value>黄金弓箭手物品登记</value>
+  </data>
+  <data name="GoldenArcherRegistrationStrategy_Description" xml:space="preserve">
+    <value>在黄金弓箭手（NPC 236）处登记物品，并计入角色已登记的Rena数量。</value>
+  </data>
   <data name="NpcItemRegistrationRule_NpcNumber_Name" xml:space="preserve">
     <value>NPC 编号</value>
   </data>

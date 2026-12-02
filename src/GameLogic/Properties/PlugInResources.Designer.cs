@@ -4513,6 +4513,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized ItemRegistrationConfiguration_Rules_Description text.</summary>
         public static string ItemRegistrationConfiguration_Rules_Description => ResourceManager.GetString("ItemRegistrationConfiguration_Rules_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized ItemRegistrationFeaturePlugIn_Name text.</summary>
+        public static string ItemRegistrationFeaturePlugIn_Name => ResourceManager.GetString("ItemRegistrationFeaturePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ItemRegistrationFeaturePlugIn_Description text.</summary>
+        public static string ItemRegistrationFeaturePlugIn_Description => ResourceManager.GetString("ItemRegistrationFeaturePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ItemRegistrationNpcTalkPlugIn_Name text.</summary>
+        public static string ItemRegistrationNpcTalkPlugIn_Name => ResourceManager.GetString("ItemRegistrationNpcTalkPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ItemRegistrationNpcTalkPlugIn_Description text.</summary>
+        public static string ItemRegistrationNpcTalkPlugIn_Description => ResourceManager.GetString("ItemRegistrationNpcTalkPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized GoldenArcherRegistrationStrategy_Name text.</summary>
+        public static string GoldenArcherRegistrationStrategy_Name => ResourceManager.GetString("GoldenArcherRegistrationStrategy_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized GoldenArcherRegistrationStrategy_Description text.</summary>
+        public static string GoldenArcherRegistrationStrategy_Description => ResourceManager.GetString("GoldenArcherRegistrationStrategy_Description", resourceCulture)!;
+
         /// <summary>Gets the localized NpcItemRegistrationRule_NpcNumber_Name text.</summary>
         public static string NpcItemRegistrationRule_NpcNumber_Name => ResourceManager.GetString("NpcItemRegistrationRule_NpcNumber_Name", resourceCulture)!;
 

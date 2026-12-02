@@ -1470,6 +1470,24 @@
   <data name="ItemRegistrationConfiguration_Rules_Description" xml:space="preserve">
     <value>Konfiguriert die Regeln der Gegenstandsregistrierung für verschiedene NPCs.</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>Gegenstandsregistrierung</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguriert, bei welchen NPCs Spieler Gegenstände registrieren, z.B. Renas beim Golden Archer, welche Gegenstände angenommen werden und welches Charakterattribut sie zählt.</value>
+  </data>
+  <data name="ItemRegistrationNpcTalkPlugIn_Name" xml:space="preserve">
+    <value>NPC-Dialog der Gegenstandsregistrierung</value>
+  </data>
+  <data name="ItemRegistrationNpcTalkPlugIn_Description" xml:space="preserve">
+    <value>Öffnet das Fenster der Gegenstandsregistrierung, wenn ein Spieler mit einem NPC spricht, für den eine Registrierungsregel existiert.</value>
+  </data>
+  <data name="GoldenArcherRegistrationStrategy_Name" xml:space="preserve">
+    <value>Gegenstandsregistrierung beim Golden Archer</value>
+  </data>
+  <data name="GoldenArcherRegistrationStrategy_Description" xml:space="preserve">
+    <value>Registriert Gegenstände beim Golden Archer (NPC 236) und zählt sie als registrierte Renas des Charakters.</value>
+  </data>
   <data name="NpcItemRegistrationRule_NpcNumber_Name" xml:space="preserve">
     <value>NPC-Nummer</value>
   </data>

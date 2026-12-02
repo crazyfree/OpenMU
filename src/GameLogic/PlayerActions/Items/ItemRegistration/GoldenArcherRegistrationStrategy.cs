@@ -16,6 +16,7 @@ using MUnique.OpenMU.PlugIns;
 /// </summary>
 [Guid("43A3B5CA-9E4B-4E3F-8C7F-854BC50E0C49")]
 [PlugIn]
+[Display(Name = nameof(PlugInResources.GoldenArcherRegistrationStrategy_Name), Description = nameof(PlugInResources.GoldenArcherRegistrationStrategy_Description), ResourceType = typeof(PlugInResources))]
 public class GoldenArcherRegistrationStrategy : BaseItemRegistrationStrategy
 {
     /// <inheritdoc />

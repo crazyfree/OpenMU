@@ -18,6 +18,7 @@ using MUnique.OpenMU.PlugIns;
 /// Handler for the Golden Archer registration window.
 /// </summary>
 [PlugIn]
+[Display(Name = nameof(PlugInResources.GoldenArcherWindowHandlerPlugIn_Name), Description = nameof(PlugInResources.GoldenArcherWindowHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("F68AFB2B-CEE0-420E-89F2-30694045ED45")]
 [MinimumClient(0, 90, ClientLanguage.Invariant)]
 internal class GoldenArcherWindowHandlerPlugIn : IPacketHandlerPlugIn

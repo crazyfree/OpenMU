@@ -2526,4 +2526,22 @@
   <data name="ShowItemCraftingPreviewExtendedPlugIn_Description" xml:space="preserve">
     <value>IShowItemCraftingPreviewPlugIn 的扩展实现，通过特定数据包将所有内容转发到游戏客户端。</value>
   </data>
+  <data name="GoldenArcherWindowHandlerPlugIn_Name" xml:space="preserve">
+    <value>黄金弓箭手登记处理器</value>
+  </data>
+  <data name="GoldenArcherWindowHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理在黄金弓箭手处登记物品的请求。</value>
+  </data>
+  <data name="GoldenArcherWindowExitHandlerPlugIn_Name" xml:space="preserve">
+    <value>黄金弓箭手窗口关闭处理器</value>
+  </data>
+  <data name="GoldenArcherWindowExitHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理关闭黄金弓箭手登记窗口。</value>
+  </data>
+  <data name="ItemRegistrationResultPlugIn_Name" xml:space="preserve">
+    <value>物品登记结果</value>
+  </data>
+  <data name="ItemRegistrationResultPlugIn_Description" xml:space="preserve">
+    <value>IItemRegistrationResultPlugIn 的默认实现，通过特定数据包将所有内容转发给游戏客户端。</value>
+  </data>
 </root>

@@ -8017,5 +8017,23 @@ namespace MUnique.OpenMU.GameServer.Properties {
 
         /// <summary>Gets the localized PingHandlerPlugIn_Description text.</summary>
         public static string PingHandlerPlugIn_Description => ResourceManager.GetString("PingHandlerPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized GoldenArcherWindowHandlerPlugIn_Name text.</summary>
+        public static string GoldenArcherWindowHandlerPlugIn_Name => ResourceManager.GetString("GoldenArcherWindowHandlerPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized GoldenArcherWindowHandlerPlugIn_Description text.</summary>
+        public static string GoldenArcherWindowHandlerPlugIn_Description => ResourceManager.GetString("GoldenArcherWindowHandlerPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized GoldenArcherWindowExitHandlerPlugIn_Name text.</summary>
+        public static string GoldenArcherWindowExitHandlerPlugIn_Name => ResourceManager.GetString("GoldenArcherWindowExitHandlerPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized GoldenArcherWindowExitHandlerPlugIn_Description text.</summary>
+        public static string GoldenArcherWindowExitHandlerPlugIn_Description => ResourceManager.GetString("GoldenArcherWindowExitHandlerPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ItemRegistrationResultPlugIn_Name text.</summary>
+        public static string ItemRegistrationResultPlugIn_Name => ResourceManager.GetString("ItemRegistrationResultPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ItemRegistrationResultPlugIn_Description text.</summary>
+        public static string ItemRegistrationResultPlugIn_Description => ResourceManager.GetString("ItemRegistrationResultPlugIn_Description", resourceCulture)!;
     }
 }

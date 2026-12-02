@@ -2771,4 +2771,22 @@
   <data name="ShowItemCraftingPreviewExtendedPlugIn_Description" xml:space="preserve">
     <value>The extended implementation of the IShowItemCraftingPreviewPlugIn which is forwarding everything to the game client with specific data packets.</value>
   </data>
+  <data name="GoldenArcherWindowHandlerPlugIn_Name" xml:space="preserve">
+    <value>Golden Archer Registration Handler</value>
+  </data>
+  <data name="GoldenArcherWindowHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for the request to register an item at the Golden Archer.</value>
+  </data>
+  <data name="GoldenArcherWindowExitHandlerPlugIn_Name" xml:space="preserve">
+    <value>Golden Archer Window Exit Handler</value>
+  </data>
+  <data name="GoldenArcherWindowExitHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for closing the Golden Archer registration window.</value>
+  </data>
+  <data name="ItemRegistrationResultPlugIn_Name" xml:space="preserve">
+    <value>Item Registration Result</value>
+  </data>
+  <data name="ItemRegistrationResultPlugIn_Description" xml:space="preserve">
+    <value>The default implementation of the IItemRegistrationResultPlugIn which is forwarding everything to the game client with specific data packets.</value>
+  </data>
 </root>
