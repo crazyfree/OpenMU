@@ -2,7 +2,9 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base
 WORKDIR /app
 
 # tzdata provides the IANA time zones (e.g. America/Argentina/Buenos_Aires) for the server time zone setting.
-RUN apk add --no-cache icu-libs tzdata
+# icu-libs alone only brings the data of English, icu-data-full the one of all other languages.
+# Without it, e.g. an account language of "vi" isn't found at login and the player gets English texts.
+RUN apk add --no-cache icu-libs icu-data-full tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 EXPOSE 8080

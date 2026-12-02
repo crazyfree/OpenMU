@@ -4,7 +4,9 @@ WORKDIR /app
 # OpenMU uses localized texts, which require the culture data of ICU.
 # The alpine images don't contain it and run in the globalization-invariant mode by default.
 # tzdata provides the IANA time zones (e.g. Europe/Berlin), which the alpine images don't contain either.
-RUN apk add --no-cache icu-libs tzdata
+# icu-libs alone only brings the data of English, icu-data-full the one of all other languages.
+# Without it, e.g. an account language of "vi" isn't found at login and the player gets English texts.
+RUN apk add --no-cache icu-libs icu-data-full tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 EXPOSE 8080
 
