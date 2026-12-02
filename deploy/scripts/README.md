@@ -3,20 +3,27 @@
 SQL scripts for server operators. Run them against the OpenMU database
 (PostgreSQL) with the game server stopped, and back up the database first.
 
-## Wipe the players, keep the configuration
+## Wipe the characters, keep the accounts and the configuration
 
-[wipe-players.sql](wipe-players.sql) removes all accounts and everything which
-belongs to them — characters, items, vaults, guilds, friends, letters, rankings,
-gens and castle siege registrations — for example before the open beta of a
-server. The game configuration stays as it is: maps, monsters, NPC shops, quest
-rewards, drops, plugin settings, the admin panel users and the news.
+[wipe-players.sql](wipe-players.sql) gives every player a fresh start, for example
+before the open beta of a server:
+
+* **Deleted:** all characters with everything which belongs to them (items,
+  skills, quests, …), the items in the account vaults, the character classes the
+  accounts unlocked, guilds, friends, letters, rankings, gens and castle siege
+  registrations. Bot accounts are deleted completely; the bot feature generates
+  them again at the next start.
+* **Kept:** the accounts — login, password, e-mail, state, language, cash shop
+  coins and storage — so the players log in as before and create new characters.
+  The game configuration stays as it is, too: maps, monsters, NPC shops, quest
+  rewards, drops, plugin settings, the admin panel users and the news.
 
 Unlike the `-reinit` startup parameter or the reset on the setup page of the admin
 panel, it doesn't recreate the configuration from the default data, so your
 changes to it are kept.
 
-Accounts to keep, e.g. the one of a game master, are listed by login name at the
-top of the script:
+Accounts which keep their characters and vault items, e.g. the one of a game
+master, are listed by login name at the top of the script:
 
 ```sql
 SELECT "Id" FROM data."Account" WHERE "LoginName" IN ('leogm');
