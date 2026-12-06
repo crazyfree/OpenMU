@@ -28,8 +28,8 @@ Rules:
 * A fix which isn't specific to this server goes upstream, too: commit it on the release branch, cherry-pick it
   onto a `fix/...` branch from upstream `master`, open the pull request and add its number to the commit on the
   release branch before pushing: `git commit --amend --no-edit --trailer "Upstream-PR: MUnique/OpenMU#<n>"`.
-* A commit which is already pushed can't get a trailer anymore. Its upstream equivalent goes into
-  [fork-equivalents.cfg](fork-equivalents.cfg) instead.
+* A commit which is already pushed can't get a trailer anymore. Its upstream equivalent, or the number of its
+  pull request (`#<n>`), goes into [fork-equivalents.cfg](fork-equivalents.cfg) instead.
 
 ## Moving to a new upstream release
 

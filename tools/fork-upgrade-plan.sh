@@ -50,6 +50,12 @@ for commit in $(git rev-list --reverse --no-merges "$old_base..$branch"); do
         equivalent=$(awk -v c="$commit" '$1 !~ /^#/ && NF >= 2 && index(c, $1) == 1 { print $2; exit }' "$equivalents")
     fi
 
+    # An entry of docs/fork-equivalents.cfg can name the upstream pull request instead: #<number>.
+    if [[ "$equivalent" =~ ^#([0-9]+)$ ]]; then
+        pr=${pr:-${BASH_REMATCH[1]}}
+        equivalent=""
+    fi
+
     if [ -n "$picked" ]; then
         if is_in_new_base "$picked"; then verdict=DROP; reason="upstream ${picked:0:9}"; else verdict=KEEP; reason="upstream ${picked:0:9} is not in $new_base"; fi
     elif grep -qx "$commit" <<<"$identical"; then
