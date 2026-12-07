@@ -112,6 +112,45 @@ public class StorageTest
         Assert.That(storage.FreeSlots.Contains((byte)(12 + (7 * 8))), Is.True);
     }
 
+    /// <summary>
+    /// Tests that taking all items of another storage gives them all back when one of them doesn't fit,
+    /// and leaves the items of the storage alone, even one at the slot which the item had in the other storage.
+    /// </summary>
+    [Test]
+    public async ValueTask TakeAllGivesItemsBackWhenOneDoesNotFitAsync()
+    {
+        var storage = new Storage(12 + 64, 12, 0, this.CreateItemStorage()) as IStorage;
+        var items = await this.FillAsync(storage, 12, 12 + 63).ConfigureAwait(false);
+        var otherStorage = new Storage(32, 0, 0, this.CreateItemStorage()) as IStorage;
+        var fitting = this.GetItem(1, 1);
+        var notFitting = this.GetItem(1, 1);
+        Assert.That(await otherStorage.AddItemAsync(0, fitting).ConfigureAwait(false), Is.True);
+        Assert.That(await otherStorage.AddItemAsync(13, notFitting).ConfigureAwait(false), Is.True);
+        var freeSlots = storage.FreeSlots.ToList();
+
+        var result = await storage.TryTakeAllAsync(otherStorage).ConfigureAwait(false);
+
+        Assert.That(result, Is.False);
+        Assert.That(storage.Items, Is.EquivalentTo(items.Values));
+        Assert.That(storage.GetItem(13), Is.SameAs(items[13]));
+        Assert.That(storage.FreeSlots, Is.EqualTo(freeSlots));
+        Assert.That(otherStorage.GetItem(0), Is.SameAs(fitting));
+        Assert.That(otherStorage.GetItem(13), Is.SameAs(notFitting));
+    }
+
+    private async ValueTask<Dictionary<byte, Item>> FillAsync(IStorage storage, int firstSlot, int endSlot)
+    {
+        var items = new Dictionary<byte, Item>();
+        for (var slot = (byte)firstSlot; slot < endSlot; slot++)
+        {
+            var item = this.GetItem(1, 1);
+            Assert.That(await storage.AddItemAsync(slot, item).ConfigureAwait(false), Is.True);
+            items[slot] = item;
+        }
+
+        return items;
+    }
+
     private ItemDefinition GetItemDefintion(byte width, byte heigth)
     {
         var itemDefinition = new ItemDefinition
