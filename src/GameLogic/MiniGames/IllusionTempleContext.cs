@@ -977,9 +977,10 @@ public sealed class IllusionTempleContext : MiniGameContext
             return;
         }
 
-        var droppedItem = new DroppedItem(relicItem, player.Position, map, player);
-        await map.AddAsync(droppedItem).ConfigureAwait(false);
         await player.Inventory!.RemoveItemAsync(relicItem).ConfigureAwait(false);
+        var (itemToDrop, wasPersisted) = player.ReleaseItemForDrop(relicItem);
+        var droppedItem = new DroppedItem(itemToDrop, player.Position, map, player, null, wasPersisted);
+        await map.AddAsync(droppedItem).ConfigureAwait(false);
         await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(relicItem.ItemSlot, true)).ConfigureAwait(false);
     }
 
