@@ -92,6 +92,23 @@ public class BasicModelConverterTests
         Assert.That(converted.Boost.ConstantValue.AggregateType, Is.EqualTo(AggregateType.Multiplicate));
     }
 
+    /// <summary>
+    /// Tests that the player limits of a mini game are converted, so that a backup or download of the
+    /// configuration keeps them.
+    /// </summary>
+    [Test]
+    public void MiniGamePlayerLimitsAreConverted()
+    {
+        var configuration = new GameConfiguration();
+        configuration.MiniGameDefinitions.Add(new MiniGameDefinition { MinimumPlayerCount = 2, MaximumPlayerCount = 10 });
+
+        var converted = Convert<BasicModel.GameConfiguration>(configuration);
+
+        var miniGame = converted.MiniGameDefinitions.Single();
+        Assert.That(miniGame.MinimumPlayerCount, Is.EqualTo(2));
+        Assert.That(miniGame.MaximumPlayerCount, Is.EqualTo(10));
+    }
+
     private static T Convert<T>(object source)
         where T : class
     {
