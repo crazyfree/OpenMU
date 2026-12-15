@@ -120,11 +120,12 @@ internal sealed class PlayerSummon
     /// Moves the summon to the specified gate, when the player is placed there.
     /// </summary>
     /// <param name="gate">The gate.</param>
-    public void PlaceAtGate(ExitGate gate)
+    /// <param name="terrain">The terrain of the map of the gate; <c>null</c>, if it isn't known.</param>
+    public void PlaceAtGate(ExitGate gate, GameMapTerrain? terrain)
     {
         if (this.AliveMonster is { } summon)
         {
-            summon.Position = gate.GetRandomPoint();
+            summon.Position = gate.GetRandomWalkablePoint(terrain);
             summon.Rotation = gate.Direction;
         }
     }

@@ -87,10 +87,12 @@ public static class CharacterInitialization
         }
 
         character.CurrentMap = characterClass.HomeMap;
-        if (character.CurrentMap?.ExitGates.Where(g => g.IsSpawnGate).SelectRandom() is { } spawnGate)
+        if (character.CurrentMap is { } homeMap && homeMap.ExitGates.Where(g => g.IsSpawnGate).SelectRandom() is { } spawnGate)
         {
-            character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2);
-            character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2);
+            // The new character enters the game here without a map change, so it has to be walkable already.
+            var landingPoint = spawnGate.GetRandomWalkablePoint(new GameMapTerrain(homeMap));
+            character.PositionX = landingPoint.X;
+            character.PositionY = landingPoint.Y;
         }
 
         character.Inventory ??= context.CreateNew<ItemStorage>();

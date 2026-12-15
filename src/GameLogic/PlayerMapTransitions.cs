@@ -353,7 +353,8 @@ internal sealed class PlayerMapTransitions
             return;
         }
 
-        var landingPoint = gate.GetRandomPoint();
+        var terrain = await this.GetTerrainAsync(gate.Map).ConfigureAwait(false);
+        var landingPoint = gate.GetRandomWalkablePoint(terrain);
         character.PositionX = landingPoint.X;
         character.PositionY = landingPoint.Y;
         character.CurrentMap = gate.Map;
@@ -361,7 +362,28 @@ internal sealed class PlayerMapTransitions
 
         await this._movement.ResetMovementStateAsync().ConfigureAwait(false);
 
-        this._summon.PlaceAtGate(gate);
+        this._summon.PlaceAtGate(gate, terrain);
+    }
+
+    /// <summary>
+    /// Gets the terrain of the map which the player enters, to select a walkable landing point.
+    /// </summary>
+    /// <param name="mapDefinition">The definition of the map.</param>
+    /// <returns>
+    /// The terrain of the hosted map, which includes runtime changes (e.g. the castle siege gates);
+    /// the terrain of the map definition, if this game server doesn't host the map (yet);
+    /// or <c>null</c>, if the map is unknown.
+    /// </returns>
+    private async ValueTask<GameMapTerrain?> GetTerrainAsync(GameMapDefinition? mapDefinition)
+    {
+        if (mapDefinition is null)
+        {
+            return null;
+        }
+
+        // A mini game runs on its own instance of the map, but with the terrain of the same definition.
+        var map = await this._player.GameContext.GetMapAsync((ushort)mapDefinition.Number, false).ConfigureAwait(false);
+        return map?.Terrain ?? new GameMapTerrain(mapDefinition);
     }
 
     /// <summary>

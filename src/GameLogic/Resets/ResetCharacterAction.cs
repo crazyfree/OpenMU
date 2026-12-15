@@ -91,7 +91,7 @@ public class ResetCharacterAction
             if (homeGate is not null)
             {
                 // The character enters the game at its saved position at the next selection.
-                this.SetPosition(homeGate);
+                await this.SetPositionAsync(homeGate).ConfigureAwait(false);
             }
 
             await this._logoutAction.LogoutAsync(this._player, LogoutType.BackToCharacterSelection).ConfigureAwait(false);
@@ -235,9 +235,11 @@ public class ResetCharacterAction
         return homeMap?.SafeZoneSpawnGate;
     }
 
-    private void SetPosition(ExitGate gate)
+    private async ValueTask SetPositionAsync(ExitGate gate)
     {
-        var landingPoint = gate.GetRandomPoint();
+        // The character enters the game here without a map change, so it has to be walkable already.
+        var homeMap = gate.Map is { } map ? await this._player.GameContext.GetMapAsync((ushort)map.Number).ConfigureAwait(false) : null;
+        var landingPoint = gate.GetRandomWalkablePoint(homeMap?.Terrain);
         this._player.SelectedCharacter!.PositionX = landingPoint.X;
         this._player.SelectedCharacter.PositionY = landingPoint.Y;
         this._player.SelectedCharacter.CurrentMap = gate.Map;

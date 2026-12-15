@@ -1958,9 +1958,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         this.Logger.LogInformation("Character {character} is on the inactive map {map}, moving it to {targetMap}.", character, inactiveMap, targetMap);
+        var landingPoint = spawnGate.GetRandomWalkablePoint(new GameMapTerrain(targetMap));
         character.CurrentMap = targetMap;
-        character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2 + 1);
-        character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2 + 1);
+        character.PositionX = landingPoint.X;
+        character.PositionY = landingPoint.Y;
     }
 
     /// <summary>

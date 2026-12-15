@@ -30,6 +30,29 @@ public static class ExitGateExtensions
     }
 
     /// <summary>
+    /// Gets a random walkable point at the exit gate, so that nobody lands on an obstacle inside
+    /// of the gate area, e.g. the fountain in the safezone of Lorencia.
+    /// </summary>
+    /// <param name="gate">The gate.</param>
+    /// <param name="terrain">The terrain of the map of the gate; <c>null</c>, if it isn't known.</param>
+    /// <returns>
+    /// A random walkable point of the possible landing points (see <see cref="GetPossibleLandingPoints"/>);
+    /// or, if the terrain isn't known or no landing point is walkable, any of them, as <see cref="GetRandomPoint"/>.
+    /// </returns>
+    public static Point GetRandomWalkablePoint(this ExitGate gate, GameMapTerrain? terrain)
+    {
+        if (terrain is null)
+        {
+            return gate.GetRandomPoint();
+        }
+
+        var walkablePoints = gate.GetPossibleLandingPoints().Where(p => terrain.WalkMap[p.X, p.Y]).ToList();
+        return walkablePoints.Count > 0
+            ? walkablePoints[Rand.NextInt(0, walkablePoints.Count)]
+            : gate.GetRandomPoint();
+    }
+
+    /// <summary>
     /// Gets every coordinate which <see cref="GetRandomPoint"/> can select for the specified gate.
     /// </summary>
     /// <param name="gate">The gate.</param>
