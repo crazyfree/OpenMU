@@ -2707,4 +2707,7 @@
   <data name="SaveOrDiscardChangesFirst" xml:space="preserve">
     <value>Save or discard the pending changes first.</value>
   </data>
+  <data name="AccountLoginReleased" xml:space="preserve">
+    <value>The account wasn't online on its game server. Its stale login has been released, so it can log in again.</value>
+  </data>
 </root>

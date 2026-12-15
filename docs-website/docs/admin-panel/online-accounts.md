@@ -21,6 +21,12 @@ The first table lists every account which is currently logged in:
 | Server id | The game server the account is playing on |
 | Action | **Disconnect** — closes the connection of that account |
 
+The game server saves the player's progress before the account can log in again.
+
+Sometimes an account stays listed although its game server doesn't have it online
+any more, for example after the game server crashed. **Disconnect** then releases
+the leftover login, so the player can log in again, and the panel tells you so.
+
 **Disconnect** is the tool of choice for a player who is misbehaving right now.
 Combine it with a ban on the [Accounts page](accounts.md) if the player should not
 come back.

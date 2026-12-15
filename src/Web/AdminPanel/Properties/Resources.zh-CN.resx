@@ -2770,4 +2770,7 @@
   <data name="LogLevelOverridesInvalid" xml:space="preserve">
     <value>每个日志来源都必须填写名称，且名称不能重复。</value>
   </data>
+  <data name="AccountLoginReleased" xml:space="preserve">
+    <value>该账号不在其游戏服务器上在线。已释放其残留的登录状态，现在可以重新登录。</value>
+  </data>
 </root>

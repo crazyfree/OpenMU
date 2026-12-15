@@ -2602,4 +2602,7 @@
   <data name="SaveOrDiscardChangesFirst" xml:space="preserve">
     <value>Speichere oder verwirf zuerst die ausstehenden Änderungen.</value>
   </data>
+  <data name="AccountLoginReleased" xml:space="preserve">
+    <value>Das Konto war auf seinem Spielserver nicht online. Die verwaiste Anmeldung wurde freigegeben, sodass es sich wieder anmelden kann.</value>
+  </data>
 </root>

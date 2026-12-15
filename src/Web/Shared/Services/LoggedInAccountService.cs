@@ -47,30 +47,43 @@ public class LoggedInAccountService : IDataService<LoggedInAccount>, ISupportDat
     public event EventHandler? DataChanged;
 
     /// <summary>
-    /// Sets the account offline.
+    /// Disconnects the account through its game server, or releases its stale login
+    /// when no game server has the account online.
     /// </summary>
     /// <param name="account">The account.</param>
-    public async Task SetAccountOfflineAsync(LoggedInAccount account)
+    /// <returns>What happened to the account.</returns>
+    /// <remarks>
+    /// The login is only released directly when the game server doesn't have the account,
+    /// because a disconnect releases it by itself after saving the session. Releasing it earlier
+    /// would allow a new login while the old session is still being saved.
+    /// A game server in another process (distributed deployment) always accepts the request,
+    /// because its result isn't known, so the stale login fallback only applies to in-process
+    /// game servers and to game servers which aren't available anymore.
+    /// </remarks>
+    public async ValueTask<AccountDisconnectResult> SetAccountOfflineAsync(LoggedInAccount account)
     {
-        await this._executor.ExecuteAsync(
+        var result = await this._executor.ExecuteAsync(
             AdminRoles.Operator,
             "players_set_offline",
             new { account.LoginName, account.Server },
             async _ =>
             {
-                await this._loginServer.LogOffAsync(account.LoginName, account.Server).ConfigureAwait(false);
-                var server = this._serverProvider.Servers.FirstOrDefault(s => s.Id == account.Server);
-                if (server is IGameServer gameServer)
+                // Connect and chat servers can have the same id as a game server.
+                var server = this._serverProvider.Servers.OfType<IGameServer>().FirstOrDefault(s => s.Id == account.Server);
+                if (server is not null && await server.DisconnectAccountAsync(account.LoginName).ConfigureAwait(false))
                 {
-                    await gameServer.DisconnectAccountAsync(account.LoginName).ConfigureAwait(false);
+                    return AccountDisconnectResult.Disconnected;
                 }
 
-                return true;
+                // The login server only removes the login when it's still registered for this server.
+                await this._loginServer.LogOffAsync(account.LoginName, account.Server).ConfigureAwait(false);
+                return AccountDisconnectResult.LoginReleased;
             },
             default).ConfigureAwait(false);
 
         this._cache.Remove(LookupCacheKey);
         this.DataChanged?.Invoke(this, EventArgs.Empty);
+        return result;
     }
 
     /// <inheritdoc />

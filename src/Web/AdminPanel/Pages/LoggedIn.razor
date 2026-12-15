@@ -155,7 +155,10 @@
     {
         try
         {
-            await this.AccountService.SetAccountOfflineAsync(account).ConfigureAwait(true);
+            if (await this.AccountService.SetAccountOfflineAsync(account).ConfigureAwait(true) == AccountDisconnectResult.LoginReleased)
+            {
+                this.ToastService.ShowWarning(Resources.AccountLoginReleased);
+            }
         }
         catch (AdminOperationException ex)
         {

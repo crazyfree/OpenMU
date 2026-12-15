@@ -2425,6 +2425,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The account wasn&apos;t online on its game server. Its stale login has been released, so it can log in again..
+        /// </summary>
+        public static string AccountLoginReleased {
+            get {
+                return ResourceManager.GetString("AccountLoginReleased", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The requested connection isn&apos;t available (anymore). Please select one of the listed connections..
         /// </summary>
         public static string ConnectionNotFound {

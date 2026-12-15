@@ -35,8 +35,9 @@ public class OfflineAccountService : IDataService<OfflineAccount>, ISupportDataC
     /// <param name="account">The account whose session should be stopped.</param>
     public async Task StopOfflinePlayerAsync(OfflineAccount account)
     {
-        var server = this._serverProvider.Servers.FirstOrDefault(s => s.Id == account.ServerId);
-        if (server is IGameServer gameServer)
+        // Connect and chat servers can have the same id as a game server.
+        var gameServer = this._serverProvider.Servers.OfType<IGameServer>().FirstOrDefault(s => s.Id == account.ServerId);
+        if (gameServer is not null)
         {
             await gameServer.DisconnectAccountAsync(account.LoginName).ConfigureAwait(false);
         }
