@@ -794,13 +794,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         if (this.IsAttackBlockedBySafezone(attacker)
-            || this.IsAttackPreventedByPlugIns(attacker))
-        {
-            return null;
-        }
-
-        if (!this.GameContext.PvpEnabled && this.CurrentMap?.Definition.BattleZone == null &&
-            this.CurrentMiniGame?.AllowPlayerKilling is false)
+            || this.IsAttackPreventedByPlugIns(attacker)
+            || this.IsPvpAttackBlocked(attacker))
         {
             return null;
         }
@@ -1736,6 +1731,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private async ValueTask HitAsync(HitInfo hitInfo, IAttacker attacker, Skill? skill, bool? isFinalStreakHit = null)
     {
+        // Poison, bleeding and reflected damage can reach this method without going through AttackByAsync.
+        if (this.IsPvpAttackBlocked(attacker))
+        {
+            return;
+        }
+
         this._summon.RegisterHit(attacker);
         var healthDamage = hitInfo.HealthDamage;
         int oversd = (int)(this.Attributes![Stats.CurrentShield] - hitInfo.ShieldDamage);
@@ -2222,6 +2223,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         {
             this.Logger.LogError(ex, nameof(this.OnTransformationSkinChanged));
         }
+    }
+
+    private bool IsPvpAttackBlocked(IAttacker attacker)
+    {
+        return !this.GameContext.PvpEnabled
+            && this.CurrentMap?.Definition.BattleZone is null
+            && this.CurrentMiniGame?.AllowPlayerKilling is not true
+            && attacker is Player or IPlayerSurrogate or Monster { SummonedBy: not null };
     }
 
     /// <summary>

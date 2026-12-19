@@ -120,7 +120,7 @@ The **+ Game server** button opens a small form:
 | Server id | The numeric id of the new server. It must be unique. |
 | Description | The name shown in the panel |
 | Experience rate | The experience multiplier of this server |
-| PvP enabled | Whether players can attack each other on this server |
+| PvP enabled | Whether players can damage each other during normal gameplay. Maps with a battle zone and mini-games that allow player killing can still have PvP when this is off. |
 | Server configuration | Which `GameServerConfiguration` to use — this defines the maps the server hosts |
 | Client | The `GameClientDefinition` which is expected to connect |
 | Network port | The TCP port of the listener, e.g. 45907 |

@@ -109,7 +109,8 @@ public class CastleSiegeFriendlyFireTests
             var gameContext = GameContextTestHelper.CreateGameContext(
             [
                 new PlugInConfiguration { TypeId = CastleSiegePlugInId, IsActive = true },
-            ]);
+            ],
+            pvpEnabled: true);
             var siegeMap = new BasicModel.GameMapDefinition { Number = 30, TerrainData = new byte[ushort.MaxValue + 3] };
             gameContext.Configuration.Maps.Add(siegeMap);
             var configuration = new BasicModel.CastleSiegeConfiguration
