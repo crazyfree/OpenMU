@@ -9,7 +9,7 @@ SQL scripts for server operators. Run them against the OpenMU database
 before the open beta of a server:
 
 * **Deleted:** all characters with everything which belongs to them (items,
-  skills, quests, …), the items in the account vaults, the character classes the
+  skills, quests, …), the items and Zen in the account vaults, the character classes the
   accounts unlocked, guilds, friends, letters, rankings, gens and castle siege
   registrations. Bot accounts are deleted completely; the bot feature generates
   them again at the next start.
@@ -22,7 +22,7 @@ Unlike the `-reinit` startup parameter or the reset on the setup page of the adm
 panel, it doesn't recreate the configuration from the default data, so your
 changes to it are kept.
 
-Accounts which keep their characters and vault items, e.g. the one of a game
+Accounts which keep their characters, vault items and vault Zen, e.g. the one of a game
 master, are listed by login name at the top of the script:
 
 ```sql

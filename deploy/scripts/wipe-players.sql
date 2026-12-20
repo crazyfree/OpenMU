@@ -1,7 +1,7 @@
 -- Removes all characters and keeps the accounts, e.g. before the open beta of a server.
 --
 -- Deleted: the characters with everything which belongs to them (items, skills, quests, ...), the
--- items in the account vaults, the unlocked character classes, guilds, friends, letters, rankings,
+-- items and Zen in the account vaults, the unlocked character classes, guilds, friends, letters, rankings,
 -- gens and castle siege registrations. Bot accounts are deleted completely - the bot feature
 -- generates them again.
 -- Kept: the accounts (login, password, e-mail, state, language, cash shop coins and storage), the
@@ -14,7 +14,7 @@
 -- 4. Start the game server. Bots (if enabled) are generated again.
 BEGIN;
 
--- The accounts which keep their characters and vault items, by login name.
+-- The accounts which keep their characters, vault items and vault Zen, by login name.
 CREATE TEMP TABLE kept_accounts ON COMMIT DROP AS
 SELECT "Id" FROM data."Account" WHERE "LoginName" IN ('leogm');
 
@@ -63,12 +63,20 @@ WHERE "Id" IN (
   AND "Id" NOT IN (SELECT id FROM merchant_storages);
 DELETE FROM data."Character" WHERE "Id" NOT IN (SELECT "Id" FROM kept_characters);
 
--- The items in the vaults of the accounts; the vaults themselves stay.
+-- Clear vault items and Zen while keeping the vaults themselves.
 DELETE FROM data."Item"
 WHERE "ItemStorageId" IN (
     SELECT "VaultId" FROM data."Account"
     WHERE "VaultId" IS NOT NULL AND "Id" NOT IN (SELECT "Id" FROM kept_accounts))
   AND "ItemStorageId" NOT IN (SELECT id FROM merchant_storages);
+
+UPDATE data."ItemStorage" v
+SET "Money" = 0
+FROM data."Account" a
+WHERE v."Id" = a."VaultId"
+  AND a."Id" NOT IN (SELECT "Id" FROM kept_accounts)
+  AND v."Id" NOT IN (SELECT id FROM merchant_storages)
+  AND v."Money" <> 0;
 
 -- The character classes which the accounts unlocked by the progress of their characters.
 DELETE FROM data."AccountCharacterClass" WHERE "AccountId" NOT IN (SELECT "Id" FROM kept_accounts);
@@ -84,6 +92,10 @@ UNION ALL SELECT 'characters left: ' || coalesce(string_agg("Name", ', '), '-'),
 UNION ALL SELECT 'guilds left', count(*) FROM guild."Guild"
 UNION ALL SELECT 'player items left (kept accounts)', count(*) FROM data."Item" i
   WHERE i."ItemStorageId" IS NOT NULL AND i."ItemStorageId" NOT IN (SELECT id FROM merchant_storages)
+UNION ALL SELECT 'vaults with Zen left (accounts subject to wipe)', count(*)
+  FROM data."ItemStorage" v JOIN data."Account" a ON a."VaultId" = v."Id"
+  WHERE a."Id" NOT IN (SELECT "Id" FROM kept_accounts)
+    AND v."Id" NOT IN (SELECT id FROM merchant_storages) AND v."Money" <> 0
 UNION ALL SELECT 'NPC shop items (kept)', count(*) FROM data."Item" i
   WHERE i."ItemStorageId" IN (SELECT id FROM merchant_storages)
 UNION ALL SELECT 'quest reward items (kept)', count(*) FROM config."QuestReward" q JOIN data."Item" i ON i."Id" = q."ItemRewardId"
