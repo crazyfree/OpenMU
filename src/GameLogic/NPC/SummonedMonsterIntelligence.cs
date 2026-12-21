@@ -43,6 +43,18 @@ public sealed class SummonedMonsterIntelligence : BasicMonsterIntelligence
         }
     }
 
+    /// <summary>
+    /// Determines whether a summon picks the object as its target by itself: a living monster which is
+    /// nobody's summon. Guards are spawned as monsters too, but they can't be damaged, so a summon which
+    /// picked one would hit it forever and ignore the monsters around its owner.
+    /// </summary>
+    /// <param name="candidate">The object in range of the owner.</param>
+    /// <returns><c>true</c> if the summon may pick it as its target.</returns>
+    internal static bool IsTarget(IAttackable candidate)
+    {
+        return candidate is Monster { SummonedBy: null, IsAlive: true, Definition.ObjectKind: NpcObjectKind.Monster };
+    }
+
     /// <inheritdoc />
     protected override ValueTask<IAttackable?> SearchNextTargetAsync()
     {
@@ -53,7 +65,7 @@ public sealed class SummonedMonsterIntelligence : BasicMonsterIntelligence
         // approaches the nearest target instead of idling.
         var nextTarget = NpcTargetSelection.GetNearestPreferVisible(
             currentMap?.GetAttackablesInRange(this.Owner.Position, 8)
-                .Where(o => o is Monster { SummonedBy: null, IsAlive: true })
+                .Where(IsTarget)
                 .OfType<NonPlayerCharacter>()
             ?? [],
             this.Npc,
