@@ -868,4 +868,10 @@
   <data name="HideSkillEffectTimesPlugIn_Description" xml:space="preserve">
     <value>Schaltet das Senden der Dauer der Fertigkeitseffekte aus, für die die Season-6-Daten sie gesendet haben: Infinite Arrow und die Verteidigungsverringerungen von Fire Slash und Beast Uppercut. Das Originalspiel zeigt für Fertigkeitseffekte keine Zeit. Es überschreibt die aktuelle Einstellung, auch eine auf der Seite Effektzeiten gemachte.</value>
   </data>
+  <data name="FixIllusionTempleScrollItemsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Schriftrollen des Illusion Temple korrigieren</value>
+  </data>
+  <data name="FixIllusionTempleScrollItemsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Gibt den Schriftrollen des Illusion Temple die Größen und Namen, die der Spielclient kennt: Gegenstand 13/50 wird der 1x2 große Illusion Sorcerer Covenant, Gegenstand 13/51 (die Eintrittskarte) die 2x2 große Scroll of Blood. Vorher hatte der Server sie vertauscht, sodass der Client die Gegenstände an der falschen Stelle zeigte und nicht verkaufen konnte. Die Gegenstandsnummern bleiben, sodass vorhandene Gegenstände weiter funktionieren.</value>
+  </data>
 </root>

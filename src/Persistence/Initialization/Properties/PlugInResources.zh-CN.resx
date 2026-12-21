@@ -407,4 +407,6 @@
   <data name="FieldMonsterSpawnsUpdatePlugInBase_Description" xml:space="preserve"><value>移除被重复定义的怪物刷新点：地下城 254 个（因此怪物数量是预期的两倍），失落之塔 2 个。其他刷新点保持不变。</value></data>
   <data name="HideSkillEffectTimesPlugIn_Name" xml:space="preserve"><value>隐藏技能效果的时间</value></data>
   <data name="HideSkillEffectTimesPlugIn_Description" xml:space="preserve"><value>关闭发送第6季数据曾为其发送持续时间的技能效果：Infinite Arrow 以及 Fire Slash 与 Beast Uppercut 的防御降低效果。原版游戏不显示技能效果的时间。它会覆盖当前设置，包括在效果时间页面上所做的设置。</value></data>
+  <data name="FixIllusionTempleScrollItemsUpdatePlugIn_Name" xml:space="preserve"><value>修正幻影寺院卷轴物品</value></data>
+  <data name="FixIllusionTempleScrollItemsUpdatePlugIn_Description" xml:space="preserve"><value>为幻影寺院的卷轴物品设置游戏客户端所知的尺寸和名称：物品 13/50 成为 1x2 的 Illusion Sorcerer Covenant，物品 13/51（入场券）成为 2x2 的 Scroll of Blood。此前服务器将二者弄反，导致客户端在错误的位置显示这些物品且无法出售。物品编号保持不变，因此已有的物品仍可正常使用。</value></data>
 </root>
