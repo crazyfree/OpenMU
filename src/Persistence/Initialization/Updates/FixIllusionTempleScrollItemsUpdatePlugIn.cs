@@ -57,16 +57,23 @@ public class FixIllusionTempleScrollItemsUpdatePlugIn : UpdatePlugInBase
     public override DateTime CreatedAt => new(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
-    protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
+    protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
-        if (gameConfiguration.Items.FirstOrDefault(item => item is { Group: 13, Number: 50 }) is { } covenant)
+        var covenant = gameConfiguration.Items.FirstOrDefault(item => item is { Group: 13, Number: 50 });
+        var scrollOfBlood = gameConfiguration.Items.FirstOrDefault(item => item is { Group: 13, Number: 51 });
+        if (scrollOfBlood is not null && (scrollOfBlood.Width != 2 || scrollOfBlood.Height != 2))
+        {
+            await new IllusionTempleScrollStorageUpdate().RepositionTicketsAsync(context, gameConfiguration).ConfigureAwait(false);
+        }
+
+        if (covenant is not null)
         {
             covenant.Name = LocalizedString.FromResource(() => ItemNames.IllusionSorcererCovenant);
             covenant.Width = 1;
             covenant.Height = 2;
         }
 
-        if (gameConfiguration.Items.FirstOrDefault(item => item is { Group: 13, Number: 51 }) is { } scrollOfBlood)
+        if (scrollOfBlood is not null)
         {
             scrollOfBlood.Name = LocalizedString.FromResource(() => ItemNames.ScrollOfBlood);
             scrollOfBlood.Width = 2;
@@ -78,7 +85,5 @@ public class FixIllusionTempleScrollItemsUpdatePlugIn : UpdatePlugInBase
                 dropGroup.Description = scrollOfBlood.Name + "+" + dropGroup.ItemLevel;
             }
         }
-
-        return ValueTask.CompletedTask;
     }
 }

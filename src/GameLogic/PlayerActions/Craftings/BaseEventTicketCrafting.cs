@@ -113,12 +113,14 @@ public abstract class BaseEventTicketCrafting : BaseItemCraftingHandler
         item.Definition = player.GameContext.Configuration.Items.First(i => i.Name.ValueInNeutralLanguage == this._resultItemName);
         item.Level = this.GetEventLevel(requiredItems);
         item.Durability = 1;
-        if (player.TemporaryStorage is { } temporaryStorage)
+        if (player.TemporaryStorage is not { } temporaryStorage
+            || !await temporaryStorage.AddItemAsync(item).ConfigureAwait(false))
         {
-            await temporaryStorage!.AddItemAsync(item).ConfigureAwait(false);
+            await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+            return [];
         }
 
-        return new List<Item> { item };
+        return [item];
     }
 
     private byte GetEventLevel(IList<CraftingRequiredItemLink> requiredItems)
