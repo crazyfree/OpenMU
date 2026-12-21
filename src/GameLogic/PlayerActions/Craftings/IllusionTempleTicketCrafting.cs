@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Craftings;
 
+using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 
 /// <summary>
@@ -15,12 +16,26 @@ public class IllusionTempleTicketCrafting : BaseEventTicketCrafting
     /// Initializes a new instance of the <see cref="IllusionTempleTicketCrafting"/> class.
     /// </summary>
     public IllusionTempleTicketCrafting()
-        : base("Illusion Sorcerer Covenant", "Old Scroll", "Scroll of Blood")
+        : base("Scroll of Blood", "Old Scroll", "Illusion Sorcerer Covenant")
     {
     }
 
     /// <inheritdoc />
     protected override byte MaximumSuccessRate => 80;
+
+    /// <inheritdoc />
+    public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> itemLinks, out byte successRate)
+    {
+        // A successful mix consumes all three ingredients, leaving room for the 2x2 ticket.
+        if (player.TemporaryStorage is { } storage && storage.Items.Skip(3).Any())
+        {
+            itemLinks = [];
+            successRate = 0;
+            return CraftingResult.TooManyItems;
+        }
+
+        return base.TryGetRequiredItems(player, out itemLinks, out successRate);
+    }
 
     /// <inheritdoc />
     protected override int GetPrice(int eventLevel)

@@ -995,5 +995,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized HideSkillEffectTimesPlugIn_Description text.</summary>
         public static string HideSkillEffectTimesPlugIn_Description => ResourceManager.GetString("HideSkillEffectTimesPlugIn_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized FixIllusionTempleScrollItemsUpdatePlugIn_Name text.</summary>
+        public static string FixIllusionTempleScrollItemsUpdatePlugIn_Name => ResourceManager.GetString("FixIllusionTempleScrollItemsUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FixIllusionTempleScrollItemsUpdatePlugIn_Description text.</summary>
+        public static string FixIllusionTempleScrollItemsUpdatePlugIn_Description => ResourceManager.GetString("FixIllusionTempleScrollItemsUpdatePlugIn_Description", resourceCulture)!;
+
     }
 }

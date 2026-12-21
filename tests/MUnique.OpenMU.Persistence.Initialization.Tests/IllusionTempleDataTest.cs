@@ -1,4 +1,4 @@
-// <copyright file="IllusionTempleDataTest.cs" company="MUnique">
+﻿// <copyright file="IllusionTempleDataTest.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -78,8 +78,37 @@ internal class IllusionTempleDataTest
         var update = new IllusionTempleDataUpdatePlugIn();
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+        await new FixIllusionTempleScrollItemsUpdatePlugIn().ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
 
         AssertEventData(gameConfiguration);
+    }
+
+    /// <summary>
+    /// Tests that the scroll update gives the two scroll items of a database, which the event update brought up to date
+    /// before, the sizes and names of the game client, and that the ticket keeps its number and its monster drops.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async Task ScrollUpdateCorrectsSizesAndNamesAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var dataInitialization = new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory());
+        await dataInitialization.CreateInitialDataAsync(1, true).ConfigureAwait(false);
+        using var context = contextProvider.CreateNewContext();
+        var gameConfiguration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
+
+        // What the event update left: the ticket (51) named and sized as the covenant, and the other way round.
+        var ticket = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 51 });
+        var covenant = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 50 });
+        (ticket.Name, ticket.Width, ticket.Height) = ("Illusion Sorcerer Covenant", 1, 2);
+        (covenant.Name, covenant.Width, covenant.Height) = ("Scroll of Blood", 2, 2);
+
+        await new FixIllusionTempleScrollItemsUpdatePlugIn().ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+
+        AssertItems(gameConfiguration);
+        Assert.That(gameConfiguration.Items.Single(item => item is { Group: 13, Number: 51 }), Is.SameAs(ticket));
+        Assert.That(gameConfiguration.DropItemGroups.Where(group => group.PossibleItems.Contains(ticket)), Has.Exactly(6).Items);
+        Assert.That(gameConfiguration.DropItemGroups.Where(group => group.PossibleItems.Contains(covenant)), Is.Empty);
     }
 
     /// <summary>
@@ -135,11 +164,12 @@ internal class IllusionTempleDataTest
             gameConfiguration.MiniGameDefinitions.Remove(definition);
         }
 
-        // The ticket and the Scroll of Blood used to have their numbers swapped.
-        var covenant = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 51 });
-        var scrollOfBlood = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 50 });
-        covenant.Number = 50;
-        scrollOfBlood.Number = 51;
+        // The ticket and the Scroll of Blood used to have their numbers swapped: the monster drops were on the 1x2
+        // "Illusion Sorcerer Covenant" at number 50, and the 2x2 "Scroll of Blood" was number 51.
+        var ticket = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 51 });
+        var covenant = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 50 });
+        (ticket.Number, ticket.Name, ticket.Width, ticket.Height) = (50, "Illusion Sorcerer Covenant", 1, 2);
+        (covenant.Number, covenant.Name, covenant.Width, covenant.Height) = (51, "Scroll of Blood", 2, 2);
 
         gameConfiguration.Items.Remove(gameConfiguration.Items.Single(item => item is { Group: 14, Number: 64 }));
 
@@ -196,12 +226,15 @@ internal class IllusionTempleDataTest
 
     private static void AssertItems(GameConfiguration gameConfiguration)
     {
-        // The event ticket is looked up as group 13, number 51 by the initializer, and the update
-        // corrects databases which still carry the two swapped numbers.
+        // The event ticket is looked up as group 13, number 51 by the initializer. Both items have the size and
+        // name the game client knows, or the client doesn't show them: the ticket is the 2x2 Scroll of Blood, which
+        // the chaos machine makes from an Old Scroll and the 1x2 Illusion Sorcerer Covenant (50).
         var ticket = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 51 });
-        Assert.That(ticket.Name.ValueInNeutralLanguage, Is.EqualTo("Illusion Sorcerer Covenant"));
-        var scrollOfBlood = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 50 });
-        Assert.That(scrollOfBlood.Name.ValueInNeutralLanguage, Is.EqualTo("Scroll of Blood"));
+        Assert.That(ticket.Name.ValueInNeutralLanguage, Is.EqualTo("Scroll of Blood"));
+        Assert.That((ticket.Width, ticket.Height), Is.EqualTo(((byte)2, (byte)2)), "ticket size");
+        var covenant = gameConfiguration.Items.Single(item => item is { Group: 13, Number: 50 });
+        Assert.That(covenant.Name.ValueInNeutralLanguage, Is.EqualTo("Illusion Sorcerer Covenant"));
+        Assert.That((covenant.Width, covenant.Height), Is.EqualTo(((byte)1, (byte)2)), "covenant size");
 
         // The sacred relic, which the game logic looks up by group and number.
         Assert.That(gameConfiguration.Items.Count(item => item is { Group: 14, Number: 64 }), Is.EqualTo(1), "sacred relic");
