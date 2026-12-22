@@ -266,8 +266,13 @@ internal sealed class PlayerMapTransitions
             return;
         }
 
-        await player.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false);
-        player.IsAlive = true;
+        await using (var transition = await player.PlayerState.TryBeginAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            if (transition.Allowed || player.PlayerState.CurrentState == GameLogic.PlayerState.EnteredWorld)
+            {
+                player.IsAlive = true;
+            }
+        }
 
         if (player.CurrentMiniGame?.GetEntrySpawnPosition(player) is { } spawnPosition)
         {
@@ -284,6 +289,7 @@ internal sealed class PlayerMapTransitions
         }
 
         await this._summon.AddToMapAsync(player.CurrentMap).ConfigureAwait(false);
+        await player.CompletePendingMapChangeDeathAsync().ConfigureAwait(false);
     }
 
     /// <summary>

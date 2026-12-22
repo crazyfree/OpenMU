@@ -48,6 +48,63 @@ public class PlayerStateTransitionTests
     }
 
     /// <summary>
+    /// Tests that a lethal hit during a warp is processed once when the player arrives.
+    /// </summary>
+    [Test]
+    public async ValueTask DeathDuringMapChangeCompletesOnArrivalAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var map = player.CurrentMap!;
+        var gate = CreateGate(player);
+        gate.IsSpawnGate = true;
+        map.Definition.ExitGates.Add(gate);
+        var deathCount = 0;
+        player.Died += (_, _) => deathCount++;
+        var respawned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        map.ObjectAdded += args =>
+        {
+            if (args.Object == player && deathCount == 1)
+            {
+                respawned.TrySetResult();
+            }
+
+            return ValueTask.CompletedTask;
+        };
+
+        try
+        {
+            await player.WarpToAsync(gate).ConfigureAwait(false);
+            await player.KillInstantlyAsync().ConfigureAwait(false);
+
+            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.ChangingMap));
+            Assert.That(deathCount, Is.Zero);
+
+            await player.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+            await player.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+                Assert.That(player.IsAlive, Is.False);
+                Assert.That(deathCount, Is.EqualTo(1));
+            });
+
+            await respawned.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+                Assert.That(player.IsAlive, Is.True);
+                Assert.That(player.CurrentHealth, Is.Positive);
+            });
+        }
+        finally
+        {
+            await player.RemoveFromGameAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// Tests that a map change is observable by the <see cref="IPlayerStateChangedPlugIn"/>,
     /// in both directions.
     /// </summary>

@@ -91,6 +91,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private CancellationTokenSource? _respawnAfterDeathCts;
 
+    private PendingMapChangeDeath? _pendingMapChangeDeath;
+
     private Character? _selectedCharacter;
 
     private ICustomPlugInContainer<IViewPlugIn>? _viewPlugIns;
@@ -718,6 +720,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return;
         }
 
+        Interlocked.Exchange(ref this._pendingMapChangeDeath, null);
+
         if (character is null)
         {
             if (this._muHelperLazy.IsValueCreated)
@@ -781,8 +785,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var hitInfo = new HitInfo((uint)this.Attributes[Stats.CurrentHealth], (uint)this.Attributes[Stats.CurrentShield], DamageAttributes.Undefined);
         this.Attributes[Stats.CurrentHealth] = 0;
 
-        this.LastDeath = new DeathInformation(0, string.Empty, hitInfo, 0);
-        await this.OnDeathAsync(null).ConfigureAwait(false);
+        await this.OnDeathAsync(this.SelectedCharacter, null, new DeathInformation(0, string.Empty, hitInfo, 0)).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -1534,6 +1537,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Processes a lethal hit deferred until the character finished changing maps.
+    /// </summary>
+    internal async ValueTask CompletePendingMapChangeDeathAsync()
+    {
+        if (Interlocked.Exchange(ref this._pendingMapChangeDeath, null) is { } death)
+        {
+            await this.OnDeathAsync(death.Character, death.Killer, death.Information).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// Clears the list of the objects which are observed by this player.
     /// </summary>
     internal ValueTask ClearObservingObjectsListAsync()
@@ -1772,8 +1786,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         if (this.Attributes[Stats.CurrentHealth] < 1)
         {
-            this.LastDeath = new DeathInformation(attacker.Id, attacker.GetName(), hitInfo, skill?.Number ?? 0);
-            await this.OnDeathAsync(attacker).ConfigureAwait(false);
+            var death = new DeathInformation(attacker.Id, attacker.GetName(), hitInfo, skill?.Number ?? 0);
+            await this.OnDeathAsync(this.SelectedCharacter, attacker, death).ConfigureAwait(false);
         }
 
         if (hitInfo.Attributes.HasFlag(DamageAttributes.Poison))
@@ -1825,15 +1839,33 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
     }
 
-    private async ValueTask OnDeathAsync(IAttacker? killer)
+    private async ValueTask OnDeathAsync(Character? character, IAttacker? killer, DeathInformation death)
     {
-        if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
+        await using (var transition = await this.PlayerState.TryBeginAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
-            return;
+            if (character is null || this.SelectedCharacter != character)
+            {
+                transition.Allowed = false;
+                return;
+            }
+
+            if (!transition.Allowed)
+            {
+                // The arrival transition uses the same state lock. It either sees this pending death,
+                // or has already entered the world and can accept the death immediately.
+                if (this.PlayerState.CurrentState == GameLogic.PlayerState.ChangingMap)
+                {
+                    Interlocked.CompareExchange(ref this._pendingMapChangeDeath, new PendingMapChangeDeath(character, killer, death), null);
+                }
+
+                return;
+            }
+
+            this.LastDeath = death;
+            this.IsAlive = false;
         }
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);
-        this.IsAlive = false;
         this._respawnAfterDeathCts = new CancellationTokenSource();
         await this.ForEachWorldObserverAsync<IObjectGotKilledPlugIn>(p => p.ObjectGotKilledAsync(this, killer), true).ConfigureAwait(false);
 
@@ -2597,4 +2629,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             await cancelAction.CancelTradeAsync(this).ConfigureAwait(false);
         }
     }
+
+    private sealed record PendingMapChangeDeath(Character Character, IAttacker? Killer, DeathInformation Information);
 }
