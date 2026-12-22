@@ -49,7 +49,7 @@ public class CombatHandlerTests
         var monster = await this.CreateMonsterAsync(new Point(105, 105)).ConfigureAwait(false);
         await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
 
-        var config = new MuHelperSettings { HuntingRange = 10 };
+        var config = new MuHelperSettings { HuntingRange = 10, FallbackBasicAttack = true };
         player.HuntingOrigin = this._origin;
         var movementHandler = new MovementHandler(player, config);
 
@@ -69,6 +69,35 @@ public class CombatHandlerTests
     }
 
     /// <summary>
+    /// Tests that <see cref="CombatHandler.PerformAttackAsync"/> doesn't walk to a monster when the settings
+    /// allow no attack at all, e.g. those of an elf which only buffs its party.
+    /// </summary>
+    [Test]
+    public async ValueTask PerformAttackAsync_DoesNotFollowMonstersWithoutAnyAttackAsync()
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+
+        var monster = await this.CreateMonsterAsync(new Point(105, 105)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+
+        var config = new MuHelperSettings { HuntingRange = 10, BuffSkill0Id = 27, BuffSkill1Id = 28 };
+        player.HuntingOrigin = this._origin;
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        // Same timing as in PerformAttackAsync_MovesCloserToTargetAsync, which walks towards the monster.
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+        await Task.Delay(1000).ConfigureAwait(false);
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(player.IsWalking, Is.False);
+        Assert.That(player.Position, Is.EqualTo(this._origin));
+    }
+
+    /// <summary>
     /// Tests that <see cref="CombatHandler.PerformAttackAsync"/> does not pick a monster summoned by a
     /// player as its target: it belongs to its owner, and hitting it grants the owner self-defense
     /// against the attacker.
@@ -84,7 +113,7 @@ public class CombatHandlerTests
         var summon = await this.CreateMonsterAsync(new Point(105, 105), new SummonedMonsterIntelligence(owner)).ConfigureAwait(false);
         await player.CurrentMap!.AddAsync(summon).ConfigureAwait(false);
 
-        var config = new MuHelperSettings { HuntingRange = 10 };
+        var config = new MuHelperSettings { HuntingRange = 10, FallbackBasicAttack = true };
         player.HuntingOrigin = this._origin;
         var movementHandler = new MovementHandler(player, config);
 

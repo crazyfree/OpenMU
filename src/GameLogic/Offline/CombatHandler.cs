@@ -255,6 +255,14 @@ public sealed class CombatHandler
     /// </summary>
     public async ValueTask PerformAttackAsync()
     {
+        if (!this.HasConfiguredAttack())
+        {
+            // E.g. an elf which only buffs and heals its party. Without this check, it walks to the monsters
+            // around it, although it would never attack them.
+            this._currentTarget = null;
+            return;
+        }
+
         var previousTarget = this._currentTarget;
         this.RefreshTarget();
 
@@ -712,19 +720,23 @@ public sealed class CombatHandler
         await strategy.PerformSkillAsync(this._player, target, (ushort)skill.Number).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Determines whether the settings allow any attack: with a skill, with a skill which the AI picks
+    /// on its own (bots), or with the basic attack.
+    /// </summary>
+    private bool HasConfiguredAttack()
+    {
+        return this._config is { } config
+            && (config.BasicSkillId > 0
+                || config.ActivationSkill1Id > 0
+                || config.ActivationSkill2Id > 0
+                || config.AutoSelectBestSkill
+                || config.FallbackBasicAttack);
+    }
+
     private SkillEntry? SelectAttackSkill()
     {
         if (this._config is null)
-        {
-            return null;
-        }
-
-        // If no skills are configured at all, don't attack - unless the AI is allowed to pick a skill
-        // on its own (bots), in which case we fall through to the automatic selection below.
-        if (this._config.BasicSkillId == 0
-            && this._config.ActivationSkill1Id == 0
-            && this._config.ActivationSkill2Id == 0
-            && !this._config.AutoSelectBestSkill)
         {
             return null;
         }
