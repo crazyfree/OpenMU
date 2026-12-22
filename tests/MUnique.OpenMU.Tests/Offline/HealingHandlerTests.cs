@@ -110,15 +110,17 @@ public class HealingHandlerTests
     }
 
     /// <summary>
-    /// Tests that a human's offline session drinks a mana potion when its configured skill costs more mana
-    /// than is left, like the game client does - although the human MU Helper settings have no mana potion
-    /// setting (<see cref="IMuHelperSettings.UseManaPotion"/> is <c>false</c>).
+    /// Tests that a mana potion is drunk when the configured skill costs more mana than is left, also without
+    /// the mana potion setting (<see cref="IMuHelperSettings.UseManaPotion"/> is <c>false</c>). This only
+    /// applies to bots, because the skills of a human's offline session cost no mana.
     /// </summary>
-    [Test]
-    public async ValueTask DrinksManaPotionWhenConfiguredSkillCostsMoreManaAsync()
+    /// <param name="isBot">Whether the offline player is a bot.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async ValueTask DrinksManaPotionWhenConfiguredSkillCostsMoreManaAsync(bool isBot)
     {
         // Arrange
-        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var player = await this.CreateOfflinePlayerAsync(isBot).ConfigureAwait(false);
         await AddManaSkillAsync(player).ConfigureAwait(false);
         player.Attributes![Stats.CurrentMana] = ManaSkillCost - 1;
         var potion = await this.AddPotionAsync(player, ItemConstants.SmallManaPotion, BackpackSlot).ConfigureAwait(false);
@@ -128,17 +130,17 @@ public class HealingHandlerTests
         await handler.PerformPotionRecoveryAsync().ConfigureAwait(false);
 
         // Assert
-        Assert.That(potion.Durability, Is.EqualTo(FullDurability - 1));
+        Assert.That(potion.Durability, Is.EqualTo(isBot ? FullDurability - 1 : FullDurability));
     }
 
     /// <summary>
-    /// Tests that a human's offline session keeps its mana potions while its configured skill is affordable.
+    /// Tests that a bot keeps its mana potions while its configured skill is affordable.
     /// </summary>
     [Test]
     public async ValueTask DoesNotDrinkManaPotionWhenConfiguredSkillIsAffordableAsync()
     {
         // Arrange
-        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var player = await this.CreateOfflinePlayerAsync(isBot: true).ConfigureAwait(false);
         await AddManaSkillAsync(player).ConfigureAwait(false);
         player.Attributes![Stats.CurrentMana] = ManaSkillCost;
         var potion = await this.AddPotionAsync(player, ItemConstants.SmallManaPotion, BackpackSlot).ConfigureAwait(false);
@@ -177,9 +179,9 @@ public class HealingHandlerTests
         await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
     }
 
-    private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync()
+    private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync(bool isBot = false)
     {
-        return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext).ConfigureAwait(false);
+        return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext, isBot).ConfigureAwait(false);
     }
 
     private async ValueTask<MUnique.OpenMU.DataModel.Entities.Item> AddPotionAsync(OfflinePlayer player, ItemIdentifier potionKind, byte slot)

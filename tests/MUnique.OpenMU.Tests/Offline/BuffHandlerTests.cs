@@ -76,13 +76,13 @@ public class BuffHandlerTests
     }
 
     /// <summary>
-    /// Tests that a self buff isn't applied when the player can't pay its mana costs,
+    /// Tests that a self buff isn't applied when a bot can't pay its mana costs,
     /// like it's the case when a human player casts it.
     /// </summary>
     [Test]
     public async ValueTask SelfBuffIsNotAppliedWithoutEnoughManaAsync()
     {
-        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var player = await this.CreateOfflinePlayerAsync(isBot: true).ConfigureAwait(false);
         var skill = await AddSelfBuffSkillAsync(player, manaCost: 20).ConfigureAwait(false);
         player.Attributes![Stats.CurrentHealth] = 100;
         player.Attributes[Stats.CurrentMana] = 10;
@@ -96,12 +96,12 @@ public class BuffHandlerTests
     }
 
     /// <summary>
-    /// Tests that a self buff consumes its mana costs when it's applied.
+    /// Tests that a self buff of a bot consumes its mana costs when it's applied.
     /// </summary>
     [Test]
     public async ValueTask SelfBuffConsumesManaAsync()
     {
-        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var player = await this.CreateOfflinePlayerAsync(isBot: true).ConfigureAwait(false);
         var skill = await AddSelfBuffSkillAsync(player, manaCost: 20).ConfigureAwait(false);
         player.Attributes![Stats.CurrentHealth] = 100;
         player.Attributes[Stats.CurrentMana] = 30;
@@ -112,6 +112,31 @@ public class BuffHandlerTests
             var result = await handler.PerformBuffsAsync().ConfigureAwait(false);
 
             Assert.That(result, Is.False);
+            Assert.That(player.MagicEffectList.HasEffect(skill.MagicEffectDef!), Is.True);
+            Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(10));
+        }
+        finally
+        {
+            await player.MagicEffectList.ClearAllEffectsAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Tests that the offline session of a player buffs without paying mana.
+    /// </summary>
+    [Test]
+    public async ValueTask SelfBuffOfAnOfflineSessionCostsNoManaAsync()
+    {
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var skill = await AddSelfBuffSkillAsync(player, manaCost: 20).ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 100;
+        player.Attributes[Stats.CurrentMana] = 10;
+        var handler = new BuffHandler(player, new MuHelperSettings { BuffSkill0Id = skill.Number, HuntingRange = 5 });
+
+        try
+        {
+            await handler.PerformBuffsAsync().ConfigureAwait(false);
+
             Assert.That(player.MagicEffectList.HasEffect(skill.MagicEffectDef!), Is.True);
             Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(10));
         }
@@ -183,7 +208,7 @@ public class BuffHandlerTests
     [Test]
     public async ValueTask UnaffordablePartyBuffLetsTheLoopContinueAsync()
     {
-        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var player = await this.CreateOfflinePlayerAsync(isBot: true).ConfigureAwait(false);
         var skill = await AddSelfBuffSkillAsync(player, manaCost: 20, SkillTarget.ImplicitParty).ConfigureAwait(false);
         player.Attributes![Stats.CurrentHealth] = 100;
         player.Attributes[Stats.CurrentMana] = 10;
@@ -205,7 +230,7 @@ public class BuffHandlerTests
     [TestCase(false)]
     public async ValueTask PartyMemberIsOnlyBuffedOnTheSameMapAsync(bool sameMap)
     {
-        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        var player = await this.CreateOfflinePlayerAsync(isBot: true).ConfigureAwait(false);
         var member = await PlayerTestHelper.CreatePlayerAsync(this._gameContext).ConfigureAwait(false);
         var skill = await AddSelfBuffSkillAsync(player, manaCost: 20, SkillTarget.Explicit).ConfigureAwait(false);
         player.Attributes![Stats.CurrentHealth] = 100;
@@ -307,9 +332,9 @@ public class BuffHandlerTests
             mapInitializer.Object);
     }
 
-    private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync()
+    private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync(bool isBot = false)
     {
-        return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext).ConfigureAwait(false);
+        return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext, isBot).ConfigureAwait(false);
     }
 
 }

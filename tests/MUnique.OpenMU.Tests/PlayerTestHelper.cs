@@ -12,6 +12,7 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Bots;
 using MUnique.OpenMU.GameLogic.Offline;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -177,11 +178,13 @@ public static class PlayerTestHelper
     /// Creates an offline player at <see cref="PlayerState.EnteredWorld"/>.
     /// </summary>
     /// <param name="gameContext">The game context.</param>
+    /// <param name="isBot">Whether the offline player is a bot.</param>
     /// <returns>The offline player.</returns>
-    public static async ValueTask<OfflinePlayer> CreateOfflineLevelingPlayerAsync(IGameContext gameContext)
+    public static async ValueTask<OfflinePlayer> CreateOfflineLevelingPlayerAsync(IGameContext gameContext, bool isBot = false)
     {
         var regularPlayer = await CreatePlayerAsync(gameContext).ConfigureAwait(false);
-        var offlinePlayer = new OfflinePlayer(gameContext) { Account = regularPlayer.Account };
+        var offlinePlayer = isBot ? new BotPlayer(gameContext) : new OfflinePlayer(gameContext);
+        offlinePlayer.Account = regularPlayer.Account;
         await offlinePlayer.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         await offlinePlayer.PlayerState.TryAdvanceToAsync(PlayerState.Authenticated).ConfigureAwait(false);
         await offlinePlayer.PlayerState.TryAdvanceToAsync(PlayerState.CharacterSelection).ConfigureAwait(false);

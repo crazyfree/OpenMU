@@ -104,6 +104,13 @@ public class OfflinePlayer : Player
     /// </summary>
     public virtual bool RespawnAndContinue => false;
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// An offline session costs zen instead, for every class the same. Its area skills never cost mana,
+    /// so paying it for the other skills put the classes without area skills at a disadvantage.
+    /// </remarks>
+    public override bool PaysManaForSkills => false;
+
     /// <summary>
     /// Gets actions queued from outside the AI tick (e.g. skill learning on level-up), which the
     /// <see cref="OfflinePlayerMuHelper"/> drains at the start of each tick. This serializes such

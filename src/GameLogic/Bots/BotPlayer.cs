@@ -44,6 +44,9 @@ public sealed class BotPlayer : OfflinePlayer
     /// <inheritdoc />
     public override bool RespawnAndContinue => true;
 
+    /// <inheritdoc />
+    public override bool PaysManaForSkills => true;
+
     /// <summary>
     /// Gets or sets a value indicating whether this bot evolved into its master class and still needs
     /// the "relog" which mounts the master attributes (see <see cref="BotManager.RestartBotAsync"/>).
