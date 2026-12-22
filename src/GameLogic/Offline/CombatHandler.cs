@@ -106,6 +106,8 @@ public sealed class CombatHandler
 
     private static readonly TargetedSkillDefaultPlugin DefaultPlugin = new();
 
+    private static readonly RageSkillAttackAction RageSkillAttack = new();
+
     /// <summary>
     /// Cache of the combat-relevant stats of monster definitions (config data, immutable at runtime),
     /// so the safety checks of hundreds of bots don't re-scan the attribute lists every tick. Keyed by
@@ -487,6 +489,10 @@ public sealed class CombatHandler
         {
             await this.ExecuteAreaSkillAttackAsync(target, skillEntry, isCombo).ConfigureAwait(false);
         }
+        else if (RageSkillAttackAction.IsRageAreaSkill(skill))
+        {
+            await this.ExecuteRageSkillAttackAsync(target, skillEntry).ConfigureAwait(false);
+        }
         else
         {
             await this.ExecuteTargetedSkillAttackAsync(target, skill).ConfigureAwait(false);
@@ -711,6 +717,22 @@ public sealed class CombatHandler
                 await player.AttackByAsync(this._player, skillEntry, isCombo).ConfigureAwait(false);
             }
         }
+    }
+
+    /// <summary>
+    /// Attacks with a rage fighter area skill (dark side), like the game client does: it requests the attack
+    /// and its animation with separate packets.
+    /// </summary>
+    private async ValueTask ExecuteRageSkillAttackAsync(IAttackable target, SkillEntry skillEntry)
+    {
+        await RageSkillAttack.AttackAsync(
+            this._player,
+            target,
+            skillEntry,
+            attackable => attackable is Monster monster && this.IsMonsterAttackable(monster)).ConfigureAwait(false);
+        await this._player.ForEachWorldObserverAsync<IShowRageAttackPlugIn>(
+            p => p.ShowAttackAsync(this._player, target, (ushort)skillEntry.Skill!.Number),
+            includeThis: true).ConfigureAwait(false);
     }
 
     private async ValueTask ExecuteTargetedSkillAttackAsync(IAttackable target, Skill skill)

@@ -20,6 +20,17 @@ public class RageSkillAttackAction
 
     private const int HitsPerTarget = 2;
 
+    private const short DarkSideSkillId = 263;
+    private const short DarkSideStrengthenerSkillId = 559;
+
+    /// <summary>
+    /// Determines whether the skill is performed by this action. Such a skill hits several targets,
+    /// although its <see cref="Skill.SkillType"/> is the one of a skill with a single target.
+    /// </summary>
+    /// <param name="skill">The skill.</param>
+    /// <returns><c>true</c>, if the skill is performed by this action; otherwise, <c>false</c>.</returns>
+    public static bool IsRageAreaSkill(Skill skill) => skill.Number is DarkSideSkillId or DarkSideStrengthenerSkillId;
+
     /// <summary>
     /// Selects the targets of a rage attack: the explicit target first, then the
     /// nearest other monsters around the <paramref name="searchCenter"/>.
@@ -54,18 +65,33 @@ public class RageSkillAttackAction
     /// <param name="skillId">The skill identifier.</param>
     public async ValueTask AttackAsync(Player player, ushort explicitTargetId, ushort skillId)
     {
-        if (player.CurrentMap is not { } map)
-        {
-            // The player is changing the map, e.g. by a warp.
-            return;
-        }
-
         var explicitTarget = player.GetObject(explicitTargetId) as IAttackable;
         if (player.SkillList is null || player.SkillList.GetSkill(skillId) is not { Skill: { } usedSkill } skill
                                      || (explicitTarget is not null && !explicitTarget.IsInRange(player.Position, usedSkill.Range)))
         {
             return;
         }
+
+        await this.AttackAsync(player, explicitTarget, skill).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Attacks the target with a rage skill, without checking the distance to it.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="explicitTarget">The explicit target, if any.</param>
+    /// <param name="skill">The skill entry of the rage skill.</param>
+    /// <param name="additionalTargetFilter">Restricts the additional targets, if it's not <c>null</c>.</param>
+    public async ValueTask AttackAsync(Player player, IAttackable? explicitTarget, SkillEntry skill, Func<IAttackable, bool>? additionalTargetFilter = null)
+    {
+        if (player.CurrentMap is not { } map
+            || skill.Skill is not { } usedSkill)
+        {
+            // Without a map, the player is changing it, e.g. by a warp.
+            return;
+        }
+
+        var skillId = (ushort)usedSkill.Number;
 
         // The additional targets are searched around the explicit target, so the skill also hits
         // a group of monsters when the fighter attacks it from the maximum distance.
@@ -74,7 +100,8 @@ public class RageSkillAttackAction
             player,
             explicitTarget,
             searchCenter,
-            map.GetAttackablesInRange(searchCenter, usedSkill.Range));
+            map.GetAttackablesInRange(searchCenter, usedSkill.Range)
+                .Where(t => additionalTargetFilter is null || additionalTargetFilter(t)));
 
         await player.InvokeViewPlugInAsync<IShowRageAttackRangePlugIn>(p => p.ShowRageAttackRangeAsync(skillId, targets)).ConfigureAwait(false);
 
@@ -96,7 +123,7 @@ public class RageSkillAttackAction
         bool isCombo = false;
         if (player.ComboState is { } comboState)
         {
-            isCombo = await comboState.RegisterSkillAsync(skill.Skill).ConfigureAwait(false);
+            isCombo = await comboState.RegisterSkillAsync(usedSkill).ConfigureAwait(false);
             if (isCombo)
             {
                 await player.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(p => p.ShowComboAnimationAsync(player, explicitTarget), true).ConfigureAwait(false);

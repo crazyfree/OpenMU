@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Tests.Offline;
 
+using System.Runtime.InteropServices;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -13,6 +14,7 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Offline;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameServer.RemoteView.MuHelper;
 using MUnique.OpenMU.Pathfinding;
 using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
@@ -95,6 +97,56 @@ public class CombatHandlerTests
         // Assert
         Assert.That(player.IsWalking, Is.False);
         Assert.That(player.Position, Is.EqualTo(this._origin));
+    }
+
+    /// <summary>
+    /// Tests that the dark side skill of the rage fighter hits several monsters like in the regular game,
+    /// although its skill type is the one of a skill with a single target. It costs no mana, and spares
+    /// the summoned monsters of other players.
+    /// </summary>
+    /// <param name="skillNumber">The number of the skill.</param>
+    /// <param name="expectedTargets">The expected number of hit monsters.</param>
+    /// <param name="expectedHits">The expected number of hits on all monsters.</param>
+    [TestCase(263, 5, 10)]
+    [TestCase(559, 5, 10)]
+    [TestCase(260, 1, 1)]
+    public async ValueTask PerformAttackAsync_DarkSideHitsSeveralMonstersAsync(short skillNumber, int expectedTargets, int expectedHits)
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+        player.HuntingOrigin = this._origin;
+        player.IsAlive = true;
+        player.Attributes![Stats.CurrentHealth] = 100;
+        player.Attributes[Stats.CurrentMana] = 10;
+        var skill = new Persistence.BasicModel.Skill { Number = skillNumber, SkillType = SkillType.DirectHit, Range = 4, Target = SkillTarget.Explicit, DamageType = DamageType.Physical, AttackDamage = 20 };
+        skill.ConsumeRequirements.Add(new Persistence.BasicModel.AttributeRequirement { Attribute = Stats.CurrentMana, MinimumValue = 70 });
+        await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+
+        var hits = new HitRecorder();
+        this._gameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IAttackableGotHitPlugIn>(hits);
+        for (var i = 0; i < 6; i++)
+        {
+            var monster = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 1 + (i % 3)), (byte)(this._origin.Y + (i / 3)))).ConfigureAwait(false);
+            await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+        }
+
+        var owner = await PlayerTestHelper.CreatePlayerAsync(this._gameContext).ConfigureAwait(false);
+        var summon = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 1), this._origin.Y), new SummonedMonsterIntelligence(owner)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(summon).ConfigureAwait(false);
+
+        var config = new MuHelperSettings { HuntingRange = 10, BasicSkillId = skillNumber };
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+        await Task.Delay(1000).ConfigureAwait(false);
+
+        // Assert
+        Assert.That(hits.Targets.Distinct().Count(), Is.EqualTo(expectedTargets));
+        Assert.That(hits.Targets, Has.Count.EqualTo(expectedHits));
+        Assert.That(hits.Targets, Has.No.Member(summon));
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(10));
     }
 
     /// <summary>
@@ -256,6 +308,14 @@ public class CombatHandlerTests
         monster.Attributes[Stats.CurrentHealth] = 100;
 
         return monster;
+    }
+
+    [Guid("0B0C2E0B-6E35-4C0B-9C52-6B0E3D0E6A21")]
+    private class HitRecorder : IAttackableGotHitPlugIn
+    {
+        public List<IAttackable> Targets { get; } = new();
+
+        public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo) => this.Targets.Add(attackable);
     }
 
     private class TestSkill : Skill
