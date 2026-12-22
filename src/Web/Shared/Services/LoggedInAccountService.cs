@@ -91,7 +91,10 @@ public class LoggedInAccountService : IDataService<LoggedInAccount>, ISupportDat
     {
         var snapshot = await this._loginServer.GetSnapshotAsync().ConfigureAwait(false);
         var playerLookup = await this.GetPlayerLookupAsync().ConfigureAwait(false);
+
+        // Offline sessions are registered at the login server as well, but they have their own list.
         return snapshot
+            .Where(entry => !playerLookup.TryGetValue(entry.Key, out var info) || !info.IsOffline)
             .Select(entry =>
             {
                 if (playerLookup.TryGetValue(entry.Key, out var playerInfo))
@@ -127,13 +130,6 @@ public class LoggedInAccountService : IDataService<LoggedInAccount>, ISupportDat
             var players = await context.GetPlayersAsync().ConfigureAwait(false);
             foreach (var player in players)
             {
-                if (player is OfflinePlayer)
-                {
-                    // Defensive only: offline sessions are logged off from the login server when they start,
-                    // so their accounts are normally absent from the snapshot. Bots never log in at all.
-                    continue;
-                }
-
                 var loginName = player.Account?.LoginName;
                 if (string.IsNullOrEmpty(loginName))
                 {
@@ -141,7 +137,7 @@ public class LoggedInAccountService : IDataService<LoggedInAccount>, ISupportDat
                 }
 
                 var (partyMaster, partySize) = PartyDisplay.From(player.Party);
-                result.TryAdd(loginName, new PlayerInfo(player.SelectedCharacter?.Name, partyMaster, partySize, player.GuildStatus?.GuildId));
+                result.TryAdd(loginName, new PlayerInfo(player.SelectedCharacter?.Name, partyMaster, partySize, player.GuildStatus?.GuildId, player is OfflinePlayer));
             }
         }
 
@@ -160,5 +156,5 @@ public class LoggedInAccountService : IDataService<LoggedInAccount>, ISupportDat
         return result;
     }
 
-    private sealed record PlayerInfo(string? CharacterName, string? PartyMaster, int PartySize, uint? GuildId, GuildNames.GuildInfo? Guild = null);
+    private sealed record PlayerInfo(string? CharacterName, string? PartyMaster, int PartySize, uint? GuildId, bool IsOffline, GuildNames.GuildInfo? Guild = null);
 }

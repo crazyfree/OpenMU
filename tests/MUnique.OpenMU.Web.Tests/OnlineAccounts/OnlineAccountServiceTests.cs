@@ -5,8 +5,12 @@
 namespace MUnique.OpenMU.Web.Tests.OnlineAccounts;
 
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Offline;
 using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Web.Shared.Services;
 using MUnique.OpenMU.Web.Tests.Mcp;
 
@@ -107,6 +111,32 @@ public class OnlineAccountServiceTests
         Assert.That(result.Select(a => a.LoginName), Is.EqualTo(new[] { "aUser", "bUser" }));
         Assert.That(result.All(a => a.CharacterName is null), Is.True);
         Assert.That(result.All(a => a.GuildName is null), Is.True);
+    }
+
+    /// <summary>
+    /// An offline session is registered at the login server, but only listed in the table of the offline sessions.
+    /// </summary>
+    [Test]
+    public async Task LoggedInAccounts_DoNotContainOfflineSessionsAsync()
+    {
+        var gameContext = new Mock<IGameServerContext> { DefaultValue = DefaultValue.Mock };
+        gameContext.SetupGet(c => c.LoggerFactory).Returns(NullLoggerFactory.Instance);
+        gameContext.SetupGet(c => c.PlugInManager).Returns(new PlugInManager(null, NullLoggerFactory.Instance, null, null));
+        await using var offlinePlayer = new OfflinePlayer(gameContext.Object)
+        {
+            Account = new MUnique.OpenMU.Persistence.BasicModel.Account { LoginName = "offline" },
+        };
+        gameContext.Setup(c => c.GetPlayersAsync()).ReturnsAsync(new List<Player> { offlinePlayer });
+        var gameServer = GameServerWithAccount(disconnects: true);
+        gameServer.As<IGameServerContextProvider>().SetupGet(s => s.Context).Returns(gameContext.Object);
+        var loginServer = new Mock<ILoginServer>();
+        loginServer.Setup(s => s.GetSnapshotAsync()).ReturnsAsync(new Dictionary<string, byte> { ["offline"] = 0, ["online"] = 0 });
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var service = new LoggedInAccountService(loginServer.Object, ProviderWithOtherServerFirst(gameServer.Object), cache, AdminOperationTestServices.CreateExecutor());
+
+        var result = await service.GetAsync(0, 20).ConfigureAwait(false);
+
+        Assert.That(result.Select(a => a.LoginName), Is.EqualTo(new[] { "online" }));
     }
 
     /// <summary>

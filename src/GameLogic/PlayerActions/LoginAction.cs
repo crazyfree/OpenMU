@@ -114,6 +114,23 @@ public class LoginAction
         return (false, null);
     }
 
+    /// <summary>
+    /// Tries to register an account which is registered for another session already. The game servers are notified
+    /// about the login attempt, and the one which runs an offline session of the account stops it.
+    /// </summary>
+    /// <remarks>
+    /// When the notification is delivered asynchronously (distributed deployment), the offline session may still
+    /// be saving at the second try. This login is refused then, and the next one succeeds.
+    /// </remarks>
+    /// <param name="gameServerContext">The game server context.</param>
+    /// <param name="username">The username.</param>
+    /// <returns><c>true</c>, if the account is registered for this game server now.</returns>
+    private static async ValueTask<bool> TryTakeOverFromOtherServerAsync(IGameServerContext gameServerContext, string username)
+    {
+        await gameServerContext.EventPublisher.PlayerAlreadyLoggedInAsync(gameServerContext.Id, username).ConfigureAwait(false);
+        return await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false);
+    }
+
     private async ValueTask<AccountState?> AuthenticateAsync(Player player, string username, string password)
     {
         try
@@ -182,31 +199,15 @@ public class LoginAction
                     return await RefuseBecauseFullAsync(player, context).ConfigureAwait(false);
                 }
 
-                var isTemplateOffline = offlinePlayer!.IsTemplatePlayer;
-                if (!isTemplateOffline)
-                {
-                    if (!await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false))
-                    {
-                        context.Allowed = false;
-                        await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
-                        await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);
-                        return (false, null);
-                    }
-
-                    // Remembered while the state change is in progress, which a disconnect waits for.
-                    player.SetLoginServerRegistration(username);
-                }
-
                 // Checked before the offline session is stopped, so that it keeps running when the account is rejected.
-                if (offlinePlayer.Account is { } runningAccount
+                if (offlinePlayer!.Account is { } runningAccount
                     && !await this.CheckJoinRequirementsAsync(player, runningAccount, gameServerContext).ConfigureAwait(false))
                 {
-                    await ReleaseLoginServerRegistrationAsync(player).ConfigureAwait(false);
                     context.Allowed = false;
                     return (false, null);
                 }
 
-                var offlineAccount = await this.HandleOfflineSessionHandoverAsync(player, username).ConfigureAwait(false);
+                var offlineAccount = await this.HandleOfflineSessionHandoverAsync(player, username, offlinePlayer.IsTemplatePlayer, gameServerContext).ConfigureAwait(false);
                 if (offlineAccount is null)
                 {
                     await ReleaseLoginServerRegistrationAsync(player).ConfigureAwait(false);
@@ -225,6 +226,17 @@ public class LoginAction
             // session logged off: two diverging copies of the character, and the database ended up
             // with both of them - duplicated items, and items on top of each other.
             var reserved = await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false);
+            if (!reserved)
+            {
+                // The account may be registered for an offline session on another game server. Such a session
+                // is stopped, but only when this game server has a place for the player.
+                reservedPlace = TryReservePlace(player, gameServerContext, username, null);
+                if (reservedPlace is not null)
+                {
+                    reserved = await TryTakeOverFromOtherServerAsync(gameServerContext, username).ConfigureAwait(false);
+                }
+            }
+
             if (reserved)
             {
                 // Remembered while the state change is in progress, which a disconnect waits for.
@@ -234,7 +246,7 @@ public class LoginAction
                 // A full game server refuses the login before the account gets loaded. When the account
                 // couldn't be reserved, it's loaded first, so that an account which is logged in
                 // somewhere else is still reported as such (unless it's a template account).
-                reservedPlace = TryReservePlace(player, gameServerContext, username, null);
+                reservedPlace ??= TryReservePlace(player, gameServerContext, username, null);
                 if (reservedPlace is null)
                 {
                     return await RefuseBecauseFullAsync(player, context).ConfigureAwait(false);
@@ -268,7 +280,10 @@ public class LoginAction
             {
                 context.Allowed = false;
                 await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
-                await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);
+
+                // The game servers were notified above already, unless this game server is full. Then they aren't,
+                // because it would stop an offline session without letting its owner in.
+                await gameServerContext.EventPublisher.GameEventAsync(new AccountLoginBlockedEvent(gameServerContext.Id, DateTime.UtcNow, username)).ConfigureAwait(false);
                 return (false, null);
             }
 
@@ -325,13 +340,29 @@ public class LoginAction
         return false;
     }
 
-    private async ValueTask<Account?> HandleOfflineSessionHandoverAsync(Player player, string username)
+    private async ValueTask<Account?> HandleOfflineSessionHandoverAsync(Player player, string username, bool isTemplate, IGameServerContext gameServerContext)
     {
         player.Logger.LogInformation("Account {Username} has an active offline session. Stopping it and reloading account data.", username);
 
         try
         {
             await player.GameContext.OfflinePlayerManager.StopAsync(username).ConfigureAwait(false);
+
+            // The offline session logs off after it saved its progress. When the account is still registered,
+            // another session of it is running or saving, so it must not be loaded.
+            if (!isTemplate)
+            {
+                if (!await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false))
+                {
+                    await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
+                    await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);
+                    return null;
+                }
+
+                // Remembered while the state change is in progress, which a disconnect waits for.
+                player.SetLoginServerRegistration(username);
+            }
+
             var account = await player.PersistenceContext.GetAccountByLoginNameAsync(username).ConfigureAwait(false);
             if (account is null)
             {

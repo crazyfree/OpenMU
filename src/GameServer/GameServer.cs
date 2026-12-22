@@ -398,6 +398,15 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     /// <inheritdoc />
     public async ValueTask PlayerAlreadyLoggedInAsync(byte serverId, string loginName)
     {
+        if (this._gameContext.OfflinePlayerManager.IsActive(loginName))
+        {
+            // The owner of the offline session logs in on another game server. The session saves and logs off,
+            // so that the other server can load the account.
+            this._logger.LogInformation("Stopping the offline session of account {LoginName}, because it logs in on game server {ServerId}.", loginName, serverId);
+            await this._gameContext.OfflinePlayerManager.StopAsync(loginName).ConfigureAwait(false);
+            return;
+        }
+
         var players = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
         var affectedPlayer = players.FirstOrDefault(p => p.Account?.LoginName == loginName);
 

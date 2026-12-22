@@ -168,6 +168,12 @@ public class OfflinePlayer : Player
     internal DateTime LastAttackUtc { get; set; } = DateTime.UtcNow;
 
     /// <summary>
+    /// Gets or sets the task which completes when the start of the session is done, whether it succeeded or failed.
+    /// Maintained by <see cref="OfflinePlayerManager"/>, so that a session isn't stopped while it's still starting.
+    /// </summary>
+    internal Task StartCompletion { get; set; } = Task.CompletedTask;
+
+    /// <summary>
     /// Initializes the offline player by loading the account fresh from the database.
     /// </summary>
     /// <param name="loginName">The account login name.</param>
