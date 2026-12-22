@@ -1214,11 +1214,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
-    /// Gets a value indicating whether the skills of the player cost mana.
-    /// </summary>
-    public virtual bool PaysManaForSkills => true;
-
-    /// <summary>
     /// Tries to consume the <see cref="Skill.ConsumeRequirements"/> of a skill.
     /// </summary>
     /// <param name="skillEntry">The skill entry of the skill which should get performed.</param>

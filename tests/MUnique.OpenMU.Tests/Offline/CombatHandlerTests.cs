@@ -101,16 +101,17 @@ public class CombatHandlerTests
 
     /// <summary>
     /// Tests that the dark side skill of the rage fighter hits several monsters like in the regular game,
-    /// although its skill type is the one of a skill with a single target. It costs no mana, and spares
-    /// the summoned monsters of other players.
+    /// although its skill type is the one of a skill with a single target. It costs no mana, unlike the
+    /// other skills of the class, and spares the summoned monsters of other players.
     /// </summary>
     /// <param name="skillNumber">The number of the skill.</param>
     /// <param name="expectedTargets">The expected number of hit monsters.</param>
     /// <param name="expectedHits">The expected number of hits on all monsters.</param>
-    [TestCase(263, 5, 10)]
-    [TestCase(559, 5, 10)]
-    [TestCase(260, 1, 1)]
-    public async ValueTask PerformAttackAsync_DarkSideHitsSeveralMonstersAsync(short skillNumber, int expectedTargets, int expectedHits)
+    /// <param name="expectedMana">The expected mana after the attack.</param>
+    [TestCase(263, 5, 10, 100)]
+    [TestCase(559, 5, 10, 100)]
+    [TestCase(260, 1, 1, 30)]
+    public async ValueTask PerformAttackAsync_DarkSideHitsSeveralMonstersAsync(short skillNumber, int expectedTargets, int expectedHits, int expectedMana)
     {
         // Arrange
         var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
@@ -118,7 +119,7 @@ public class CombatHandlerTests
         player.HuntingOrigin = this._origin;
         player.IsAlive = true;
         player.Attributes![Stats.CurrentHealth] = 100;
-        player.Attributes[Stats.CurrentMana] = 10;
+        player.Attributes[Stats.CurrentMana] = 100;
         var skill = new Persistence.BasicModel.Skill { Number = skillNumber, SkillType = SkillType.DirectHit, Range = 4, Target = SkillTarget.Explicit, DamageType = DamageType.Physical, AttackDamage = 20 };
         skill.ConsumeRequirements.Add(new Persistence.BasicModel.AttributeRequirement { Attribute = Stats.CurrentMana, MinimumValue = 70 });
         await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
@@ -146,7 +147,7 @@ public class CombatHandlerTests
         Assert.That(hits.Targets.Distinct().Count(), Is.EqualTo(expectedTargets));
         Assert.That(hits.Targets, Has.Count.EqualTo(expectedHits));
         Assert.That(hits.Targets, Has.No.Member(summon));
-        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(10));
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(expectedMana));
     }
 
     /// <summary>
