@@ -71,6 +71,11 @@ internal static class BotWingHandler
         // of the backpack, which is usually too crammed with loot for a wing's 5x3 footprint.
         if (inventory.GetItem(InventoryConstants.WingsSlot) is { } outgrown)
         {
+            if (BotValuables.AreKeptBy(player))
+            {
+                return; // the wings belong to the owner of the account.
+            }
+
             await player.DestroyInventoryItemAsync(outgrown).ConfigureAwait(false);
             player.Logger.LogDebug("Bot '{Name}' discarded its outgrown wings '{Wings}'.", player.Name, outgrown);
         }

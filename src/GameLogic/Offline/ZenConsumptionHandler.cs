@@ -61,7 +61,9 @@ internal sealed class ZenConsumptionHandler
         if (amount > 0)
         {
             this._player.Logger.LogDebug("Insufficient Zen for {CharacterName}.", this._player.Name);
-            return false;
+
+            // The bot of an extra account keeps hunting, because that's the only way it can earn the fee.
+            return this._player is Bots.BotPlayer { IsExtraAccount: true };
         }
 
         return true;

@@ -1383,6 +1383,12 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>Kommagetrennte Anmeldenamen bestehender Konten, die zusätzlich zur generierten Population als Bots belebt werden.</value>
   </data>
+  <data name="BotConfiguration_ExtraAccountsKeepValuables_Name" xml:space="preserve">
+    <value>Zusätzliche Konten behalten Wertvolles</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsKeepValuables_Description" xml:space="preserve">
+    <value>Die zusätzlichen Konten verkaufen und verbrauchen keine Juwelen, exzellenten und antiken Gegenstände und jagen immer gemeinsam in einer Gruppe.</value>
+  </data>
   <data name="BotSelfDefensePlugIn_Name" xml:space="preserve">
     <value>Selbstverteidigung der Bots</value>
   </data>

@@ -58,7 +58,8 @@ public class OfflineAccountService : IDataService<OfflineAccount>, ISupportDataC
     /// <inheritdoc />
     public async Task<List<OfflineAccount>> GetAsync(int offset, int count)
     {
-        // Note: bots never show up here - they are managed by the BotManager, not the OfflinePlayerManager.
+        // Note: generated bots never show up here - they are managed by the BotManager only. The bots which
+        // animate existing accounts do, because their sessions are registered at the OfflinePlayerManager, too.
         // Materialized once: guild names resolve in bulk afterwards, and a second snapshot could disagree.
         var rows = this._serverProvider.Servers
             .OfType<IGameServerContextProvider>()

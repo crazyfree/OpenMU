@@ -1358,6 +1358,8 @@
   <data name="BotConfiguration_PotionStockCharges_Description" xml:space="preserve"><value>How many healing and mana potion charges a bot buys up to at a merchant.</value></data>
   <data name="BotConfiguration_ProofOfConceptAccounts_Name" xml:space="preserve"><value>Extra accounts to animate</value></data>
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve"><value>Comma separated login names of existing accounts to animate as bots, in addition to the generated population.</value></data>
+  <data name="BotConfiguration_ExtraAccountsKeepValuables_Name" xml:space="preserve"><value>Extra accounts keep valuables</value></data>
+  <data name="BotConfiguration_ExtraAccountsKeepValuables_Description" xml:space="preserve"><value>The extra accounts neither sell nor use jewels, excellent and ancient items, and always hunt together in a party.</value></data>
   <data name="BotSelfDefensePlugIn_Name" xml:space="preserve"><value>Bot self defense</value></data>
   <data name="BotSelfDefensePlugIn_Description" xml:space="preserve"><value>Makes server-side bots fight back when a player attacks them.</value></data>
   <data name="BotRevengePlugIn_Name" xml:space="preserve"><value>Bot revenge</value></data>

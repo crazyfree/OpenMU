@@ -168,7 +168,7 @@ internal static class BotJewelHandler
     /// <param name="lifeLeft">How many Jewels of Life may still be used this trip.</param>
     internal static (Item Jewel, Item Target)? PlanNextUse(Player player, int blessLeft, int soulLeft, int lifeLeft)
     {
-        if (player.Inventory is not { } inventory)
+        if (player.Inventory is not { } inventory || BotValuables.AreKeptBy(player))
         {
             return null;
         }
@@ -231,7 +231,7 @@ internal static class BotJewelHandler
     /// <returns><c>True</c>, if there is jewel surplus to sell.</returns>
     internal static bool HasSurplus(Player player)
     {
-        if (player.Inventory is not { } inventory)
+        if (player.Inventory is not { } inventory || BotValuables.AreKeptBy(player))
         {
             return false;
         }

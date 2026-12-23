@@ -133,6 +133,14 @@ public class BotConfiguration
     public string ProofOfConceptAccounts { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> collect
+    /// loot for the owner of the account: they neither sell, use up nor destroy jewels, excellent and ancient
+    /// items, and they always hunt together in a party, whatever their classes are.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsKeepValuables_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsKeepValuables_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    public bool ExtraAccountsKeepValuables { get; set; }
+
+    /// <summary>
     /// Gets the effective, clamped number of characters per account.
     /// </summary>
     /// <returns>A value between 1 and <see cref="MaxCharactersPerAccountLimit"/>.</returns>

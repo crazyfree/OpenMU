@@ -78,6 +78,66 @@ public sealed class OfflinePlayerManager
     }
 
     /// <summary>
+    /// Starts a session for an account which isn't played by anyone at the moment, e.g. for a bot which animates
+    /// an existing account. Like a session of <see cref="StartAsync"/>, it's registered at the login server and
+    /// ends when the owner of the account logs in.
+    /// </summary>
+    /// <param name="loginName">The account login name.</param>
+    /// <param name="offlinePlayer">The offline player. It's disposed when the start fails.</param>
+    /// <param name="initialize">Loads the account and starts the offline player. It's called after the account
+    /// got registered, so that it loads the state which the previous session of the account saved.</param>
+    /// <returns><c>true</c>, if the session was started; <c>false</c>, if the account is in use or the start failed.</returns>
+    internal async ValueTask<bool> TryStartUnattendedAsync(string loginName, OfflinePlayer offlinePlayer, Func<ValueTask<bool>> initialize)
+    {
+        if (this._activePlayers.TryGetValue(loginName, out var previous)
+            && previous.PlayerState.CurrentState == PlayerState.Finished)
+        {
+            // It was disconnected without the manager, e.g. by a game master.
+            await this.StopAsync(loginName).ConfigureAwait(false);
+        }
+
+        var startCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        offlinePlayer.StartCompletion = startCompletion.Task;
+        if (!this._activePlayers.TryAdd(loginName, offlinePlayer))
+        {
+            await offlinePlayer.DisposeAsync().ConfigureAwait(false);
+            return false;
+        }
+
+        try
+        {
+            if (offlinePlayer.GameContext is IGameServerContext gameServerContext)
+            {
+                if (!await gameServerContext.LoginServer.TryLoginAsync(loginName, gameServerContext.Id).ConfigureAwait(false))
+                {
+                    await this.RemoveAndDisposeAsync(loginName, offlinePlayer).ConfigureAwait(false);
+                    return false;
+                }
+
+                offlinePlayer.SetLoginServerRegistration(loginName);
+                offlinePlayer.PlayerDisconnected += this.LogOffFromLoginServerAsync;
+            }
+
+            if (!await initialize().ConfigureAwait(false))
+            {
+                await this.RemoveAndDisposeAsync(loginName, offlinePlayer).ConfigureAwait(false);
+                return false;
+            }
+
+            return true;
+        }
+        catch
+        {
+            await this.RemoveAndDisposeAsync(loginName, offlinePlayer).ConfigureAwait(false);
+            throw;
+        }
+        finally
+        {
+            startCompletion.TrySetResult();
+        }
+    }
+
+    /// <summary>
     /// Stops and removes the offline session for the given account if one exists.
     /// When it returns after stopping a session, the progress is saved and the account is logged off from the login server.
     /// </summary>

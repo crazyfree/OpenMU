@@ -41,6 +41,17 @@ public sealed class BotPlayer : OfflinePlayer
         this.Logger = new RuntimeCategoryLogger<Player>(gameContext.LoggerFactory, this);
     }
 
+    /// <summary>
+    /// Gets the login name of the existing account which this bot animates in addition to the generated
+    /// population (see <see cref="BotConfiguration.ProofOfConceptAccounts"/>), or <c>null</c> for a generated bot.
+    /// </summary>
+    public string? ExtraAccountLoginName { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether this bot animates an existing account of a player.
+    /// </summary>
+    public bool IsExtraAccount => this.ExtraAccountLoginName is not null;
+
     /// <inheritdoc />
     public override bool RespawnAndContinue => true;
 

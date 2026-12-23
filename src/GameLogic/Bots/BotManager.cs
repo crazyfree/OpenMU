@@ -22,7 +22,23 @@ using MUnique.OpenMU.GameLogic.Offline;
 /// </remarks>
 public sealed class BotManager
 {
+    /// <summary>
+    /// How long an extra account stays offline after its session was ended by someone else. It gives the owner
+    /// the time to finish the login which ended it, before the bot tries to take the account again.
+    /// </summary>
+    private static readonly TimeSpan ExtraAccountPause = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// How long the parties of the extra accounts stay as they are, so that a bot which can't follow its leader
+    /// doesn't make all of them regroup in every pass.
+    /// </summary>
+    private static readonly TimeSpan ExtraAccountRegroupInterval = TimeSpan.FromMinutes(5);
+
     private readonly ConcurrentDictionary<string, BotPlayer> _bots = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly ConcurrentDictionary<string, DateTime> _pausedExtraAccounts = new(StringComparer.OrdinalIgnoreCase);
+
+    private DateTime _nextExtraAccountRegroupUtc;
 
     /// <summary>
     /// Gets a snapshot of the currently active bots.
@@ -107,6 +123,63 @@ public sealed class BotManager
     }
 
     /// <summary>
+    /// Spawns a bot which drives the first character of an existing account of a player. The account is
+    /// registered at the login server, so that its owner can log in at any time: that ends the bot first,
+    /// instead of loading a second copy of the character.
+    /// </summary>
+    /// <param name="gameContext">The game context.</param>
+    /// <param name="loginName">The login name of the existing account.</param>
+    /// <returns><c>true</c> if a bot was started; <c>false</c> if it could not be started, was already active, or the account is in use.</returns>
+    public async ValueTask<bool> SpawnExtraAccountAsync(IGameContext gameContext, string loginName)
+    {
+        if (this._bots.Values.Any(b => string.Equals(b.ExtraAccountLoginName, loginName, StringComparison.OrdinalIgnoreCase))
+            || (this._pausedExtraAccounts.TryGetValue(loginName, out var pausedUntil) && DateTime.UtcNow < pausedUntil))
+        {
+            return false;
+        }
+
+        this._pausedExtraAccounts.TryRemove(loginName, out _);
+        var bot = new BotPlayer(gameContext) { ExtraAccountLoginName = loginName, MuHelperSettings = new BotMuHelperSettings() };
+        string? key = null;
+        var started = false;
+        try
+        {
+            started = await gameContext.OfflinePlayerManager.TryStartUnattendedAsync(loginName, bot, InitializeAsync).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            bot.Logger.LogError(ex, "Failed to spawn bot for the extra account '{LoginName}'.", loginName);
+        }
+
+        if (!started && key is not null)
+        {
+            this._bots.TryRemove(new KeyValuePair<string, BotPlayer>(key, bot));
+        }
+
+        return started;
+
+        async ValueTask<bool> InitializeAsync()
+        {
+            var account = await bot.PersistenceContext.GetAccountByLoginNameAsync(loginName).ConfigureAwait(false);
+            var character = account?.Characters.OrderBy(c => c.CharacterSlot).FirstOrDefault();
+            if (account is null || account.IsBot || character is null)
+            {
+                bot.Logger.LogWarning("The extra account '{LoginName}' does not exist, has no character, or belongs to the generated bots.", loginName);
+                return false;
+            }
+
+            key = GetKey(loginName, character.CharacterSlot);
+            if (!this._bots.TryAdd(key, bot))
+            {
+                return false;
+            }
+
+            bot.PlayerDisconnected += this.OnExtraAccountDisconnectedAsync;
+            return await bot.InitializeAsync(loginName, character.Name).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// Stops and removes all currently active bots.
     /// </summary>
     /// <returns>The task.</returns>
@@ -129,14 +202,14 @@ public sealed class BotManager
     public bool IsActive(string loginName, byte slot) => this._bots.ContainsKey(GetKey(loginName, slot));
 
     /// <summary>
-    /// Stops one randomly chosen bot (used by the presence rotation, so the population ebbs and flows
+    /// Stops one randomly chosen bot of the generated population (used by the presence rotation, so the population ebbs and flows
     /// like a real player base). The bot leaves its party cleanly first, then disconnects - which also
     /// saves its progress, like a regular logout.
     /// </summary>
     /// <returns>The name of the stopped bot's character, or null if no bot was active.</returns>
     public async ValueTask<string?> StopRandomBotAsync()
     {
-        var key = this._bots.Keys.ToList().SelectRandom();
+        var key = this._bots.Where(b => !b.Value.IsExtraAccount).Select(b => b.Key).ToList().SelectRandom();
         if (key is null || !this._bots.TryRemove(key, out var bot))
         {
             return null;
@@ -180,6 +253,11 @@ public sealed class BotManager
     /// <returns><c>true</c> if the bot came back online.</returns>
     public async ValueTask<bool> RestartBotAsync(IGameContext gameContext, BotPlayer bot)
     {
+        if (bot.ExtraAccountLoginName is { } extraAccountLoginName)
+        {
+            return await this.RestartExtraAccountAsync(gameContext, bot, extraAccountLoginName).ConfigureAwait(false);
+        }
+
         // Captured before the stop - the disposed bot loses its account and character.
         var loginName = bot.Account?.LoginName;
         var characterSlot = bot.SelectedCharacter?.CharacterSlot;
@@ -248,13 +326,52 @@ public sealed class BotManager
     public async ValueTask FormPartiesAsync(IGameContext gameContext)
     {
         var candidates = this._bots.Values
-            .Where(b => b.Party is null && b.Attributes is not null)
+            .Where(b => b.Party is null && b.Attributes is not null && !BotValuables.AreKeptBy(b))
             .OrderBy(BotResetHandler.GetEffectiveLevel)
             .ToList();
 
         var formation = BotPartyComposer.Compose(candidates);
         await this.CreatePartiesAsync(gameContext, formation.Parties).ConfigureAwait(false);
         this.LogWaitingBuffers(formation.UnplacedBuffers);
+    }
+
+    /// <summary>
+    /// Groups the bots of the extra accounts into parties, whatever their classes are. The lowest level bot
+    /// leads each party, so that the others can follow it to every map it picks. The parties stay as they are
+    /// as long as every bot has one.
+    /// </summary>
+    /// <param name="gameContext">The game context.</param>
+    public async ValueTask FormExtraAccountPartiesAsync(IGameContext gameContext)
+    {
+        if (DateTime.UtcNow < this._nextExtraAccountRegroupUtc)
+        {
+            return;
+        }
+
+        var bots = this._bots.Values
+            .Where(b => b.IsExtraAccount
+                        && b.Attributes is not null
+                        && b.PlayerState.CurrentState == PlayerState.EnteredWorld
+                        && b.CurrentMiniGame is null
+                        && !BotPartyHandler.HasHumanCompanion(b))
+            .OrderBy(BotResetHandler.GetEffectiveLevel)
+            .ToList();
+        var parties = BotPartyComposer.SplitEvenly(bots, gameContext.Configuration.MaximumPartySize);
+        if (bots.Count(b => b.Party is null) <= parties.Count(p => p.Count < BotPartyPolicy.MinPartySize))
+        {
+            return;
+        }
+
+        this._nextExtraAccountRegroupUtc = DateTime.UtcNow + ExtraAccountRegroupInterval;
+        foreach (var bot in bots)
+        {
+            if (bot.Party is { } party)
+            {
+                await party.KickMySelfAsync(bot).ConfigureAwait(false);
+            }
+        }
+
+        await this.CreatePartiesAsync(gameContext, parties.Where(p => p.Count >= BotPartyPolicy.MinPartySize).ToList()).ConfigureAwait(false);
     }
 
     private static string GetKey(string loginName, byte slot) => $"{loginName}/{slot}";
@@ -274,6 +391,12 @@ public sealed class BotManager
         {
             // Already torn down concurrently (e.g. by the server shutdown disconnecting it) -
             // nothing left to stop or dispose.
+            return;
+        }
+
+        if (bot.ExtraAccountLoginName is { } extraAccountLoginName)
+        {
+            await bot.GameContext.OfflinePlayerManager.StopAsync(extraAccountLoginName).ConfigureAwait(false);
             return;
         }
 
@@ -332,6 +455,41 @@ public sealed class BotManager
                 leader.Name,
                 BotResetHandler.GetEffectiveLevel(leader));
         }
+    }
+
+    private async ValueTask<bool> RestartExtraAccountAsync(IGameContext gameContext, BotPlayer bot, string loginName)
+    {
+        if (this._bots.FirstOrDefault(b => ReferenceEquals(b.Value, bot)) is not { Key: { } key }
+            || !this._bots.TryRemove(new KeyValuePair<string, BotPlayer>(key, bot)))
+        {
+            // Its owner logged in meanwhile.
+            return false;
+        }
+
+        if (bot.Party is { } party)
+        {
+            await party.KickMySelfAsync(bot).ConfigureAwait(false);
+        }
+
+        await gameContext.OfflinePlayerManager.StopAsync(loginName).ConfigureAwait(false);
+        return await this.SpawnExtraAccountAsync(gameContext, loginName).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Forgets the bot of an extra account whose session was ended by someone else, usually by the login of its owner.
+    /// The bots which are stopped by this manager are removed before.
+    /// </summary>
+    private ValueTask OnExtraAccountDisconnectedAsync(Player player)
+    {
+        if (player is BotPlayer { ExtraAccountLoginName: { } loginName } bot
+            && this._bots.FirstOrDefault(b => ReferenceEquals(b.Value, bot)) is { Key: { } key }
+            && this._bots.TryRemove(new KeyValuePair<string, BotPlayer>(key, bot)))
+        {
+            this._pausedExtraAccounts[loginName] = DateTime.UtcNow + ExtraAccountPause;
+            bot.Logger.LogInformation("The bot of the extra account '{LoginName}' stopped. It continues when the account is free again.", loginName);
+        }
+
+        return ValueTask.CompletedTask;
     }
 
     private void LogWaitingBuffers(IReadOnlyList<OfflinePlayer> waitingBuffers)

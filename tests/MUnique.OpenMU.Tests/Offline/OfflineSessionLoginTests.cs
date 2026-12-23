@@ -9,6 +9,7 @@ using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Bots;
 using MUnique.OpenMU.GameLogic.Offline;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.Views.Login;
@@ -151,6 +152,61 @@ public class OfflineSessionLoginTests
         Assert.That(this._server0.Context.OfflinePlayerManager.IsActive(LoginName), Is.False);
         Assert.That(offlinePlayer.PlayerState.CurrentState, Is.EqualTo(PlayerState.Finished));
         Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Does.ContainKey(LoginName).WithValue(loginServer.Id));
+    }
+
+    /// <summary>
+    /// A login stops the bot which animates the account, no matter on which game server it runs. The bot
+    /// doesn't come back while the owner is logging in.
+    /// </summary>
+    /// <param name="onOtherServer">Whether the player logs in on the other game server.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async ValueTask LoginStopsTheBotOfTheAccountAsync(bool onOtherServer)
+    {
+        var botManager = new BotManager();
+        Assert.That(await botManager.SpawnExtraAccountAsync(this._server0.Context, LoginName).ConfigureAwait(false), Is.True);
+        var bot = botManager.Bots.Single();
+        Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Does.ContainKey(LoginName).WithValue((byte)0));
+        var loginServer = onOtherServer ? this._server1 : this._server0;
+        var player = await CreatePlayerAtLoginScreenAsync(loginServer).ConfigureAwait(false);
+
+        await new LoginAction().LoginAsync(player, LoginName, Password).ConfigureAwait(false);
+
+        VerifyLoginResult(player, LoginResult.Ok);
+        Assert.That(bot.PlayerState.CurrentState, Is.EqualTo(PlayerState.Finished));
+        Assert.That(botManager.BotCount, Is.Zero);
+        Assert.That(await botManager.SpawnExtraAccountAsync(this._server0.Context, LoginName).ConfigureAwait(false), Is.False);
+        Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Does.ContainKey(LoginName).WithValue(loginServer.Id));
+    }
+
+    /// <summary>
+    /// A bot doesn't take an account which is in use, and leaves its registration alone.
+    /// </summary>
+    [Test]
+    public async ValueTask BotDoesNotStartWhileTheAccountIsInUseAsync()
+    {
+        await this._loginServer.TryLoginAsync(LoginName, 1).ConfigureAwait(false);
+        var botManager = new BotManager();
+
+        Assert.That(await botManager.SpawnExtraAccountAsync(this._server0.Context, LoginName).ConfigureAwait(false), Is.False);
+
+        Assert.That(botManager.BotCount, Is.Zero);
+        Assert.That(this._server0.Context.OfflinePlayerManager.IsActive(LoginName), Is.False);
+        Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Does.ContainKey(LoginName).WithValue((byte)1));
+    }
+
+    /// <summary>
+    /// A bot which was disconnected without the manager, e.g. by a game master, can be started again.
+    /// </summary>
+    [Test]
+    public async ValueTask BotStartsAgainAfterItWasDisconnectedAsync()
+    {
+        var botManager = new BotManager();
+        await botManager.SpawnExtraAccountAsync(this._server0.Context, LoginName).ConfigureAwait(false);
+        await botManager.Bots.Single().DisconnectAsync().ConfigureAwait(false);
+        Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Is.Empty);
+
+        Assert.That(await new BotManager().SpawnExtraAccountAsync(this._server0.Context, LoginName).ConfigureAwait(false), Is.True);
     }
 
     /// <summary>

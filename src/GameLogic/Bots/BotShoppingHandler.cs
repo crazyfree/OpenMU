@@ -203,6 +203,7 @@ internal static class BotShoppingHandler
     {
         var stockLimit = BotJewelHandler.GetStockLimit(player);
         var keptJewels = new Dictionary<ItemIdentifier, int>();
+        var keepsValuables = BotValuables.AreKeptBy(player);
         var junk = new List<Item>();
 
         foreach (var item in inventory.Items)
@@ -212,6 +213,11 @@ internal static class BotShoppingHandler
                 || definition.IsAmmunition)
             {
                 continue; // equipped, or an archer's arrows - selling those would disarm the bow.
+            }
+
+            if (keepsValuables && BotValuables.IsValuable(item))
+            {
+                continue; // collected for the owner of the account.
             }
 
             if (!definition.IsSellableToNpc)
@@ -435,6 +441,11 @@ internal static class BotShoppingHandler
     /// </summary>
     private static async ValueTask<int> BuyJewelsAsync(OfflinePlayer player, ItemStorage store)
     {
+        if (BotValuables.AreKeptBy(player))
+        {
+            return 0; // it doesn't use jewels, so it doesn't spend its Zen on them either.
+        }
+
         var bought = 0;
         var stockLimit = BotJewelHandler.GetStockLimit(player);
         foreach (var identifier in BotJewelHandler.UsableJewels)

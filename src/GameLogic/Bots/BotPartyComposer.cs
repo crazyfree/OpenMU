@@ -72,6 +72,29 @@ internal static class BotPartyComposer
         return new Formation(parties, waitingBuffers);
     }
 
+    /// <summary>
+    /// Splits the bots into as few groups as possible, whose sizes differ by one at most. The order is kept.
+    /// </summary>
+    /// <typeparam name="T">The type of the bots.</typeparam>
+    /// <param name="bots">The bots.</param>
+    /// <param name="maximumSize">The maximum size of a group.</param>
+    /// <returns>The groups.</returns>
+    internal static IReadOnlyList<IReadOnlyList<T>> SplitEvenly<T>(IReadOnlyList<T> bots, int maximumSize)
+    {
+        var size = Math.Max(1, maximumSize);
+        var groupCount = (bots.Count + size - 1) / size;
+        var groups = new List<IReadOnlyList<T>>(groupCount);
+        var start = 0;
+        for (var i = 0; i < groupCount; i++)
+        {
+            var count = (bots.Count / groupCount) + (i < bots.Count % groupCount ? 1 : 0);
+            groups.Add(bots.Skip(start).Take(count).ToList());
+            start += count;
+        }
+
+        return groups;
+    }
+
     private static List<OfflinePlayer> PickMembers(List<OfflinePlayer> remaining, OfflinePlayer leader, int targetSize)
     {
         var picked = new List<OfflinePlayer>();

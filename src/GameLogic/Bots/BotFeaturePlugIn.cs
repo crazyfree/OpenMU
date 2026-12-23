@@ -183,6 +183,14 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         return new BotConfiguration();
     }
 
+    private static async ValueTask FormExtraAccountPartiesAsync(GameContext gameContext, ServerState state, BotConfiguration configuration)
+    {
+        if (configuration.ExtraAccountsKeepValuables)
+        {
+            await state.Manager.FormExtraAccountPartiesAsync(gameContext).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>
     /// Determines whether the hosting server is shutting down (or already gone), in which case no bot
     /// must be spawned, restarted or stopped here: the shutdown disconnects and saves every bot itself,
@@ -402,30 +410,13 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
             }
         }
 
-        // The proof-of-concept accounts remain an optional extra hook to animate existing (non-bot)
-        // accounts. They are not part of the partitioned population, so only one server animates them.
-        if (partition.IsGenerator)
-        {
-            foreach (var loginName in configuration.ParseProofOfConceptAccounts())
-            {
-                try
-                {
-                    if (await state.Manager.SpawnBotAsync(gameContext, loginName).ConfigureAwait(false))
-                    {
-                        started++;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "Failed to spawn proof-of-concept bot for account '{LoginName}'.", loginName);
-                }
-            }
-        }
+        started += await this.SpawnExtraAccountsAsync(gameContext, state, configuration).ConfigureAwait(false);
 
         logger.LogInformation("Bot feature started {Started} of {Total} bots.", started, total);
 
         try
         {
+            await FormExtraAccountPartiesAsync(gameContext, state, configuration).ConfigureAwait(false);
             await state.Manager.FormPartiesAsync(gameContext).ConfigureAwait(false);
         }
         catch (Exception ex)
@@ -435,6 +426,30 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
 
         this.LogBufferShortage(state, logger);
         return true;
+    }
+
+    /// <summary>
+    /// Spawns the bots of the extra accounts which aren't running, as long as the accounts aren't in use. These
+    /// accounts are not part of the partitioned population, so only one server animates them.
+    /// </summary>
+    /// <returns>The number of started bots.</returns>
+    private async ValueTask<int> SpawnExtraAccountsAsync(GameContext gameContext, ServerState state, BotConfiguration configuration)
+    {
+        if (state.Partition is not { IsGenerator: true })
+        {
+            return 0;
+        }
+
+        var started = 0;
+        foreach (var loginName in configuration.ParseProofOfConceptAccounts())
+        {
+            if (await state.Manager.SpawnExtraAccountAsync(gameContext, loginName).ConfigureAwait(false))
+            {
+                started++;
+            }
+        }
+
+        return started;
     }
 
     /// <summary>
@@ -494,6 +509,10 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
             await this.RestartFaultedBotsAsync(gameContext, state, logger).ConfigureAwait(false);
             await this.EvolveDueMastersAsync(gameContext, state, logger).ConfigureAwait(false);
 
+            // Also brings the bots back whose owner logged in and out again.
+            await this.SpawnExtraAccountsAsync(gameContext, state, configuration).ConfigureAwait(false);
+            await FormExtraAccountPartiesAsync(gameContext, state, configuration).ConfigureAwait(false);
+
             if (configuration.PresenceRotation)
             {
                 await this.RotatePresenceAsync(gameContext, state, configuration, logger).ConfigureAwait(false);
@@ -538,6 +557,7 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
             try
             {
                 if (!await state.Manager.RestartBotAsync(gameContext, bot).ConfigureAwait(false)
+                    && !bot.IsExtraAccount // these are brought back by SpawnExtraAccountsAsync
                     && loginName is not null
                     && characterSlot is { } slot)
                 {
@@ -609,6 +629,7 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         try
         {
             if (!await state.Manager.RestartBotAsync(gameContext, bot).ConfigureAwait(false)
+                && !bot.IsExtraAccount // these are brought back by SpawnExtraAccountsAsync
                 && loginName is not null
                 && characterSlot is { } slot)
             {
@@ -671,7 +692,7 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         // coincide; on a host set to the player base's zone, local time keeps the peak in their evening.
         var activity = ActivityByHour[DateTime.Now.Hour];
         var targetOnline = (int)Math.Round(totalPopulation * (minShare + ((1.0 - minShare) * activity)));
-        var online = state.Manager.Bots.Count;
+        var online = state.Manager.Bots.Count(b => !b.IsExtraAccount);
 
         if (online < targetOnline)
         {

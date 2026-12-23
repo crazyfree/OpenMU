@@ -87,6 +87,11 @@ The *Bots* feature plugin, in the "Feature Plugins" section of the
 - **`Potion stock charges`** — how many charges of healing and of mana potions a
   bot restocks to at a merchant. Depends on what the shops sell: a server whose
   potions come in stacks of 255 fills the target in a single purchase.
+- **`Extra accounts to animate`** — comma separated login names of existing
+  accounts, which are animated in addition to the generated population. See
+  [Extra accounts](#extra-accounts).
+- **`Extra accounts keep valuables`** — the extra accounts collect jewels,
+  excellent and ancient items for their owner, and hunt together in a party.
 - **`Reset bots`** — deletes the whole population and generates it again, then
   clears itself. With the number of accounts set to zero it deletes without
   generating anything.
@@ -94,6 +99,36 @@ The *Bots* feature plugin, in the "Feature Plugins" section of the
   and switches the feature off. It works with the feature enabled or disabled;
   the switch-off is what makes it a purge, since the same pass would otherwise
   create the population again right after deleting it. Clears itself afterwards.
+
+### Extra accounts
+
+An extra account is an ordinary account of a player whose character is played by
+a bot while nobody is logged in. The bot plays the character in the **first used
+slot** of the account; the other characters stay offline. One game server
+animates all extra accounts, and the presence rotation leaves them alone. An
+account which is added to the list starts within about a minute; one which is
+removed from it keeps playing until the feature gets disabled and enabled again.
+
+The owner can log in at any time, on every game server: the bot stops and saves
+first, so the character is never played twice. It takes over again within a few
+minutes after the owner logged out. An `/offlevel` session of the account keeps
+the bot away in the same way.
+
+These characters belong to a player, so the bot decides less for them: it doesn't
+spend their stat points, doesn't pick up skill orbs and scrolls, and casts only
+the skills and buffs they already learned. It pays the Zen fee of the MU Helper as
+long as it can, and keeps hunting when it can't.
+
+By default, the bot treats their loot like its own: it sells what it can't wear
+and spends the jewels on its gear. With `Extra accounts keep valuables`:
+
+- jewels, excellent and ancient items are never sold, used up or destroyed, and
+  worn wings aren't replaced by the ones a bot earns. Better excellent and ancient
+  gear is still put on.
+- the extra accounts always form parties of their own, whatever their classes are.
+  The one with the lowest level leads, so that the others can follow it everywhere.
+
+The valuables stay in the inventory, so it has to be emptied from time to time.
 
 ## What a bot does
 

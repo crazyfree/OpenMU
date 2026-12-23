@@ -4423,6 +4423,12 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized BotConfiguration_ProofOfConceptAccounts_Description text.</summary>
         public static string BotConfiguration_ProofOfConceptAccounts_Description => ResourceManager.GetString("BotConfiguration_ProofOfConceptAccounts_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsKeepValuables_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsKeepValuables_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsKeepValuables_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsKeepValuables_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsKeepValuables_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsKeepValuables_Description", resourceCulture)!;
+
         /// <summary>Gets the localized BotSelfDefensePlugIn_Name text.</summary>
         public static string BotSelfDefensePlugIn_Name => ResourceManager.GetString("BotSelfDefensePlugIn_Name", resourceCulture)!;
 

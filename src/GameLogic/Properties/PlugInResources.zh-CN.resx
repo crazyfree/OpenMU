@@ -1321,6 +1321,12 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>除自动生成的机器人外，额外托管为机器人的现有账号登录名，以逗号分隔。</value>
   </data>
+  <data name="BotConfiguration_ExtraAccountsKeepValuables_Name" xml:space="preserve">
+    <value>额外账号保留贵重物品</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsKeepValuables_Description" xml:space="preserve">
+    <value>额外托管的账号不会出售或使用宝石、卓越物品和套装物品，并且始终组队狩猎。</value>
+  </data>
   <data name="BotSelfDefensePlugIn_Name" xml:space="preserve">
     <value>机器人自卫</value>
   </data>
