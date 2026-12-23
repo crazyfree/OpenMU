@@ -46,7 +46,8 @@ from its own:
 
 A position outside the bound is rejected and resynchronized; the walk is not
 performed. This protection is part of `PlayerMovement` and remains active when
-the plugin is disabled.
+the plugin is disabled. The plugin logs such a walk start as a position mismatch,
+but doesn't count it as a warning: lag causes it for honest players as well.
 
 ### Attacking
 

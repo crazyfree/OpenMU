@@ -80,7 +80,7 @@ public class SpeedHackAntiCheatTests
 
         await player.WalkToAsync(targetPoint, steps).ConfigureAwait(false);
 
-        Assert.That(player.GameContext.FeaturePlugIns.GetPlugIn<SpeedHackDetectPlugIn>()!.GetWarningCount(player), Is.EqualTo(1));
+        Assert.That(player.GameContext.FeaturePlugIns.GetPlugIn<SpeedHackDetectPlugIn>()!.GetWarningCount(player), Is.Zero, "A position mismatch is rejected, but it's no evidence of a speed hack.");
         var objectMovedPlugIn = player.ViewPlugIns.GetPlugIn<IObjectMovedPlugIn>();
         Assert.That(objectMovedPlugIn, Is.Not.Null);
         Mock.Get<IObjectMovedPlugIn>(objectMovedPlugIn!).Verify(m => m.ObjectMovedAsync(player, MoveType.Instant), Times.Once);
@@ -1480,6 +1480,33 @@ public class SpeedHackAntiCheatTests
         Assert.That(entries, Has.All.Contains("skill 41 (Twisting Slash), 100ms since the last attack, 100ms on average, expected at least 450ms"));
         Assert.That(entries[0], Does.Contain(" 1 too fast attack(s)"));
         Assert.That(entries[1], Does.Not.Contain(" 1 too fast attack(s)"));
+    }
+
+    /// <summary>
+    /// Tests that a position mismatch at the start of a walk is logged, but never counts towards a punishment.
+    /// </summary>
+    [Test]
+    public async Task TestPositionMismatchIsOnlyLoggedAsync()
+    {
+        var log = new WarningCollector();
+        var (player, plugin, timeProvider) = await CreatePlayerWithManualClockAsync(loggerFactory: log).ConfigureAwait(false);
+        player.Position = StartPoint;
+        var from = new Point((byte)(StartPoint.X + 8), StartPoint.Y);
+        WalkingStep[] steps = [new() { From = from, To = new Point((byte)(from.X + 1), from.Y), Direction = Direction.East }];
+
+        const int walks = 10;
+        for (var i = 0; i < walks; i++)
+        {
+            var args = new SpeedHackCheckEventArgs();
+            await plugin.WalkCheatCheckAsync(player, steps, args).ConfigureAwait(false);
+            Assert.That(args.Severity, Is.EqualTo(SpeedHackViolationSeverity.None));
+            timeProvider.Advance(TimeSpan.FromSeconds(10));
+        }
+
+        Assert.That(log.Warnings.Count(entry => entry.Contains("client position is 8.0 tiles away", StringComparison.Ordinal)), Is.EqualTo(walks));
+        Assert.That(plugin.GetWarningCount(player), Is.Zero);
+        Assert.That(plugin.GetViolationScore(player), Is.Zero);
+        Assert.That(player.Account?.State, Is.EqualTo(AccountState.Normal));
     }
 
     /// <summary>
