@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
@@ -1409,6 +1410,79 @@ public class SpeedHackAntiCheatTests
     }
 
     /// <summary>
+    /// Tests that a client clock which runs too fast is logged as a warning, with its factor.
+    /// </summary>
+    [Test]
+    public async Task TestFastClientClockIsLoggedAsync()
+    {
+        var log = new WarningCollector();
+        var (player, plugin, timeProvider) = await CreatePlayerWithManualClockAsync(loggerFactory: log).ConfigureAwait(false);
+
+        // The client pings every 20 seconds of its own clock, which runs 1.5 times too fast.
+        for (uint ping = 0; ping < 3; ping++)
+        {
+            await plugin.PingCheatCheckAsync(player, 1000 + (ping * 20_000), attackSpeed: 0).ConfigureAwait(false);
+            timeProvider.Advance(TimeSpan.FromSeconds(20 / 1.5));
+        }
+
+        var entries = log.Warnings.Where(entry => entry.StartsWith("Client clock runs too fast", StringComparison.Ordinal)).ToList();
+        Assert.That(entries, Has.Count.EqualTo(2));
+        Assert.That(entries, Has.All.Contains("factor 1.50"));
+        Assert.That(plugin.GetWarningCount(player), Is.Zero);
+    }
+
+    /// <summary>
+    /// Tests that the clock of an honest client is not logged, also when the lag varies.
+    /// </summary>
+    [Test]
+    public async Task TestNormalClientClockIsNotLoggedAsync()
+    {
+        var log = new WarningCollector();
+        var (player, plugin, timeProvider) = await CreatePlayerWithManualClockAsync(loggerFactory: log).ConfigureAwait(false);
+
+        uint tickCount = 1000;
+        foreach (var secondsUntilNextPing in new[] { 20.0, 22.0, 18.0, 20.0 })
+        {
+            await plugin.PingCheatCheckAsync(player, tickCount, attackSpeed: 0).ConfigureAwait(false);
+            timeProvider.Advance(TimeSpan.FromSeconds(secondsUntilNextPing));
+            tickCount += 20_000;
+        }
+
+        await plugin.PingCheatCheckAsync(player, tickCount, attackSpeed: 0).ConfigureAwait(false);
+        Assert.That(log.Warnings, Is.Empty);
+    }
+
+    /// <summary>
+    /// Tests that attacks which are too fast are logged with the skill and the actual and allowed
+    /// timing, but at most once within the debounce time.
+    /// </summary>
+    [Test]
+    public async Task TestFastAttacksAreLoggedWithTimingAsync()
+    {
+        var log = new WarningCollector();
+        var (player, plugin, timeProvider) = await CreatePlayerWithManualClockAsync(loggerFactory: log).ConfigureAwait(false);
+        player.Attributes![Stats.AttackSpeed] = 0;
+        var skill = new Skill { Number = 41, Name = "Twisting Slash" };
+
+        // The limit without attack speed is 450 ms. 100 attacks last 10 seconds.
+        var blocked = 0;
+        for (var i = 0; i < 100; i++)
+        {
+            var args = new SpeedHackCheckEventArgs();
+            await plugin.AttackCheatCheckAsync(player, skill, args).ConfigureAwait(false);
+            blocked += args.IsCheatDetected ? 1 : 0;
+            timeProvider.Advance(TimeSpan.FromMilliseconds(100));
+        }
+
+        var entries = log.Warnings.Where(entry => entry.StartsWith("Speedhack detected on attack", StringComparison.Ordinal)).ToList();
+        Assert.That(blocked, Is.GreaterThan(50));
+        Assert.That(entries, Has.Count.EqualTo(2));
+        Assert.That(entries, Has.All.Contains("skill 41 (Twisting Slash), 100ms since the last attack, 100ms on average, expected at least 450ms"));
+        Assert.That(entries[0], Does.Contain(" 1 too fast attack(s)"));
+        Assert.That(entries[1], Does.Not.Contain(" 1 too fast attack(s)"));
+    }
+
+    /// <summary>
     /// Tests that the speed check is bypassed when the plugin is disabled.
     /// </summary>
     [Test]
@@ -1580,7 +1654,7 @@ public class SpeedHackAntiCheatTests
         return offlinePlayer;
     }
 
-    private static async ValueTask<Player> CreatePlayerWithSpeedAttributesAsync(List<Item>? inventoryItems = null, TimeProvider? timeProvider = null)
+    private static async ValueTask<Player> CreatePlayerWithSpeedAttributesAsync(List<Item>? inventoryItems = null, TimeProvider? timeProvider = null, ILoggerFactory? loggerFactory = null)
     {
         var gameConfig = new Mock<GameConfiguration>();
         gameConfig.SetupAllProperties();
@@ -1604,7 +1678,7 @@ public class SpeedHackAntiCheatTests
         gameConfig.Object.Maps.Add(mapDefinition.Object);
 
         var mapInitializer = new MapInitializer(gameConfig.Object, new NullLogger<MapInitializer>(), NullDropGenerator.Instance, null);
-        var gameContext = new GameContext(gameConfig.Object, new InMemoryPersistenceContextProvider(), mapInitializer, new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), NullDropGenerator.Instance, new ConfigurationChangeMediator());
+        var gameContext = new GameContext(gameConfig.Object, new InMemoryPersistenceContextProvider(), mapInitializer, loggerFactory ?? new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), NullDropGenerator.Instance, new ConfigurationChangeMediator());
         mapInitializer.PlugInManager = gameContext.PlugInManager;
         mapInitializer.PathFinderPool = gameContext.PathFinderPool;
 
@@ -1850,10 +1924,10 @@ public class SpeedHackAntiCheatTests
         return skill;
     }
 
-    private static async ValueTask<(Player Player, SpeedHackDetectPlugIn PlugIn, ManualTimeProvider TimeProvider)> CreatePlayerWithManualClockAsync(DateTime? initialTime = null)
+    private static async ValueTask<(Player Player, SpeedHackDetectPlugIn PlugIn, ManualTimeProvider TimeProvider)> CreatePlayerWithManualClockAsync(DateTime? initialTime = null, ILoggerFactory? loggerFactory = null)
     {
         var timeProvider = new ManualTimeProvider(initialTime ?? new DateTime(2026, 10, 12, 0, 0, 0, DateTimeKind.Utc));
-        var player = await CreatePlayerWithSpeedAttributesAsync(timeProvider: timeProvider).ConfigureAwait(false);
+        var player = await CreatePlayerWithSpeedAttributesAsync(timeProvider: timeProvider, loggerFactory: loggerFactory).ConfigureAwait(false);
         var plugin = player.GameContext.FeaturePlugIns.GetPlugIn<SpeedHackDetectPlugIn>()!;
         return (player, plugin, timeProvider);
     }
@@ -1897,6 +1971,42 @@ public class SpeedHackAntiCheatTests
         protected override ICustomPlugInContainer<IViewPlugIn> CreateViewPlugInContainer()
         {
             return new MockViewPlugInContainer();
+        }
+    }
+
+    /// <summary>
+    /// Collects the messages which are logged as a warning.
+    /// </summary>
+    private sealed class WarningCollector : ILoggerFactory, ILogger
+    {
+        /// <summary>
+        /// Gets the collected messages.
+        /// </summary>
+        public System.Collections.Concurrent.ConcurrentQueue<string> Warnings { get; } = new();
+
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public void AddProvider(ILoggerProvider provider)
+        {
+            // There is nothing to forward the messages to.
+        }
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning)
+            {
+                this.Warnings.Enqueue(formatter(state, exception));
+            }
+        }
+
+        public void Dispose()
+        {
+            // There is nothing to dispose.
         }
     }
 

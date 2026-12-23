@@ -55,6 +55,12 @@ tokens regenerate at the minimum interval for the character's attack or magic
 speed. A short burst may use the stored tokens, while a sustained rate above the
 limit eventually empties the bucket.
 
+An attack without a token is blocked and logged with the skill, the time since
+the last attack, the average time between the last attacks and the allowed
+minimum. The average is the value to judge by, because the network can deliver
+two attacks at once. The log gets at most one such entry per player within
+`AlertDebounceSeconds`; it tells how many attacks were too fast since the last one.
+
 Optional per-skill profiles override the common settings for skills whose
 animation or server-side delay differs from the default calculation. A profile
 selects the speed attribute, base delay, scaling factor and minimum interval for
@@ -69,9 +75,13 @@ range slack for targets which move before their hit packet arrives.
 
 Ping packets carry the client tick count and the attack speed the client has
 calculated. The plugin compares the tick advance with the server's elapsed time
-and the reported attack speed with the server-side value. Both checks only log at
-debug level: a mismatch can be caused by lag or a different client, so it never
-rejects or punishes on its own.
+and the reported attack speed with the server-side value. Neither rejects or
+punishes on its own, because lag or a different client can cause a mismatch.
+
+A client clock which runs ahead is logged as a warning, with the factor by which it
+was too fast. A single entry can be lag; an entry with every ping, always with about
+the same factor, is typical for a speed hack tool. A different attack speed is only
+logged at debug level.
 
 ## Configuration
 
