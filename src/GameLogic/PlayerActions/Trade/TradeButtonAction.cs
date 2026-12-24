@@ -164,8 +164,8 @@ public class TradeButtonAction : BaseTradeAction
 
             // Attaching a transferred item's entire graph would walk the receiving
             // inventory and can collide with items that context already tracks.
-            this.AttachTransferredItemsToPersistenceContext(traderItems, tradingPartner.PersistenceContext);
-            this.AttachTransferredItemsToPersistenceContext(tradePartnerItems, trader.PersistenceContext);
+            this.AttachTransferredItemsToPersistenceContext(traderItems, tradingPartner);
+            this.AttachTransferredItemsToPersistenceContext(tradePartnerItems, trader);
             await tradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
             this.ResetTradeState(tradingPartner);
             this.ResetTradeState(trader);
@@ -241,11 +241,19 @@ public class TradeButtonAction : BaseTradeAction
         }
     }
 
-    private void AttachTransferredItemsToPersistenceContext(IEnumerable<Item> items, IContext itemContext)
+    private void AttachTransferredItemsToPersistenceContext(IEnumerable<Item> items, ITrader receiver)
     {
         foreach (var item in items)
         {
-            itemContext.AttachWithoutParent(item);
+            try
+            {
+                receiver.PersistenceContext.AttachWithoutParent(item);
+            }
+            catch (Exception ex)
+            {
+                // The trade is committed already, so the other items and the messages to the traders must not be skipped.
+                receiver.Logger.LogCritical(ex, "Couldn't attach the traded item {Item} ({ItemId}) of {Receiver}.", item, item.GetId(), receiver.Name);
+            }
         }
     }
 }

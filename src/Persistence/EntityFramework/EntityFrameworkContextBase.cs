@@ -139,6 +139,7 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
     public void Attach(object item)
     {
         using var l = this._lock.Lock();
+        this.ForgetOutdatedCopy(item);
         this.Context.Attach(item);
     }
 
@@ -167,6 +168,7 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
         // The locks are taken one after the other, so two contexts which take over items from each other can't deadlock.
         var states = previous.DetachKeepingStates(item);
         using var l = this._lock.Lock();
+        this.ForgetOutdatedCopy(item);
         foreach (var (entity, state) in states)
         {
             // Entry.State only tracks this entity, like in AttachWithoutParentInternal.
@@ -593,8 +595,85 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
         }
     }
 
+    /// <summary>
+    /// Stops tracking another instance of the given item, if there is one, and removes it from the collection of its parent.
+    /// </summary>
+    /// <param name="item">The item which is about to be tracked by this context.</param>
+    /// <remarks>
+    /// The item comes from its previous owner, so it's the current one, and the instance which is still tracked here
+    /// is an outdated copy. Tracking both isn't possible. The copy also has to leave its parent: the change detection
+    /// of every following save would find it there again, and fail.
+    /// </remarks>
+    private void ForgetOutdatedCopy(object item)
+    {
+        var changeTracker = this.Context.ChangeTracker;
+        var previousAutoDetect = changeTracker.AutoDetectChangesEnabled;
+
+        // The item may already be in a tracked storage, so detecting changes here would fail because of the copy.
+        changeTracker.AutoDetectChangesEnabled = false;
+        try
+        {
+            var itemEntry = this.Context.Entry(item);
+            if (itemEntry.State != EntityState.Detached
+                || !itemEntry.IsKeySet
+                || itemEntry.Metadata.FindPrimaryKey() is not { } primaryKey)
+            {
+                return;
+            }
+
+            var copyEntry = changeTracker.Entries().FirstOrDefault(entry =>
+                entry.Metadata == itemEntry.Metadata
+                && primaryKey.Properties.All(property => object.Equals(entry.Property(property).CurrentValue, itemEntry.Property(property).CurrentValue)));
+            if (copyEntry is null)
+            {
+                return;
+            }
+
+            this._logger.LogWarning(
+                "An outdated copy of {EntityType} ({EntityKey}), state {EntityState}, was still tracked. It's replaced by the received one.",
+                copyEntry.Metadata.ClrType.Name,
+                string.Join(", ", primaryKey.Properties.Select(property => $"{property.Name}={copyEntry.Property(property).CurrentValue}")),
+                copyEntry.State);
+            this.RemoveFromParentCollections(copyEntry);
+            this.DetachInternal(copyEntry.Entity);
+        }
+        finally
+        {
+            changeTracker.AutoDetectChangesEnabled = previousAutoDetect;
+        }
+    }
+
+    private void RemoveFromParentCollections(EntityEntry entry)
+    {
+        // Searched from the parents, because an item doesn't have a navigation to its storage in the context of a player.
+        var parentCollections = entry.Metadata.GetForeignKeys()
+            .Where(foreignKey => foreignKey.PrincipalToDependent is { IsCollection: true })
+            .ToList();
+        foreach (var candidate in this.Context.ChangeTracker.Entries().ToList())
+        {
+            foreach (var foreignKey in parentCollections.Where(foreignKey => foreignKey.PrincipalEntityType.IsAssignableFrom(candidate.Metadata)))
+            {
+                if (candidate.Collection(foreignKey.PrincipalToDependent!).CurrentValue is not IList siblings)
+                {
+                    continue;
+                }
+
+                // By reference: the entities compare equal by their id, so the received item would be removed as well.
+                for (var i = siblings.Count - 1; i >= 0; i--)
+                {
+                    if (ReferenceEquals(siblings[i], entry.Entity))
+                    {
+                        siblings.RemoveAt(i);
+                    }
+                }
+            }
+        }
+    }
+
     private void AttachWithoutParentInternal(object item)
     {
+        this.ForgetOutdatedCopy(item);
+
         // Entry.State only tracks this entity. DbContext.Attach would traverse the item's
         // RawItemStorage back-reference, reattaching all sibling items in the target inventory.
         this.Context.Entry(item).State = EntityState.Unchanged;
