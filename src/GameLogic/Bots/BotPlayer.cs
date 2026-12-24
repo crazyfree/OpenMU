@@ -61,9 +61,6 @@ public sealed class BotPlayer : OfflinePlayer
     public bool AwaitsFaultRestart { get; set; }
 
     /// <inheritdoc />
-    public override bool IsFreeOfMana(Skill skill) => false;
-
-    /// <inheritdoc />
     public override async ValueTask StopAsync()
     {
         await this.StopNavigatorAsync().ConfigureAwait(false);

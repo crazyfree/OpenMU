@@ -599,14 +599,6 @@ public static class AttackableExtensions
     /// <returns>The required value.</returns>
     public static int GetRequiredValue(this IAttacker attacker, AttributeRequirement attributeRequirement, SkillEntry? skillEntry = null)
     {
-        if (attributeRequirement.Attribute == Stats.CurrentMana
-            && skillEntry?.Skill is { } skill
-            && attacker is Player player
-            && player.IsFreeOfMana(skill))
-        {
-            return 0;
-        }
-
         var modifier = 1.0f;
         if (ReductionModifiers.TryGetValue(
                 attributeRequirement.Attribute ?? throw Error.NotInitializedProperty(attributeRequirement, nameof(attributeRequirement.Attribute)),

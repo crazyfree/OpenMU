@@ -21,10 +21,6 @@ public class OfflinePlayer : Player
     /// </summary>
     private const int RepeatedKillThreshold = 2;
 
-    private const short FireBurstSkillId = 61;
-    private const short FireBurstStrengthenerSkillId = 508;
-    private const short FireBurstMasterySkillId = 514;
-
     /// <summary>
     /// How long an attack by a player stays "hot" as a self-defense target, counted from the LAST hit
     /// (every attack refreshes it). Long enough to hold a grudge: an attacker who breaks off and comes
@@ -176,15 +172,6 @@ public class OfflinePlayer : Player
     /// Maintained by <see cref="OfflinePlayerManager"/>, so that a session isn't stopped while it's still starting.
     /// </summary>
     internal Task StartCompletion { get; set; } = Task.CompletedTask;
-
-    /// <inheritdoc />
-    /// <remarks>
-    /// The area skills of an offline session cost no mana, but Fire Burst is a skill with a single target
-    /// and would be charged. It's the main skill of the dark lord, so it's free as well, but only here:
-    /// it costs mana as usual when the player is online.
-    /// </remarks>
-    public override bool IsFreeOfMana(Skill skill)
-        => skill.Number is FireBurstSkillId or FireBurstStrengthenerSkillId or FireBurstMasterySkillId;
 
     /// <summary>
     /// Initializes the offline player by loading the account fresh from the database.
