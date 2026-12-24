@@ -151,6 +151,81 @@ public class CombatHandlerTests
     }
 
     /// <summary>
+    /// Tests that fire burst and its master skills cost no mana in an offline session, also when less mana is
+    /// left than they cost, while another single target skill of the dark lord (force) isn't performed then.
+    /// </summary>
+    /// <param name="skillNumber">The number of the skill.</param>
+    /// <param name="mana">The mana before the attack.</param>
+    /// <param name="expectedHits">The expected number of hits.</param>
+    /// <param name="expectedMana">The expected mana after the attack.</param>
+    [TestCase(61, 100, 1, 100)]
+    [TestCase(508, 100, 1, 100)]
+    [TestCase(514, 100, 1, 100)]
+    [TestCase(61, 10, 1, 10)]
+    [TestCase(60, 100, 1, 75)]
+    [TestCase(60, 10, 0, 10)]
+    public async ValueTask PerformAttackAsync_FireBurstCostsNoManaAsync(short skillNumber, int mana, int expectedHits, int expectedMana)
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+        player.HuntingOrigin = this._origin;
+        player.IsAlive = true;
+        player.Attributes![Stats.CurrentHealth] = 100;
+        player.Attributes[Stats.CurrentMana] = mana;
+        await player.SkillList!.AddLearnedSkillAsync(CreateManaSkill(skillNumber)).ConfigureAwait(false);
+
+        var hits = new HitRecorder();
+        this._gameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IAttackableGotHitPlugIn>(hits);
+        var monster = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 1), this._origin.Y)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+
+        var config = new MuHelperSettings { HuntingRange = 10, BasicSkillId = skillNumber };
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(hits.Targets, Has.Count.EqualTo(expectedHits));
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(expectedMana));
+    }
+
+    /// <summary>
+    /// Tests that fire burst and its master skills cost a player mana who is online, and that they can't be
+    /// used without enough of it. The same applies to bots.
+    /// </summary>
+    /// <param name="skillNumber">The number of the skill.</param>
+    /// <param name="isBot">Whether the player is a bot instead of an online player.</param>
+    [Test]
+    public async ValueTask FireBurstCostsManaOutsideOfAnOfflineSessionAsync([Values(61, 508, 514)] short skillNumber, [Values] bool isBot)
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync(this._gameContext).ConfigureAwait(false);
+        await player.SkillList!.AddLearnedSkillAsync(CreateManaSkill(skillNumber)).ConfigureAwait(false);
+        var entry = player.SkillList.GetSkill((ushort)skillNumber)!;
+        if (isBot)
+        {
+            await using var bot = new MUnique.OpenMU.GameLogic.Bots.BotPlayer(this._gameContext);
+            Assert.That(bot.IsFreeOfMana(entry.Skill!), Is.False);
+            return;
+        }
+
+        player.Attributes![Stats.CurrentMana] = 30;
+
+        Assert.That(await player.TryConsumeForSkillAsync(entry).ConfigureAwait(false), Is.True);
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(5));
+        Assert.That(await player.TryConsumeForSkillAsync(entry).ConfigureAwait(false), Is.False);
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(5));
+    }
+
+    private static Persistence.BasicModel.Skill CreateManaSkill(short skillNumber)
+    {
+        var skill = new Persistence.BasicModel.Skill { Number = skillNumber, SkillType = SkillType.DirectHit, Range = 6, Target = SkillTarget.Explicit, DamageType = DamageType.Physical, AttackDamage = 20 };
+        skill.ConsumeRequirements.Add(new Persistence.BasicModel.AttributeRequirement { Attribute = Stats.CurrentMana, MinimumValue = 25 });
+        return skill;
+    }
+
+    /// <summary>
     /// Tests that <see cref="CombatHandler.PerformAttackAsync"/> does not pick a monster summoned by a
     /// player as its target: it belongs to its owner, and hitting it grants the owner self-defense
     /// against the attacker.
