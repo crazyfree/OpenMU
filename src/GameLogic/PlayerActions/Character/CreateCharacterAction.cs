@@ -13,6 +13,11 @@ using MUnique.OpenMU.GameLogic.Views.Character;
 public class CreateCharacterAction
 {
     /// <summary>
+    /// The name of the unique database index of the character names. The message of the database error contains it.
+    /// </summary>
+    private const string CharacterNameIndex = "IX_Character_Name";
+
+    /// <summary>
     /// Tries to create a new character.
     /// </summary>
     /// <param name="player">The player.</param>
@@ -39,6 +44,24 @@ public class CreateCharacterAction
         }
 
         await player.InvokeViewPlugInAsync<IShowCharacterCreationFailedPlugIn>(p => p.ShowCharacterCreationFailedAsync()).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether saving failed because another character has the same name. The persistence layer
+    /// wraps the database error several times, so all inner exceptions are checked.
+    /// </summary>
+    /// <param name="exception">The exception of the save.</param>
+    private static bool IsNameTaken(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current.Message.Contains(CharacterNameIndex, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async ValueTask<DataModel.Entities.Character?> CreateCharacterAsync(Player player, string name, CharacterClass characterClass)
@@ -84,11 +107,15 @@ public class CreateCharacterAction
         {
             account.Characters.Remove(character);
             player.PersistenceContext.Detach(character);
-            player.Logger.LogError(ex, "Error when trying to create character '{0}'", name);
-            var message = ex.InnerException?.Message ?? ex.Message;
-            if (message.Contains("IX_Character_Name") || message.Contains("23505"))
+            if (IsNameTaken(ex))
             {
-                await player.ShowLocalizedBlueMessageAsync(PlayerMessage.CharacterWithNameAlreadyExists).ConfigureAwait(false);
+                // A player chose a name which is in use. That's expected, so it's no error which needs a stack trace.
+                player.Logger.LogInformation("Account '{0}' couldn't create the character '{1}', because the name is already taken.", account.LoginName, name);
+                await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.CharacterWithNameAlreadyExists)).ConfigureAwait(false);
+            }
+            else
+            {
+                player.Logger.LogError(ex, "Error when trying to create character '{0}'", name);
             }
 
             return null;
