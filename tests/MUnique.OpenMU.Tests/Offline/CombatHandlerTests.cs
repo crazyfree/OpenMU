@@ -100,6 +100,78 @@ public class CombatHandlerTests
     }
 
     /// <summary>
+    /// Tests that <see cref="CombatHandler.PerformAttackAsync"/> doesn't walk to a monster when the only
+    /// configured skill can't be used on monsters, e.g. when an elf configured heal as its attack skill.
+    /// </summary>
+    /// <param name="restriction">The target restriction of the configured skill.</param>
+    /// <param name="slot">The slot in which the skill is configured: 0 for the basic skill, 1 or 2 for the activation skills.</param>
+    [TestCase(SkillTargetRestriction.Player, 0)]
+    [TestCase(SkillTargetRestriction.Player, 1)]
+    [TestCase(SkillTargetRestriction.Player, 2)]
+    [TestCase(SkillTargetRestriction.Party, 0)]
+    [TestCase(SkillTargetRestriction.Self, 0)]
+    public async ValueTask PerformAttackAsync_DoesNotFollowMonstersWithRestrictedSkillAsync(SkillTargetRestriction restriction, int slot)
+    {
+        // Arrange
+        const short skillNumber = 26;
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+        player.HuntingOrigin = this._origin;
+        var skill = new Persistence.BasicModel.Skill { Number = skillNumber, SkillType = SkillType.Regeneration, Range = 4, Target = SkillTarget.Explicit, TargetRestriction = restriction };
+        await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+        var monster = await this.CreateMonsterAsync(new Point(105, 105)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+
+        var config = new MuHelperSettings
+        {
+            HuntingRange = 10,
+            BasicSkillId = slot == 0 ? skillNumber : 0,
+            ActivationSkill1Id = slot == 1 ? skillNumber : 0,
+            ActivationSkill2Id = slot == 2 ? skillNumber : 0,
+        };
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(player.IsWalking, Is.False);
+        Assert.That(player.Position, Is.EqualTo(this._origin));
+    }
+
+    /// <summary>
+    /// Tests that a configured skill which can't be used on monsters doesn't replace the basic attack,
+    /// when the settings allow it.
+    /// </summary>
+    [Test]
+    public async ValueTask PerformAttackAsync_RestrictedSkillFallsBackToBasicAttackAsync()
+    {
+        // Arrange
+        const short skillNumber = 26;
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+        player.HuntingOrigin = this._origin;
+        player.IsAlive = true;
+        player.Attributes![Stats.CurrentHealth] = 100;
+        var skill = new Persistence.BasicModel.Skill { Number = skillNumber, SkillType = SkillType.Regeneration, Range = 4, Target = SkillTarget.Explicit, TargetRestriction = SkillTargetRestriction.Player };
+        await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+        var hits = new HitRecorder();
+        this._gameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IAttackableGotHitPlugIn>(hits);
+        var monster = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 1), this._origin.Y)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+
+        var config = new MuHelperSettings { HuntingRange = 10, BasicSkillId = skillNumber, FallbackBasicAttack = true };
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(hits.Targets, Is.EqualTo(new[] { monster }));
+    }
+
+    /// <summary>
     /// Tests that the dark side skill of the rage fighter hits several monsters like in the regular game,
     /// although its skill type is the one of a skill with a single target. It costs no mana, unlike the
     /// other skills of the class, and spares the summoned monsters of other players.
