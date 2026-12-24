@@ -721,7 +721,8 @@ public sealed class CombatHandler
 
     /// <summary>
     /// Attacks with a rage fighter area skill (dark side), like the game client does: it requests the attack
-    /// and its animation with separate packets.
+    /// and its animation with separate packets. Like the area skills, it costs nothing here, while it does
+    /// when the player is online.
     /// </summary>
     private async ValueTask ExecuteRageSkillAttackAsync(IAttackable target, SkillEntry skillEntry)
     {
@@ -729,7 +730,8 @@ public sealed class CombatHandler
             this._player,
             target,
             skillEntry,
-            attackable => attackable is Monster monster && this.IsMonsterAttackable(monster)).ConfigureAwait(false);
+            attackable => attackable is Monster monster && this.IsMonsterAttackable(monster),
+            consumesResources: false).ConfigureAwait(false);
         await this._player.ForEachWorldObserverAsync<IShowRageAttackPlugIn>(
             p => p.ShowAttackAsync(this._player, target, (ushort)skillEntry.Skill!.Number),
             includeThis: true).ConfigureAwait(false);

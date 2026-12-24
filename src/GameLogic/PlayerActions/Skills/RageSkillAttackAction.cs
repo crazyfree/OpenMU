@@ -82,7 +82,10 @@ public class RageSkillAttackAction
     /// <param name="explicitTarget">The explicit target, if any.</param>
     /// <param name="skill">The skill entry of the rage skill.</param>
     /// <param name="additionalTargetFilter">Restricts the additional targets, if it's not <c>null</c>.</param>
-    public async ValueTask AttackAsync(Player player, IAttackable? explicitTarget, SkillEntry skill, Func<IAttackable, bool>? additionalTargetFilter = null)
+    /// <param name="consumesResources">
+    /// If set to <c>true</c>, the player pays the costs of the skill (mana, ability), and the attack isn't performed without them.
+    /// </param>
+    public async ValueTask AttackAsync(Player player, IAttackable? explicitTarget, SkillEntry skill, Func<IAttackable, bool>? additionalTargetFilter = null, bool consumesResources = true)
     {
         if (player.CurrentMap is not { } map
             || skill.Skill is not { } usedSkill)
@@ -111,6 +114,12 @@ public class RageSkillAttackAction
         }
 
         if (!await AttackActionValidator.CanAttackAsync(player, usedSkill).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        // Validated last, so a rejected attack doesn't consume resources.
+        if (consumesResources && !await player.TryConsumeForSkillAsync(skill).ConfigureAwait(false))
         {
             return;
         }
