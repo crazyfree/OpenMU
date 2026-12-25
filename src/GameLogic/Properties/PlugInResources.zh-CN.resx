@@ -1739,4 +1739,16 @@
   <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
     <value>处理聊天命令 /setpt。/setpt &lt;密码&gt; 开放自己的队伍，/setpt off 关闭，/setpt &lt;队长&gt; &lt;密码&gt; 加入同一游戏服务器上其他玩家的队伍。</value>
   </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name" xml:space="preserve">
+    <value>成功率（%）</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description" xml:space="preserve">
+    <value>添加或提升物品追加属性的成功率，以百分比表示。</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name" xml:space="preserve">
+    <value>失败结果</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
+    <value>提升失败时对现有追加属性的处理：不变、恢复到基础等级（例如 +4），或移除。</value>
+  </data>
 </root>

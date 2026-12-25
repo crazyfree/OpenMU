@@ -16,16 +16,28 @@ using MUnique.OpenMU.PlugIns;
 [Guid("8AC6592D-D51C-47C9-B491-4778C615691D")]
 [PlugIn]
 [Display(Name = nameof(PlugInResources.LifeJewelConsumeHandlerPlugIn_Name), Description = nameof(PlugInResources.LifeJewelConsumeHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
-public class LifeJewelConsumeHandlerPlugIn : ItemUpgradeConsumeHandlerPlugIn
+public class LifeJewelConsumeHandlerPlugIn : ItemUpgradeConsumeHandlerPlugIn, ISupportCustomConfiguration<LifeJewelConsumeHandlerPlugInConfiguration>, ISupportDefaultCustomConfiguration
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="LifeJewelConsumeHandlerPlugIn" /> class.
     /// </summary>
     public LifeJewelConsumeHandlerPlugIn()
-        : base(new ItemUpgradeConfiguration(ItemOptionTypes.Option, true, true, 0.5, ItemFailResult.RemoveOption))
+        : base(new ItemUpgradeConfiguration(ItemOptionTypes.Option, true, true, LifeJewelConsumeHandlerPlugInConfiguration.DefaultSuccessRatePercentage / 100.0, ItemFailResult.RemoveOption))
     {
     }
 
     /// <inheritdoc />
     public override ItemIdentifier Key => ItemConstants.JewelOfLife;
+
+    /// <inheritdoc />
+    public LifeJewelConsumeHandlerPlugInConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    protected override double SuccessChance => this.Configuration is { } configuration ? configuration.SuccessRatePercentage / 100.0 : base.SuccessChance;
+
+    /// <inheritdoc />
+    protected override ItemFailResult FailResult => this.Configuration?.FailResult ?? base.FailResult;
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new LifeJewelConsumeHandlerPlugInConfiguration();
 }

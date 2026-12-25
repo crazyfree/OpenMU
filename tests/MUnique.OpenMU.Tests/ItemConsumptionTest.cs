@@ -14,6 +14,7 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 using MUnique.OpenMU.GameLogic.Views;
+using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Tests the item consumption action.
@@ -159,7 +160,7 @@ public class ItemConsumptionTest
     public async ValueTask JewelOfLifeAsync(int numberOfOptions, bool consumptionExpectation)
     {
         var consumeHandler = new LifeJewelConsumeHandlerPlugIn();
-        consumeHandler.Configuration.SuccessChance = 1;
+        consumeHandler.Configuration = new LifeJewelConsumeHandlerPlugInConfiguration { SuccessRatePercentage = 100 };
         var player = await this.GetPlayerAsync().ConfigureAwait(false);
         var upgradeableItem = this.GetItemWithPossibleOption();
         var upgradableItemSlot = (byte)(ItemSlot + 1);
@@ -192,7 +193,7 @@ public class ItemConsumptionTest
     public async ValueTask JewelOfLifeFailRemovesOptionAsync(int numberOfOptions)
     {
         var consumeHandler = new LifeJewelConsumeHandlerPlugIn();
-        consumeHandler.Configuration.SuccessChance = 1;
+        consumeHandler.Configuration = new LifeJewelConsumeHandlerPlugInConfiguration { SuccessRatePercentage = 100 };
         var player = await this.GetPlayerAsync().ConfigureAwait(false);
         var upgradeableItem = this.GetItemWithPossibleOption();
         var upgradableItemSlot = (byte)(ItemSlot + 1);
@@ -210,7 +211,7 @@ public class ItemConsumptionTest
         Assert.That(upgradeableItem.ItemOptions.Count, Is.EqualTo(1));
 
         // then adding fails, so option needs to be removed
-        consumeHandler.Configuration.SuccessChance = 0;
+        consumeHandler.Configuration = new LifeJewelConsumeHandlerPlugInConfiguration { SuccessRatePercentage = 0 };
         var jol2 = this.GetItem();
         await player.Inventory.AddItemAsync(ItemSlot, jol2).ConfigureAwait(false);
         jol2.Durability = 1;
@@ -221,15 +222,62 @@ public class ItemConsumptionTest
     }
 
     /// <summary>
+    /// Tests that a failed Jewel of Life changes the existing option as configured.
+    /// </summary>
+    /// <param name="failResult">The configured result of a failure.</param>
+    /// <param name="expectedLevel">The expected option level, or <c>null</c> if the option should be removed.</param>
+    [TestCase(ItemUpgradeConsumeHandlerPlugIn.ItemFailResult.None, 3)]
+    [TestCase(ItemUpgradeConsumeHandlerPlugIn.ItemFailResult.SetOptionToBaseLevel, 1)]
+    [TestCase(ItemUpgradeConsumeHandlerPlugIn.ItemFailResult.RemoveOption, null)]
+    public async ValueTask JewelOfLifeFailResultIsConfigurableAsync(ItemUpgradeConsumeHandlerPlugIn.ItemFailResult failResult, int? expectedLevel)
+    {
+        var consumeHandler = new LifeJewelConsumeHandlerPlugIn
+        {
+            Configuration = new LifeJewelConsumeHandlerPlugInConfiguration { SuccessRatePercentage = 0, FailResult = failResult },
+        };
+        var player = await this.GetPlayerAsync().ConfigureAwait(false);
+        var upgradeableItem = this.GetItemWithPossibleOption();
+        var option = upgradeableItem.Definition!.PossibleItemOptions.Single().PossibleOptions.First();
+        upgradeableItem.ItemOptions.Add(new ItemOptionLink { ItemOption = option, Level = 3 });
+        await player.Inventory!.AddItemAsync((byte)(ItemSlot + 1), upgradeableItem).ConfigureAwait(false);
+        var jewel = this.GetItem();
+        await player.Inventory.AddItemAsync(ItemSlot, jewel).ConfigureAwait(false);
+        jewel.Durability = 1;
+
+        var jewelConsumed = await consumeHandler.ConsumeItemAsync(player, jewel, upgradeableItem, FruitUsage.Undefined).ConfigureAwait(false);
+
+        Assert.That(jewelConsumed, Is.True);
+        Assert.That(upgradeableItem.ItemOptions.SingleOrDefault()?.Level, Is.EqualTo(expectedLevel));
+    }
+
+    /// <summary>
+    /// Tests that the default configuration of the Jewel of Life has a success rate of 30 % and removes the option on a failure,
+    /// also when a stored configuration misses these values.
+    /// </summary>
+    [Test]
+    public void JewelOfLifeDefaultConfiguration()
+    {
+        var plugInConfiguration = new PlugInConfiguration { CustomConfiguration = "{}" };
+        var configurations = new[]
+        {
+            (LifeJewelConsumeHandlerPlugInConfiguration)new LifeJewelConsumeHandlerPlugIn().CreateDefaultConfig(),
+            plugInConfiguration.GetConfiguration<LifeJewelConsumeHandlerPlugInConfiguration>(null)!,
+        };
+
+        Assert.That(configurations.Select(c => c.SuccessRatePercentage), Is.All.EqualTo(30));
+        Assert.That(configurations.Select(c => c.FailResult), Is.All.EqualTo(ItemUpgradeConsumeHandlerPlugIn.ItemFailResult.RemoveOption));
+    }
+
+    /// <summary>
     /// Tests that a Jewel of Life doesn't add an option without level-dependent values, like the options of the Horn of Dinorant.
     /// </summary>
-    /// <param name="successChance">The success chance of the jewel.</param>
-    [TestCase(1.0)]
-    [TestCase(0.0)]
-    public async ValueTask JewelOfLifeDoesNotAddFixedOptionAsync(double successChance)
+    /// <param name="successRate">The success rate percentage of the jewel.</param>
+    [TestCase(100)]
+    [TestCase(0)]
+    public async ValueTask JewelOfLifeDoesNotAddFixedOptionAsync(byte successRate)
     {
         var consumeHandler = new LifeJewelConsumeHandlerPlugIn();
-        consumeHandler.Configuration.SuccessChance = successChance;
+        consumeHandler.Configuration = new LifeJewelConsumeHandlerPlugInConfiguration { SuccessRatePercentage = successRate };
         var player = await this.GetPlayerAsync().ConfigureAwait(false);
         var upgradeableItem = this.GetItemWithPossibleOption(false);
         await player.Inventory!.AddItemAsync((byte)(ItemSlot + 1), upgradeableItem).ConfigureAwait(false);
@@ -246,14 +294,14 @@ public class ItemConsumptionTest
     /// Tests that a Jewel of Life neither increases nor removes an option without level-dependent values,
     /// like the options of the Horn of Dinorant.
     /// </summary>
-    /// <param name="successChance">The success chance of the jewel.</param>
-    [TestCase(1.0)]
-    [TestCase(0.0)]
-    public async ValueTask JewelOfLifeDoesNotChangeFixedOptionAsync(double successChance)
+    /// <param name="successRate">The success rate percentage of the jewel.</param>
+    [TestCase(100)]
+    [TestCase(0)]
+    public async ValueTask JewelOfLifeDoesNotChangeFixedOptionAsync(byte successRate)
     {
         const int optionLevel = 2;
         var consumeHandler = new LifeJewelConsumeHandlerPlugIn();
-        consumeHandler.Configuration.SuccessChance = successChance;
+        consumeHandler.Configuration = new LifeJewelConsumeHandlerPlugInConfiguration { SuccessRatePercentage = successRate };
         var player = await this.GetPlayerAsync().ConfigureAwait(false);
         var upgradeableItem = this.GetItemWithPossibleOption(false);
         var fixedOption = upgradeableItem.Definition!.PossibleItemOptions.Single().PossibleOptions.Single();

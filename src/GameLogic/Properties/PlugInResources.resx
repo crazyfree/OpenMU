@@ -1783,4 +1783,16 @@
   <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
     <value>Handles the chat command '/setpt'. '/setpt &lt;password&gt;' opens the own party, '/setpt off' closes it, and '/setpt &lt;leader&gt; &lt;password&gt;' joins the party of another player on the same game server.</value>
   </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name" xml:space="preserve">
+    <value>Success Rate %</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description" xml:space="preserve">
+    <value>The success rate percentage of adding or increasing the item option.</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name" xml:space="preserve">
+    <value>Result of a failure</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
+    <value>What happens with the existing option when increasing it fails: nothing, back to the base level (e.g. +4), or it is removed.</value>
+  </data>
 </root>

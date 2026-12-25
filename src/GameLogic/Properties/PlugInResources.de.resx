@@ -1956,4 +1956,16 @@
   <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
     <value>Verarbeitet den Chatbefehl '/setpt'. '/setpt &lt;Passwort&gt;' öffnet die eigene Party, '/setpt off' schließt sie, und '/setpt &lt;Leiter&gt; &lt;Passwort&gt;' tritt der Party eines anderen Spielers auf demselben Spielserver bei.</value>
   </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name" xml:space="preserve">
+    <value>Erfolgsrate %</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description" xml:space="preserve">
+    <value>Die Erfolgsrate in Prozent, mit der die Option hinzugefügt oder erhöht wird.</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name" xml:space="preserve">
+    <value>Ergebnis eines Fehlschlags</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
+    <value>Was mit der vorhandenen Option passiert, wenn das Erhöhen fehlschlägt: nichts, zurück auf die Grundstufe (z.B. +4), oder sie wird entfernt.</value>
+  </data>
 </root>

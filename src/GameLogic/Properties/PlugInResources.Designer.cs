@@ -1699,6 +1699,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to What happens with the existing option when increasing it fails: nothing, back to the base level (e.g. +4), or it is removed..
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Result of a failure.
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The success rate percentage of adding or increasing the item option..
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Success Rate %.
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Lists all the commands..
         /// </summary>
         public static string ListCommand_Description {
