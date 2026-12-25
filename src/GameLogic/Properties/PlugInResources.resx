@@ -1777,4 +1777,10 @@
   <data name="DiscordIntegrationFeaturePlugIn_Description" xml:space="preserve">
     <value>Tells game clients which ask for it how the server is connected to Discord (invite link, Rich Presence application, account link, mirrored chats), lets players link their account from the client, and sends them messages written in Discord as such.</value>
   </data>
+  <data name="PartyPasswordChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Party password command</value>
+  </data>
+  <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles the chat command '/setpt'. '/setpt &lt;password&gt;' opens the own party, '/setpt off' closes it, and '/setpt &lt;leader&gt; &lt;password&gt;' joins the party of another player on the same game server.</value>
+  </data>
 </root>

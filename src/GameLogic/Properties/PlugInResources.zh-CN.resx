@@ -1733,4 +1733,10 @@
   <data name="GameEventPublisherConfiguration_PublishChatMessages_Name" xml:space="preserve">
     <value>发布战盟、联盟和世界聊天</value>
   </data>
+  <data name="PartyPasswordChatCommandPlugIn_Name" xml:space="preserve">
+    <value>队伍密码命令</value>
+  </data>
+  <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理聊天命令 /setpt。/setpt &lt;密码&gt; 开放自己的队伍，/setpt off 关闭，/setpt &lt;队长&gt; &lt;密码&gt; 加入同一游戏服务器上其他玩家的队伍。</value>
+  </data>
 </root>

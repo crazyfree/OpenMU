@@ -1192,4 +1192,40 @@ Extensões de inventário: {18}</value>
   <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
     <value>Troca cancelada: {0} não pode receber tanto Zen, passaria do limite de Zen.</value>
   </data>
+  <data name="PartyPasswordUsage" xml:space="preserve">
+    <value>Use /setpt &lt;senha&gt; para abrir, /setpt off para fechar, /setpt &lt;líder&gt; &lt;senha&gt; para entrar.</value>
+  </data>
+  <data name="PartyPasswordInvalid" xml:space="preserve">
+    <value>A senha da party deve ter de 1 a {0} letras (a-z) ou dígitos.</value>
+  </data>
+  <data name="PartyPasswordSet" xml:space="preserve">
+    <value>Sua party está aberta. Para entrar: /setpt {0} {1}</value>
+  </data>
+  <data name="PartyPasswordRemoved" xml:space="preserve">
+    <value>Sua party está fechada, ninguém pode entrar com senha.</value>
+  </data>
+  <data name="PartyPasswordNotSet" xml:space="preserve">
+    <value>Sua party não está aberta.</value>
+  </data>
+  <data name="PartyPasswordLeaderNotFound" xml:space="preserve">
+    <value>{0} não está online neste servidor. Verifique o nome do líder.</value>
+  </data>
+  <data name="PartyPasswordNotOpen" xml:space="preserve">
+    <value>{0} não tem uma party aberta.</value>
+  </data>
+  <data name="PartyPasswordWrong" xml:space="preserve">
+    <value>Senha errada para a party de {0}.</value>
+  </data>
+  <data name="PartyPasswordOwnParty" xml:space="preserve">
+    <value>Você não pode entrar na sua própria party.</value>
+  </data>
+  <data name="PartyPasswordAlreadyInParty" xml:space="preserve">
+    <value>Você já está em uma party. Saia dela primeiro.</value>
+  </data>
+  <data name="PartyPasswordPartyFull" xml:space="preserve">
+    <value>A party de {0} está cheia.</value>
+  </data>
+  <data name="PartyPasswordJoined" xml:space="preserve">
+    <value>Você entrou na party de {0}.</value>
+  </data>
 </root>

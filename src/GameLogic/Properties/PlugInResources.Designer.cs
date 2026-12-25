@@ -4890,5 +4890,23 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("DiscordIntegrationFeaturePlugIn_Description", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Party password command.
+        /// </summary>
+        public static string PartyPasswordChatCommandPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PartyPasswordChatCommandPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the chat command '/setpt'. '/setpt &lt;password&gt;' opens the own party, '/setpt off' closes it, and '/setpt &lt;leader&gt; &lt;password&gt;' joins the party of another player on the same game server..
+        /// </summary>
+        public static string PartyPasswordChatCommandPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PartyPasswordChatCommandPlugIn_Description", resourceCulture);
+            }
+        }
     }
 }

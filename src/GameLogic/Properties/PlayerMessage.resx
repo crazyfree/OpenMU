@@ -1192,4 +1192,40 @@ Inventory Extensions: {18}</value>
   <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
     <value>Trade cancelled: {0} can't receive that much Zen, it would exceed the Zen limit.</value>
   </data>
+  <data name="PartyPasswordUsage" xml:space="preserve">
+    <value>Use /setpt &lt;password&gt; to open, /setpt off to close, /setpt &lt;leader&gt; &lt;password&gt; to join.</value>
+  </data>
+  <data name="PartyPasswordInvalid" xml:space="preserve">
+    <value>The party password must be 1-{0} letters (a-z) or digits.</value>
+  </data>
+  <data name="PartyPasswordSet" xml:space="preserve">
+    <value>Your party is open. Others can join with: /setpt {0} {1}</value>
+  </data>
+  <data name="PartyPasswordRemoved" xml:space="preserve">
+    <value>Your party is closed, nobody can join by password.</value>
+  </data>
+  <data name="PartyPasswordNotSet" xml:space="preserve">
+    <value>Your party is not open.</value>
+  </data>
+  <data name="PartyPasswordLeaderNotFound" xml:space="preserve">
+    <value>{0} is not online on this server. Check the name of the leader.</value>
+  </data>
+  <data name="PartyPasswordNotOpen" xml:space="preserve">
+    <value>{0} has no open party.</value>
+  </data>
+  <data name="PartyPasswordWrong" xml:space="preserve">
+    <value>Wrong password for the party of {0}.</value>
+  </data>
+  <data name="PartyPasswordOwnParty" xml:space="preserve">
+    <value>You can't join your own party.</value>
+  </data>
+  <data name="PartyPasswordAlreadyInParty" xml:space="preserve">
+    <value>You are already in a party. Leave it first.</value>
+  </data>
+  <data name="PartyPasswordPartyFull" xml:space="preserve">
+    <value>The party of {0} is full.</value>
+  </data>
+  <data name="PartyPasswordJoined" xml:space="preserve">
+    <value>You joined the party of {0}.</value>
+  </data>
 </root>

@@ -3252,5 +3252,113 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("ItemBoxRequiresLevel", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use /setpt &lt;password&gt; to open, /setpt off to close, /setpt &lt;leader&gt; &lt;password&gt; to join..
+        /// </summary>
+        public static string PartyPasswordUsage {
+            get {
+                return ResourceManager.GetString("PartyPasswordUsage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The party password must be 1-{0} letters (a-z) or digits..
+        /// </summary>
+        public static string PartyPasswordInvalid {
+            get {
+                return ResourceManager.GetString("PartyPasswordInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your party is open. Others can join with: /setpt {0} {1}.
+        /// </summary>
+        public static string PartyPasswordSet {
+            get {
+                return ResourceManager.GetString("PartyPasswordSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your party is closed, nobody can join by password..
+        /// </summary>
+        public static string PartyPasswordRemoved {
+            get {
+                return ResourceManager.GetString("PartyPasswordRemoved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your party is not open..
+        /// </summary>
+        public static string PartyPasswordNotSet {
+            get {
+                return ResourceManager.GetString("PartyPasswordNotSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is not online on this server. Check the name of the leader..
+        /// </summary>
+        public static string PartyPasswordLeaderNotFound {
+            get {
+                return ResourceManager.GetString("PartyPasswordLeaderNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no open party..
+        /// </summary>
+        public static string PartyPasswordNotOpen {
+            get {
+                return ResourceManager.GetString("PartyPasswordNotOpen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong password for the party of {0}..
+        /// </summary>
+        public static string PartyPasswordWrong {
+            get {
+                return ResourceManager.GetString("PartyPasswordWrong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You can't join your own party..
+        /// </summary>
+        public static string PartyPasswordOwnParty {
+            get {
+                return ResourceManager.GetString("PartyPasswordOwnParty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You are already in a party. Leave it first..
+        /// </summary>
+        public static string PartyPasswordAlreadyInParty {
+            get {
+                return ResourceManager.GetString("PartyPasswordAlreadyInParty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The party of {0} is full..
+        /// </summary>
+        public static string PartyPasswordPartyFull {
+            get {
+                return ResourceManager.GetString("PartyPasswordPartyFull", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You joined the party of {0}..
+        /// </summary>
+        public static string PartyPasswordJoined {
+            get {
+                return ResourceManager.GetString("PartyPasswordJoined", resourceCulture);
+            }
+        }
     }
 }

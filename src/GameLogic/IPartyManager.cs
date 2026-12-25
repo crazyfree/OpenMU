@@ -23,6 +23,40 @@ public interface IPartyManager
     ValueTask OnMemberReconnectedAsync(IPartyMember member);
 
     /// <summary>
+    /// Opens the party of a character, so that other players can join it with the password.
+    /// It's possible before the character has a party; the party is then created when the first player joins.
+    /// </summary>
+    /// <param name="leaderName">The name of the character which leads the party.</param>
+    /// <param name="password">The password.</param>
+    /// <remarks>
+    /// The password is only kept in memory. It belongs to the character instead of the <see cref="Party"/>,
+    /// so it stays valid when the character starts an offline session or the last member leaves.
+    /// </remarks>
+    void SetPartyPassword(string leaderName, string password);
+
+    /// <summary>
+    /// Closes the party of a character, so that nobody can join it with a password anymore.
+    /// </summary>
+    /// <param name="leaderName">The name of the character which leads the party.</param>
+    /// <returns><c>true</c>, if the party was open; otherwise, <c>false</c>.</returns>
+    bool RemovePartyPassword(string leaderName);
+
+    /// <summary>
+    /// Gets the password of the party of a character.
+    /// </summary>
+    /// <param name="leaderName">The name of the character which leads the party.</param>
+    /// <returns>The password; or <see langword="null"/>, if the party isn't open.</returns>
+    string? GetPartyPassword(string leaderName);
+
+    /// <summary>
+    /// Adds a new member to the party of the leader. The party is created, if the leader has none yet.
+    /// </summary>
+    /// <param name="leader">The leader of the party.</param>
+    /// <param name="newMember">The new member.</param>
+    /// <returns><c>true</c>, if the member was added; <c>false</c>, if the party is full.</returns>
+    ValueTask<bool> JoinPartyAsync(IPartyMember leader, IPartyMember newMember);
+
+    /// <summary>
     /// Registers that a character belongs to a party. Called by <see cref="Party"/> internally
     /// when members are added, replaced, or removed.
     /// </summary>

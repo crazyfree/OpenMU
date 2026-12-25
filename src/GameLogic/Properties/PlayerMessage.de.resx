@@ -1030,4 +1030,40 @@ Inventarerweiterungen: {18}</value>
   <data name="CastleSiegeInProgress" xml:space="preserve">
     <value>Die Burgbelagerung ist im Gange.</value>
   </data>
+  <data name="PartyPasswordUsage" xml:space="preserve">
+    <value>/setpt &lt;Passwort&gt; öffnet, /setpt off schließt, /setpt &lt;Leiter&gt; &lt;Passwort&gt; tritt bei.</value>
+  </data>
+  <data name="PartyPasswordInvalid" xml:space="preserve">
+    <value>Das Party-Passwort muss aus 1-{0} Buchstaben (a-z) oder Ziffern bestehen.</value>
+  </data>
+  <data name="PartyPasswordSet" xml:space="preserve">
+    <value>Ihre Party ist offen. Andere treten bei mit: /setpt {0} {1}</value>
+  </data>
+  <data name="PartyPasswordRemoved" xml:space="preserve">
+    <value>Ihre Party ist geschlossen, niemand kann mehr per Passwort beitreten.</value>
+  </data>
+  <data name="PartyPasswordNotSet" xml:space="preserve">
+    <value>Ihre Party ist nicht offen.</value>
+  </data>
+  <data name="PartyPasswordLeaderNotFound" xml:space="preserve">
+    <value>{0} ist auf diesem Server nicht online. Prüfen Sie den Namen des Leiters.</value>
+  </data>
+  <data name="PartyPasswordNotOpen" xml:space="preserve">
+    <value>{0} hat keine offene Party.</value>
+  </data>
+  <data name="PartyPasswordWrong" xml:space="preserve">
+    <value>Falsches Passwort für die Party von {0}.</value>
+  </data>
+  <data name="PartyPasswordOwnParty" xml:space="preserve">
+    <value>Sie können Ihrer eigenen Party nicht beitreten.</value>
+  </data>
+  <data name="PartyPasswordAlreadyInParty" xml:space="preserve">
+    <value>Sie sind bereits in einer Party. Verlassen Sie diese zuerst.</value>
+  </data>
+  <data name="PartyPasswordPartyFull" xml:space="preserve">
+    <value>Die Party von {0} ist voll.</value>
+  </data>
+  <data name="PartyPasswordJoined" xml:space="preserve">
+    <value>Sie sind der Party von {0} beigetreten.</value>
+  </data>
 </root>

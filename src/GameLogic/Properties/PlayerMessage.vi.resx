@@ -1192,4 +1192,40 @@ Mở rộng túi đồ: {18}</value>
   <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
     <value>Intercambio cancelado: {0} no puede recibir tanto zen, superaría el límite de zen.</value>
   </data>
+  <data name="PartyPasswordUsage" xml:space="preserve">
+    <value>Dùng /setpt &lt;mật khẩu&gt; để mở, /setpt off để đóng, /setpt &lt;trưởng nhóm&gt; &lt;mật khẩu&gt; để vào.</value>
+  </data>
+  <data name="PartyPasswordInvalid" xml:space="preserve">
+    <value>Mật khẩu nhóm phải gồm 1-{0} chữ cái không dấu hoặc chữ số.</value>
+  </data>
+  <data name="PartyPasswordSet" xml:space="preserve">
+    <value>Nhóm đã mở. Người khác vào bằng lệnh: /setpt {0} {1}</value>
+  </data>
+  <data name="PartyPasswordRemoved" xml:space="preserve">
+    <value>Đã đóng nhóm, không ai vào bằng mật khẩu được nữa.</value>
+  </data>
+  <data name="PartyPasswordNotSet" xml:space="preserve">
+    <value>Nhóm của bạn chưa mở.</value>
+  </data>
+  <data name="PartyPasswordLeaderNotFound" xml:space="preserve">
+    <value>{0} không online ở máy chủ này. Hãy kiểm tra lại tên trưởng nhóm.</value>
+  </data>
+  <data name="PartyPasswordNotOpen" xml:space="preserve">
+    <value>{0} không mở nhóm.</value>
+  </data>
+  <data name="PartyPasswordWrong" xml:space="preserve">
+    <value>Sai mật khẩu nhóm của {0}.</value>
+  </data>
+  <data name="PartyPasswordOwnParty" xml:space="preserve">
+    <value>Bạn không thể vào nhóm của chính mình.</value>
+  </data>
+  <data name="PartyPasswordAlreadyInParty" xml:space="preserve">
+    <value>Bạn đang ở trong một nhóm. Hãy rời nhóm trước.</value>
+  </data>
+  <data name="PartyPasswordPartyFull" xml:space="preserve">
+    <value>Nhóm của {0} đã đầy.</value>
+  </data>
+  <data name="PartyPasswordJoined" xml:space="preserve">
+    <value>Bạn đã vào nhóm của {0}.</value>
+  </data>
 </root>

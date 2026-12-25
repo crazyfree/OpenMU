@@ -1950,4 +1950,10 @@
   <data name="DiscordIntegrationFeaturePlugIn_Description" xml:space="preserve">
     <value>Teilt Game-Clients, die danach fragen, mit, wie der Server mit Discord verbunden ist (Einladungslink, Rich-Presence-Anwendung, Kontoverknüpfung, gespiegelte Chats), lässt Spieler ihr Konto im Client verknüpfen und schickt ihnen in Discord geschriebene Nachrichten als solche.</value>
   </data>
+  <data name="PartyPasswordChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Befehl Party-Passwort</value>
+  </data>
+  <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet den Chatbefehl '/setpt'. '/setpt &lt;Passwort&gt;' öffnet die eigene Party, '/setpt off' schließt sie, und '/setpt &lt;Leiter&gt; &lt;Passwort&gt;' tritt der Party eines anderen Spielers auf demselben Spielserver bei.</value>
+  </data>
 </root>
