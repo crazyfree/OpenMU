@@ -128,6 +128,13 @@ public class QuestCompletionAction
             case QuestRewardType.Item:
                 var item = player.PersistenceContext.CreateNew<Item>();
                 item.AssignValues(reward.ItemReward ?? throw new InvalidOperationException($"Reward {reward.GetId()} is defined as item reward, but has no item assigned"));
+                if (item.Durability == 0)
+                {
+                    // The durability of items which can't be worn is their number of pieces. The reward configuration doesn't
+                    // always set it, and e.g. a jewel without a piece can't be used.
+                    item.Durability = item.GetMaximumDurabilityOfOnePiece();
+                }
+
                 if (await player.Inventory!.AddItemAsync(item).ConfigureAwait(false))
                 {
                     await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(item)).ConfigureAwait(false);
