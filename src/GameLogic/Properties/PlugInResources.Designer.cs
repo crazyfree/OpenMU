@@ -4708,6 +4708,12 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized MaximumConnectionsPerIpPlugInConfiguration_MaximumConnectionsPerIp_Caption text.</summary>
         public static string MaximumConnectionsPerIpPlugInConfiguration_MaximumConnectionsPerIp_Caption => ResourceManager.GetString("MaximumConnectionsPerIpPlugInConfiguration_MaximumConnectionsPerIp_Caption", resourceCulture)!;
 
+        /// <summary>Gets the localized MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption text.</summary>
+        public static string MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption => ResourceManager.GetString("MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description text.</summary>
+        public static string MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description => ResourceManager.GetString("MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description", resourceCulture)!;
+
         /// <summary>Gets the localized LoginTimeoutPlugInConfiguration_Timeout_Caption text.</summary>
         public static string LoginTimeoutPlugInConfiguration_Timeout_Caption => ResourceManager.GetString("LoginTimeoutPlugInConfiguration_Timeout_Caption", resourceCulture)!;
 

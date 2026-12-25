@@ -1795,4 +1795,10 @@
   <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
     <value>What happens with the existing option when increasing it fails: nothing, back to the base level (e.g. +4), or it is removed.</value>
   </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption" xml:space="preserve">
+    <value>Maximum Accounts Per Ip</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
+    <value>The maximum number of accounts of the same IP address, online and in offline sessions, on all game servers together. 0 = no limit.</value>
+  </data>
 </root>

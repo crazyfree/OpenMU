@@ -36,20 +36,28 @@ public class LoginAction
             return;
         }
 
-        var (success, account) = await this.TryEstablishSessionAsync(player, username).ConfigureAwait(false);
-        if (success && account is { })
+        player.PendingLoginName = username;
+        try
         {
-            try
+            var (success, account) = await this.TryEstablishSessionAsync(player, username).ConfigureAwait(false);
+            if (success && account is { })
             {
-                await this.FinishLoginAsync(player, username, account).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                player.Logger.LogError(ex, "Failed to finish login for [{Username}].", username);
-                await ReleaseLoginServerRegistrationAsync(player).ConfigureAwait(false);
+                try
+                {
+                    await this.FinishLoginAsync(player, username, account).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    player.Logger.LogError(ex, "Failed to finish login for [{Username}].", username);
+                    await ReleaseLoginServerRegistrationAsync(player).ConfigureAwait(false);
 
-                await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.ConnectionError)).ConfigureAwait(false);
+                    await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.ConnectionError)).ConfigureAwait(false);
+                }
             }
+        }
+        finally
+        {
+            player.PendingLoginName = null;
         }
     }
 
@@ -391,9 +399,16 @@ public class LoginAction
 
     private async ValueTask HandleAlreadyConnectedAsync(Player player, string username)
     {
-        var result = player.LoginResultOverride ?? LoginResult.AccountAlreadyConnected;
+        var refusedResult = player.LoginResultOverride;
         player.LoginResultOverride = null;
-        await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(result)).ConfigureAwait(false);
+        await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(refusedResult ?? LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
+        if (refusedResult is not null)
+        {
+            // A plugin refused the login, e.g. because of too many accounts of the same IP address. The game servers
+            // aren't notified, because it would stop an offline session without letting its owner in.
+            return;
+        }
+
         if (player.GameContext is IGameServerContext gameServerContext)
         {
             await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);

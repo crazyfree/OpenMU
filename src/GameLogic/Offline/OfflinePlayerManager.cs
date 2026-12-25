@@ -38,7 +38,12 @@ public sealed class OfflinePlayerManager
         }
 
         var startCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var sentinel = new OfflinePlayer(realPlayer.GameContext) { StartCompletion = startCompletion.Task };
+        var sentinel = new OfflinePlayer(realPlayer.GameContext)
+        {
+            StartCompletion = startCompletion.Task,
+            IpAddress = (realPlayer as IHasIpAddress)?.IpAddress,
+            PendingLoginName = loginName,
+        };
 
         // Atomically claim the slot to prevent racing during initialization.
         if (!this._activePlayers.TryAdd(loginName, sentinel))
@@ -73,6 +78,7 @@ public sealed class OfflinePlayerManager
         }
         finally
         {
+            sentinel.PendingLoginName = null;
             startCompletion.TrySetResult();
         }
     }

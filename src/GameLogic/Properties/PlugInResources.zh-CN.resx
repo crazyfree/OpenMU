@@ -1751,4 +1751,10 @@
   <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
     <value>提升失败时对现有追加属性的处理：不变、恢复到基础等级（例如 +4），或移除。</value>
   </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption" xml:space="preserve">
+    <value>每个 IP 的最大账号数</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
+    <value>同一 IP 地址在所有游戏服务器上的最大账号总数，包括在线账号和离线挂机账号。0 表示不限制。</value>
+  </data>
 </root>

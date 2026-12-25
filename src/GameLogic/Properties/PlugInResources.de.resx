@@ -1968,4 +1968,10 @@
   <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
     <value>Was mit der vorhandenen Option passiert, wenn das Erhöhen fehlschlägt: nichts, zurück auf die Grundstufe (z.B. +4), oder sie wird entfernt.</value>
   </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption" xml:space="preserve">
+    <value>Maximale Accounts pro IP</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
+    <value>Die maximale Anzahl an Accounts derselben IP-Adresse, online und in Offline-Sitzungen, auf allen Spielservern zusammen. 0 = keine Begrenzung.</value>
+  </data>
 </root>
