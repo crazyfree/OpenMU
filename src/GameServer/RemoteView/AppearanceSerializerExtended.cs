@@ -4,7 +4,7 @@
 
 namespace MUnique.OpenMU.GameServer.RemoteView;
 
-using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration.Items;
@@ -22,9 +22,10 @@ using MUnique.OpenMU.PlugIns;
 public class AppearanceSerializerExtended : IAppearanceSerializer
 {
     /// <summary>
-    /// A cache which holds the results of the serializer.
+    /// A cache which holds the results of the serializer. It doesn't keep the appearance alive,
+    /// because the one of a player references the player, who may leave the game at any time.
     /// </summary>
-    private static readonly ConcurrentDictionary<IAppearanceData, byte[]> Cache = new();
+    private static readonly ConditionalWeakTable<IAppearanceData, byte[]> Cache = new();
 
     /// <inheritdoc/>
     public int NeededSpace => 27;
@@ -32,7 +33,7 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
     /// <inheritdoc/>
     public void InvalidateCache(IAppearanceData appearance)
     {
-        Cache.TryRemove(appearance, out _);
+        Cache.Remove(appearance);
         appearance.AppearanceChanged -= this.OnAppearanceOfAppearanceChanged;
     }
 
