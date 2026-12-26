@@ -4950,5 +4950,29 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("PartyPasswordChatCommandPlugIn_Description", resourceCulture);
             }
         }
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugIn_Name text.</summary>
+        public static string NewPlayerExperiencePlugIn_Name => ResourceManager.GetString("NewPlayerExperiencePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugIn_Description text.</summary>
+        public static string NewPlayerExperiencePlugIn_Description => ResourceManager.GetString("NewPlayerExperiencePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_DurationInDays_Name text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_DurationInDays_Name => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_DurationInDays_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_DurationInDays_Description text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_DurationInDays_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_DurationInDays_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description", resourceCulture)!;
     }
 }

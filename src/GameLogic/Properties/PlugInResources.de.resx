@@ -1974,4 +1974,28 @@
   <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
     <value>Die maximale Anzahl an Accounts derselben IP-Adresse, online und in Offline-Sitzungen, auf allen Spielservern zusammen. 0 = keine Begrenzung.</value>
   </data>
+  <data name="NewPlayerExperiencePlugIn_Name" xml:space="preserve">
+    <value>Erfahrungsbonus für neue Spieler</value>
+  </data>
+  <data name="NewPlayerExperiencePlugIn_Description" xml:space="preserve">
+    <value>Multipliziert die Erfahrung von kürzlich registrierten Accounts auf den Spielservern ohne PvP.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name" xml:space="preserve">
+    <value>Erfahrungsmultiplikator</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description" xml:space="preserve">
+    <value>1 = kein Bonus. Multipliziert die Erfahrungsrate des Servers: 1,5 ergibt auf einem Server mit der Rate 0,8 insgesamt 1,2.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Name" xml:space="preserve">
+    <value>Dauer in Tagen</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Description" xml:space="preserve">
+    <value>Die Anzahl der Tage nach der Registrierung des Accounts, in denen der Bonus gilt.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name" xml:space="preserve">
+    <value>Registriert seit (UTC)</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
+    <value>Früher registrierte Accounts erhalten keinen Bonus, z.B. das Veröffentlichungsdatum des Servers.</value>
+  </data>
 </root>

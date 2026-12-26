@@ -1757,4 +1757,28 @@
   <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
     <value>同一 IP 地址在所有游戏服务器上的最大账号总数，包括在线账号和离线挂机账号。0 表示不限制。</value>
   </data>
+  <data name="NewPlayerExperiencePlugIn_Name" xml:space="preserve">
+    <value>新玩家经验加成</value>
+  </data>
+  <data name="NewPlayerExperiencePlugIn_Description" xml:space="preserve">
+    <value>在非 PvP 游戏服务器上，提高新注册账号获得的经验倍数。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name" xml:space="preserve">
+    <value>经验倍数</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description" xml:space="preserve">
+    <value>1 = 无加成。该值与服务器经验倍率相乘：服务器倍率为 0.8 时，设为 1.5 的结果是 1.2。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Name" xml:space="preserve">
+    <value>持续天数</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Description" xml:space="preserve">
+    <value>账号注册后享受加成的天数。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name" xml:space="preserve">
+    <value>注册起始时间 (UTC)</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
+    <value>在此时间之前注册的账号没有加成，例如服务器的开服日期。</value>
+  </data>
 </root>

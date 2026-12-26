@@ -90,6 +90,24 @@ documented separately:
 
 * [Server-side AI bots](../server-features/bots.md)
 
+## Experience bonus for new players
+
+The **New player experience bonus** plugin multiplies the experience of recently
+registered accounts on the game servers without PvP. It's disabled by default,
+and its default multiplier of 1 doesn't change anything either: activate it *and*
+set the multiplier to use it.
+
+| Setting | Meaning |
+|---|---|
+| Experience Multiplier | 1 = no bonus. It multiplies the experience rate of the server: 1.5 on a server with a rate of 0.8 results in 1.2. |
+| Duration In Days | How long the bonus applies after the registration of the account |
+| Registered Since (UTC) | Accounts which registered before get no bonus, e.g. the release date of the server |
+
+The bonus applies to all characters of the account, to solo and party kills and to
+master experience, but never to bots. Changes of these settings take effect at the
+next kill, without a restart. The **Experience Rate** and the PvP setting of a game
+server, in contrast, are loaded when the [game server](servers.md) starts.
+
 ## Game event publisher
 
 The *Game Event Publisher* plugin publishes notable events of the game to the
