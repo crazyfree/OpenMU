@@ -161,8 +161,9 @@ public class NetworkAnalyzerPageTests
     /// Tests if the packets are shown in chronological order, and that the grid scrolls to
     /// the newest one while the traffic is followed.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void PacketsAreShownInChronologicalOrder()
+    public async Task PacketsAreShownInChronologicalOrder()
     {
         var connection = new TestConnectionInfo { CharacterName = "TestCharacter" };
         var service = new TestCaptureService(connection);
@@ -186,7 +187,9 @@ public class NetworkAnalyzerPageTests
         Assert.That(grid.Packets[1].PacketData, Is.EqualTo("C1 04 F1 02"), "The newest packet comes last.");
         Assert.That(grid.AutoScroll, Is.True, "The traffic is followed by default.");
 
-        component.Find("button[title*='newest packet']").Click();
+        // A click is only queued when the refresh timer is rendering the page. On its dispatcher, it's
+        // processed immediately.
+        await component.InvokeAsync(() => component.Find("button[title*='newest packet']").Click()).ConfigureAwait(false);
 
         Assert.That(component.FindComponent<PacketGrid>().Instance.AutoScroll, Is.False);
     }

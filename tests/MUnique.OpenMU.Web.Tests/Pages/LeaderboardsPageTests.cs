@@ -86,15 +86,18 @@ public class LeaderboardsPageTests
     /// When the period is changed twice, and the load of the first change completes after the load
     /// of the second one, the leaderboard of the current selection stays shown.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void LateResultOfPreviousSelectionDoesNotOverwriteCurrentOne()
+    public async Task LateResultOfPreviousSelectionDoesNotOverwriteCurrentOne()
     {
         var cut = this._context.Render<Leaderboards>();
         this.CompleteNextLoad("Initial");
         cut.WaitForState(() => cut.Markup.Contains("Initial", StringComparison.Ordinal));
 
-        cut.Find("select").Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days));
-        cut.Find("select").Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days));
+        // A change is only queued when the page is still busy with rendering. On its dispatcher, it's
+        // processed until it waits for its load.
+        await cut.InvokeAsync(() => cut.Find("select").Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days))).ConfigureAwait(false);
+        await cut.InvokeAsync(() => cut.Find("select").Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days))).ConfigureAwait(false);
         Assert.That(this._pendingLoads, Has.Count.EqualTo(2));
         var previousLoad = this._pendingLoads.Dequeue();
         this.CompleteNextLoad("Current");
