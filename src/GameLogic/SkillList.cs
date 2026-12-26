@@ -179,21 +179,14 @@ public sealed class SkillList : ISkillList, IDisposable
     }
 
     /// <summary>
-    /// Releases an element which <c>AttributeSystemExtensions.CreateElement</c>
-    /// created for a cached power-up of a skill: a composable attribute with relationship elements which follow
-    /// the attributes of the character. Other elements, like constant values of the configuration, are left alone.
+    /// Releases an element of a cached power-up of a skill, which may follow the attributes of the character or
+    /// combine a value of the configuration with the one of a master skill. Constant values of the configuration
+    /// are not disposable, and left alone.
     /// </summary>
     /// <param name="element">The element.</param>
     private static void ReleaseElement(IElement? element)
     {
-        if (element is not ComposableAttribute composable)
-        {
-            return;
-        }
-
-        var relationshipElements = composable.Elements.OfType<AttributeRelationshipElement>().ToList();
-        composable.Dispose();
-        relationshipElements.ForEach(e => e.Dispose());
+        (element as IDisposable)?.Dispose();
     }
 
     /// <summary>

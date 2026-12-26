@@ -52,11 +52,10 @@ public class ApplyMagicEffectConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             await existingEffect.DisposeAsync().ConfigureAwait(false);
         }
 
-        var boosts = effectDefinition.PowerUpDefinitions
+        var powerUpDefinitions = effectDefinition.PowerUpDefinitions
             .Where(def => def.Boost is not null && def.TargetAttribute is not null)
-            .Select(def => new MagicEffect.ElementWithTarget(player.Attributes!.CreateElement(def), def.TargetAttribute!))
-            .ToArray();
-        if (boosts.Length == 0)
+            .ToList();
+        if (powerUpDefinitions.Count == 0)
         {
             return false;
         }
@@ -66,7 +65,10 @@ public class ApplyMagicEffectConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             return false;
         }
 
-        var effect = new MagicEffect(TimeSpan.FromSeconds(durationInSeconds), effectDefinition, boosts!);
+        var boosts = powerUpDefinitions
+            .Select(def => new MagicEffect.ElementWithTarget(player.Attributes!.CreateElement(def), def.TargetAttribute!))
+            .ToArray();
+        var effect = new MagicEffect(TimeSpan.FromSeconds(durationInSeconds), effectDefinition, boosts);
         await player.MagicEffectList.AddEffectAsync(effect).ConfigureAwait(false);
         return true;
     }

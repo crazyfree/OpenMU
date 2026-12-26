@@ -22,7 +22,7 @@ public class MagicEffect : AsyncDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="MagicEffect"/> class.
     /// </summary>
-    /// <param name="powerUp">The power up.</param>
+    /// <param name="powerUp">The power up. The effect takes the ownership and disposes it when it ends.</param>
     /// <param name="definition">The definition.</param>
     /// <param name="duration">The duration.</param>
     public MagicEffect(IElement powerUp, MagicEffectDefinition definition, TimeSpan duration)
@@ -40,7 +40,10 @@ public class MagicEffect : AsyncDisposable
     /// </summary>
     /// <param name="duration">The duration.</param>
     /// <param name="definition">The definition.</param>
-    /// <param name="powerUps">The power ups.</param>
+    /// <param name="powerUps">
+    /// The power ups. The effect takes the ownership of their elements and disposes them when it ends,
+    /// so don't pass disposable elements which are used elsewhere, like the cached ones of a skill.
+    /// </param>
     public MagicEffect(TimeSpan duration, MagicEffectDefinition definition, params ElementWithTarget[] powerUps)
     {
         this.PowerUpElements = powerUps;
@@ -153,6 +156,24 @@ public class MagicEffect : AsyncDisposable
         this.EffectTimeOut = null;
 
         await base.DisposeAsyncCore().ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (!disposing)
+        {
+            return;
+        }
+
+        this._finishTimer.Dispose();
+
+        // They follow the attributes of the player or monster they were created for, which usually outlives the effect.
+        foreach (var powerUp in this.PowerUpElements)
+        {
+            (powerUp.Element as IDisposable)?.Dispose();
+        }
     }
 
     private static long GetTimestampAfter(TimeSpan duration)

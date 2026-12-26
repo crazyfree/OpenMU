@@ -530,7 +530,8 @@ public class MagicEffectsList : AsyncDisposable
             this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
         }
 
-        magicEffect.PowerUpElements = effect.PowerUpElements;
+        // The replaced effect gets the previous elements, so that they're disposed together with it.
+        (magicEffect.PowerUpElements, effect.PowerUpElements) = (effect.PowerUpElements, magicEffect.PowerUpElements);
         foreach (var powerUp in magicEffect.PowerUpElements)
         {
             this._owner.Attributes.AddElement(powerUp.Element, powerUp.Target);

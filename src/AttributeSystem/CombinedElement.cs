@@ -7,7 +7,7 @@ namespace MUnique.OpenMU.AttributeSystem;
 /// <summary>
 /// An element which combines two elements into one.
 /// </summary>
-public class CombinedElement : IElement
+public class CombinedElement : IElement, IDisposable
 {
     private readonly IElement _element1;
     private readonly IElement _element2;
@@ -27,8 +27,8 @@ public class CombinedElement : IElement
 
         this._element1 = element1;
         this._element2 = element2;
-        this._element1.ValueChanged += (_, _) => this.ValueChanged?.Invoke(this, EventArgs.Empty);
-        this._element2.ValueChanged += (_, _) => this.ValueChanged?.Invoke(this, EventArgs.Empty);
+        this._element1.ValueChanged += this.OnElementValueChanged;
+        this._element2.ValueChanged += this.OnElementValueChanged;
     }
 
     /// <inheritdoc />
@@ -45,4 +45,34 @@ public class CombinedElement : IElement
     {
         return $"{this.Value} ({this.AggregateType})";
     }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Detaches from the combined elements, which may live as long as the game configuration, and disposes
+    /// those which are disposable themselves. The value can still be read afterwards.
+    /// </remarks>
+    public void Dispose()
+    {
+        this.Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Releases unmanaged and - optionally - managed resources.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!disposing)
+        {
+            return;
+        }
+
+        this._element1.ValueChanged -= this.OnElementValueChanged;
+        this._element2.ValueChanged -= this.OnElementValueChanged;
+        (this._element1 as IDisposable)?.Dispose();
+        (this._element2 as IDisposable)?.Dispose();
+    }
+
+    private void OnElementValueChanged(object? sender, EventArgs eventArgs) => this.ValueChanged?.Invoke(this, EventArgs.Empty);
 }

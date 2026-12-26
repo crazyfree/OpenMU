@@ -26,6 +26,7 @@ public static class PlayerInvisibilityExtensions
         {
             var (duration, powerUps) = player.CreateMagicEffectPowerUp(invisibleEffect);
             var magicEffect = new MagicEffect(TimeSpan.FromSeconds(duration.Value), invisibleEffect, powerUps.Select(p => new MagicEffect.ElementWithTarget(p.BuffPowerUp, p.Target)).ToArray());
+            (duration as IDisposable)?.Dispose();
             await player.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
 
             if (player.CurrentMap is { } currentMap)
