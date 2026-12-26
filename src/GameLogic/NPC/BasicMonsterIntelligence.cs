@@ -14,7 +14,7 @@ using MUnique.OpenMU.Pathfinding;
 /// </summary>
 public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
 {
-    private Timer? _aiTimer;
+    private volatile Timer? _aiTimer;
     private Monster? _monster;
 
     /// <summary>
@@ -64,6 +64,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
     {
         this._aiTimer?.Dispose();
         this._aiTimer = null;
+        this.ReleaseTargetIfPaused();
     }
 
     /// <inheritdoc/>
@@ -79,6 +80,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
         if (this.CurrentTarget is null && attacker is IAttackable attackable)
         {
             this.CurrentTarget = attackable;
+            this.ReleaseTargetIfPaused();
         }
     }
 
@@ -229,9 +231,11 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
             return;
         }
 
-        this.CurrentTarget = await this.ResolveTargetAsync().ConfigureAwait(false);
+        var target = await this.ResolveTargetAsync().ConfigureAwait(false);
+        this.CurrentTarget = target;
+        this.ReleaseTargetIfPaused();
 
-        if (this.CurrentTarget is null)
+        if (target is null)
         {
             await this.TickWithoutTargetAsync().ConfigureAwait(false);
             return;
@@ -242,11 +246,11 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
         // line only when the target is already in range. Without sight the monster
         // falls through to WalkToAsync below and paths around the wall instead of
         // shooting through it.
-        if (this.CurrentTarget.IsInRange(this.Monster.Position, this.Monster.Definition.AttackRange)
+        if (target.IsInRange(this.Monster.Position, this.Monster.Definition.AttackRange)
             && !this.Monster.IsAtSafezone()
-            && this.Monster.HasLineOfSightTo(this.CurrentTarget))
+            && this.Monster.HasLineOfSightTo(target))
         {
-            await this.Monster.AttackAsync(this.CurrentTarget).ConfigureAwait(false);
+            await this.Monster.AttackAsync(target).ConfigureAwait(false);
             return;
         }
 
@@ -257,9 +261,9 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
 
         // Target tracked but outside attack range (or without line of sight),
         // walk toward it to get into a hittable position.
-        if (this.CurrentTarget.IsInRange(this.Monster.Position, this.Monster.Definition.ViewRange + 1))
+        if (target.IsInRange(this.Monster.Position, this.Monster.Definition.ViewRange + 1))
         {
-            var walkTarget = this.Monster.CurrentMap!.Terrain.GetRandomCoordinate(this.CurrentTarget.Position, this.Monster.Definition.AttackRange);
+            var walkTarget = this.Monster.CurrentMap!.Terrain.GetRandomCoordinate(target.Position, this.Monster.Definition.AttackRange);
             if (await this.Monster.WalkToAsync(walkTarget).ConfigureAwait(false))
             {
                 return;
@@ -271,37 +275,51 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
     }
 
     /// <summary>
+    /// Releases the current target when this instance is paused. Nothing would refresh it until the next start,
+    /// so it would keep the last player who was here alive, even after this player left the game.
+    /// </summary>
+    /// <remarks>
+    /// It's also called after setting a target, because a running tick or a delayed hit may set it after the pause.
+    /// </remarks>
+    private void ReleaseTargetIfPaused()
+    {
+        if (this._aiTimer is null)
+        {
+            this.CurrentTarget = null;
+        }
+    }
+
+    /// <summary>
     /// Returns the current target if still valid, otherwise searches for a new one.
     /// </summary>
     private async ValueTask<IAttackable?> ResolveTargetAsync()
     {
-        if (this.CurrentTarget is not null && this.IsCurrentTargetValid())
+        if (this.CurrentTarget is { } currentTarget && this.IsValidTarget(currentTarget))
         {
             // Double-check the target is still within the observer list (needed for
             // players who have moved out of view range server-side).
-            if (!await this.IsTargetInObserversAsync(this.CurrentTarget).ConfigureAwait(false)
-                && this.CurrentTarget is IWorldObserver)
+            if (!await this.IsTargetInObserversAsync(currentTarget).ConfigureAwait(false)
+                && currentTarget is IWorldObserver)
             {
                 return await this.SearchNextTargetAsync().ConfigureAwait(false);
             }
 
-            return this.CurrentTarget;
+            return currentTarget;
         }
 
         return await this.SearchNextTargetAsync().ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Returns <c>true</c> if the current target is still a valid attack candidate.
+    /// Returns <c>true</c> if the target is still a valid attack candidate.
     /// </summary>
-    private bool IsCurrentTargetValid()
+    private bool IsValidTarget(IAttackable target)
     {
-        return this.CurrentTarget is not null
-               && this.CurrentTarget.IsAlive
-               && this.CurrentTarget is not Player { IsInvisible: true }
-               && !this.CurrentTarget.IsTeleporting
-               && !this.CurrentTarget.IsAtSafezone()
-               && this.CurrentTarget.IsInRange(this.Monster.Position, this.Npc.Definition.ViewRange)
-               && this.Monster.HasLineOfSightTo(this.CurrentTarget);
+        return target.IsAlive
+               && target is not Player { IsInvisible: true }
+               && !target.IsTeleporting
+               && !target.IsAtSafezone()
+               && target.IsInRange(this.Monster.Position, this.Npc.Definition.ViewRange)
+               && this.Monster.HasLineOfSightTo(target);
     }
 }
