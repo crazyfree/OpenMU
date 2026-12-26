@@ -96,6 +96,53 @@ public sealed class OfflinePlayerManager
             return;
         }
 
+        await this.StopRemovedSessionAsync(loginName, offlinePlayer).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Returns whether an offline player session is currently active for <paramref name="loginName"/>.
+    /// </summary>
+    /// <param name="loginName">The account login name.</param>
+    public bool IsActive(string loginName) => this._activePlayers.ContainsKey(loginName);
+
+    /// <summary>
+    /// Tries to get the active offline player for the given account login name.
+    /// </summary>
+    /// <param name="loginName">The account login name.</param>
+    /// <param name="player">The offline player, if found.</param>
+    /// <returns><c>true</c> if an active session exists; otherwise <c>false</c>.</returns>
+    public bool TryGetPlayer(string loginName, out OfflinePlayer? player)
+        => this._activePlayers.TryGetValue(loginName, out player);
+
+    /// <summary>
+    /// Stops and removes the given offline session, if it's still the active one of the account.
+    /// A newer session of the same account keeps running.
+    /// </summary>
+    /// <param name="loginName">The account login name.</param>
+    /// <param name="offlinePlayer">The offline player of the session.</param>
+    internal async ValueTask StopAsync(string loginName, OfflinePlayer offlinePlayer)
+    {
+        if (this._activePlayers.TryRemove(new KeyValuePair<string, OfflinePlayer>(loginName, offlinePlayer)))
+        {
+            await this.StopRemovedSessionAsync(loginName, offlinePlayer).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Adds an offline player session which was started outside of the manager.
+    /// </summary>
+    /// <param name="loginName">The account login name.</param>
+    /// <param name="offlinePlayer">The offline player.</param>
+    /// <returns><c>true</c> if the account had no active session yet.</returns>
+    /// <remarks>
+    /// For tests: a session which is started by <see cref="StartAsync"/> needs a player in the game,
+    /// with its account and character loaded.
+    /// </remarks>
+    internal bool TryAdd(string loginName, OfflinePlayer offlinePlayer)
+        => this._activePlayers.TryAdd(loginName, offlinePlayer);
+
+    private async ValueTask StopRemovedSessionAsync(string loginName, OfflinePlayer offlinePlayer)
+    {
         // A session which is stopped while it's still loading would continue to start afterwards, and then
         // play on unnoticed next to the player who logged in.
         await offlinePlayer.StartCompletion.ConfigureAwait(false);
@@ -120,34 +167,6 @@ public sealed class OfflinePlayerManager
             await offlinePlayer.DisposeAsync().ConfigureAwait(false);
         }
     }
-
-    /// <summary>
-    /// Returns whether an offline player session is currently active for <paramref name="loginName"/>.
-    /// </summary>
-    /// <param name="loginName">The account login name.</param>
-    public bool IsActive(string loginName) => this._activePlayers.ContainsKey(loginName);
-
-    /// <summary>
-    /// Tries to get the active offline player for the given account login name.
-    /// </summary>
-    /// <param name="loginName">The account login name.</param>
-    /// <param name="player">The offline player, if found.</param>
-    /// <returns><c>true</c> if an active session exists; otherwise <c>false</c>.</returns>
-    public bool TryGetPlayer(string loginName, out OfflinePlayer? player)
-        => this._activePlayers.TryGetValue(loginName, out player);
-
-    /// <summary>
-    /// Adds an offline player session which was started outside of the manager.
-    /// </summary>
-    /// <param name="loginName">The account login name.</param>
-    /// <param name="offlinePlayer">The offline player.</param>
-    /// <returns><c>true</c> if the account had no active session yet.</returns>
-    /// <remarks>
-    /// For tests: a session which is started by <see cref="StartAsync"/> needs a player in the game,
-    /// with its account and character loaded.
-    /// </remarks>
-    internal bool TryAdd(string loginName, OfflinePlayer offlinePlayer)
-        => this._activePlayers.TryAdd(loginName, offlinePlayer);
 
     private async ValueTask TransitionToOfflineAsync(Player realPlayer)
     {

@@ -4,11 +4,14 @@
 
 namespace MUnique.OpenMU.Tests.Offline;
 
+using System.Reflection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Offline;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.Views.Login;
@@ -190,6 +193,89 @@ public class OfflineSessionLoginTests
 
         Assert.That(offlinePlayer.PlayerState.CurrentState, Is.EqualTo(PlayerState.Finished));
         Assert.That(await this._server0.Context.GetPlayersAsync().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// A session which ends itself, because the character died or can't pay anymore, is stopped completely.
+    /// It must not wait for its own loop, which would keep the player in memory until the server restarts.
+    /// </summary>
+    /// <param name="byDeath">Whether the character died; otherwise, it has no zen left.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async ValueTask SessionWhichEndsItselfIsDisposedAsync(bool byDeath)
+    {
+        var offlinePlayer = await this.StartOfflineSessionAsync(this._server0).ConfigureAwait(false);
+
+        LetSessionEndItself(offlinePlayer, byDeath);
+        await WaitUntilAsync(() => offlinePlayer.IsDisposed, "The offline player was not disposed.").ConfigureAwait(false);
+
+        Assert.That(this._server0.Context.OfflinePlayerManager.IsActive(LoginName), Is.False);
+        Assert.That(offlinePlayer.PlayerState.CurrentState, Is.EqualTo(PlayerState.Finished));
+        Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Is.Empty);
+        Assert.That(await this._server0.Context.GetPlayersAsync().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// A login while the session ends itself neither hangs nor fails.
+    /// </summary>
+    [Test]
+    public async ValueTask LoginWhileSessionEndsItselfSucceedsAsync()
+    {
+        var offlinePlayer = await this.StartOfflineSessionAsync(this._server0).ConfigureAwait(false);
+        LetSessionEndItself(offlinePlayer, true);
+        var player = await CreatePlayerAtLoginScreenAsync(this._server0).ConfigureAwait(false);
+
+        await new LoginAction().LoginAsync(player, LoginName, Password).AsTask().WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        await WaitUntilAsync(() => offlinePlayer.IsDisposed, "The offline player was not disposed.").ConfigureAwait(false);
+
+        VerifyLoginResult(player, LoginResult.Ok);
+        Assert.That(await this._loginServer.GetSnapshotAsync().ConfigureAwait(false), Does.ContainKey(LoginName).WithValue((byte)0));
+    }
+
+    /// <summary>
+    /// A session can only stop itself, and not a newer one of the same account.
+    /// </summary>
+    [Test]
+    public async ValueTask EndedSessionDoesNotStopNewerSessionAsync()
+    {
+        var manager = this._server0.Context.OfflinePlayerManager;
+        var first = await this.StartOfflineSessionAsync(this._server0).ConfigureAwait(false);
+        await manager.StopAsync(LoginName).ConfigureAwait(false);
+        var second = await this.StartOfflineSessionAsync(this._server0).ConfigureAwait(false);
+
+        await manager.StopAsync(LoginName, first).ConfigureAwait(false);
+
+        Assert.That(manager.TryGetPlayer(LoginName, out var active), Is.True);
+        Assert.That(active, Is.SameAs(second));
+        Assert.That(second.IsDisposed, Is.False);
+    }
+
+    private static void LetSessionEndItself(OfflinePlayer offlinePlayer, bool byDeath)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var helper = typeof(OfflinePlayer).GetField("_intelligence", flags)!.GetValue(offlinePlayer)!;
+        if (byDeath)
+        {
+            // It died and respawned already. A real death would need the respawn delay.
+            offlinePlayer.Attributes![Stats.CurrentHealth] = 1;
+            typeof(OfflinePlayerMuHelper).GetField("_isDead", flags)!.SetValue(helper, true);
+            return;
+        }
+
+        offlinePlayer.TryRemoveMoney(offlinePlayer.Money);
+        offlinePlayer.Attributes!.AddElement(new SimpleElement(10, AggregateType.AddRaw), Stats.Level);
+        var zenHandler = typeof(OfflinePlayerMuHelper).GetField("_zenHandler", flags)!.GetValue(helper)!;
+        zenHandler.GetType().GetField("_lastPayTimestamp", flags)!.SetValue(zenHandler, DateTime.MinValue);
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition, string failureMessage)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition())
+        {
+            Assert.That(DateTime.UtcNow, Is.LessThan(deadline), failureMessage);
+            await Task.Delay(20).ConfigureAwait(false);
+        }
     }
 
     private static async ValueTask<Player> CreatePlayerAtLoginScreenAsync(GameServer server)

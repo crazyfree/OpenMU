@@ -40,6 +40,13 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
     private bool _isDead;
 
     /// <summary>
+    /// The login name of the account whose session should be stopped as soon as the loop ended.
+    /// It's requested by a tick, which can't stop the session itself: stopping waits for the end of the loop,
+    /// and so for the tick. Both would wait for each other forever, and the player would never be disposed.
+    /// </summary>
+    private string? _loginNameToStop;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="OfflinePlayerMuHelper"/> class.
     /// </summary>
     /// <param name="player">The offline player.</param>
@@ -75,6 +82,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
     {
         _ = this._petHandler.InitializeAsync();
         this._loopTask = this.RunLoopAsync(this._cts.Token);
+        _ = this.StopSessionAfterLoopAsync(this._loopTask);
     }
 
     /// <inheritdoc />
@@ -121,7 +129,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
         this._isDead = true;
 
         // Do not cancel the loop here: a bot needs to keep ticking so it can resume after respawning.
-        // For a normal offline session the tick stops the session on respawn, which disposes (and cancels) this helper.
+        // For a normal offline session the tick requests the stop on respawn, which ends the loop and disposes this helper.
     }
 
     private async Task RunLoopAsync(CancellationToken cancellationToken)
@@ -134,6 +142,33 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
         {
             cancellationToken.ThrowIfCancellationRequested();
             await this.SafeTickAsync(cancellationToken).ConfigureAwait(false);
+            if (this._loginNameToStop is not null)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Stops the session when it was requested by the last tick of the loop.
+    /// </summary>
+    /// <param name="loopTask">The task of the loop.</param>
+    private async Task StopSessionAfterLoopAsync(Task loopTask)
+    {
+        // How the loop ended doesn't matter here, its errors are handled when this instance is disposed.
+        await loopTask.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        if (this._loginNameToStop is not { } loginName)
+        {
+            return;
+        }
+
+        try
+        {
+            await this._player.GameContext.OfflinePlayerManager.StopAsync(loginName, this._player).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this._player.Logger.LogError(ex, "Error when stopping the offline session of {AccountLoginName}.", loginName);
         }
     }
 
@@ -184,7 +219,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
         {
             if (this._player.Account?.LoginName is { } loginName)
             {
-                await this._player.GameContext.OfflinePlayerManager.StopAsync(loginName).ConfigureAwait(false);
+                this._loginNameToStop = loginName;
             }
 
             return;
@@ -251,7 +286,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
             if (this._player.Account?.LoginName is { } loginName)
             {
                 this._player.Logger.LogInformation("Offline player died and successfully respawned. Stopping session for {0}.", loginName);
-                await this._player.GameContext.OfflinePlayerManager.StopAsync(loginName).ConfigureAwait(false);
+                this._loginNameToStop = loginName;
             }
 
             return true;
