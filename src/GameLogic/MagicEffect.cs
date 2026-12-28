@@ -113,14 +113,27 @@ public class MagicEffect : AsyncDisposable
     /// </summary>
     public void ResetTimer()
     {
+        if (!this.TryResetTimer())
+        {
+            throw new ObjectDisposedException(nameof(MagicEffect));
+        }
+    }
+
+    /// <summary>
+    /// Tries to reset the timer.
+    /// </summary>
+    /// <returns><c>true</c>, if the timer was reset; <c>false</c>, if the effect has already ended.</returns>
+    public bool TryResetTimer()
+    {
         lock (this._timerSync)
         {
             if (this.IsDisposed || this.IsDisposing)
             {
-                throw new ObjectDisposedException(nameof(MagicEffect));
+                return false;
             }
 
             this.ChangeTimer(this.Duration);
+            return true;
         }
     }
 
