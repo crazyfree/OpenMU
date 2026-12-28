@@ -384,6 +384,9 @@
   <data name="InvalidResetsAmount" xml:space="preserve">
     <value>Số lần reset không hợp lệ - phải lớn hơn 0.</value>
   </data>
+  <data name="InvalidStatPointsAmount" xml:space="preserve">
+    <value>Số điểm không hợp lệ - phải lớn hơn 0.</value>
+  </data>
   <data name="InvalidResetsWithLimits" xml:space="preserve">
     <value>Số lần reset không hợp lệ - phải từ 0 đến {0}.</value>
   </data>

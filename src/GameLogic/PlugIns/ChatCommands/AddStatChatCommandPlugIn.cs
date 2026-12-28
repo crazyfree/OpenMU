@@ -43,6 +43,12 @@ public class AddStatChatCommandPlugIn : ChatCommandPlugInBase<AddStatChatCommand
             return;
         }
 
+        if (arguments.Amount == 0)
+        {
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.InvalidStatPointsAmount)).ConfigureAwait(false);
+            return;
+        }
+
         var selectedCharacter = player.SelectedCharacter;
 
         if (!selectedCharacter.CanIncreaseStats(arguments.Amount))
@@ -52,7 +58,7 @@ public class AddStatChatCommandPlugIn : ChatCommandPlugInBase<AddStatChatCommand
 
         if (player.CurrentMiniGame is not null)
         {
-            await player.ShowLocalizedBlueMessageAsync(PlayerMessage.AddingMultiplePointsWhileMiniGameNotAllowed).ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AddingMultiplePointsWhileMiniGameNotAllowed)).ConfigureAwait(false);
             return;
         }
 

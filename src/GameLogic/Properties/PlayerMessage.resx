@@ -384,6 +384,9 @@
   <data name="InvalidResetsAmount" xml:space="preserve">
     <value>Invalid resets - must be bigger than 0.</value>
   </data>
+  <data name="InvalidStatPointsAmount" xml:space="preserve">
+    <value>Invalid amount of points - must be bigger than 0.</value>
+  </data>
   <data name="InvalidResetsWithLimits" xml:space="preserve">
     <value>Invalid resets - must be between 0 and {0}.</value>
   </data>

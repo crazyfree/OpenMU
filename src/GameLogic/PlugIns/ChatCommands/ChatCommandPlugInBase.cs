@@ -220,13 +220,13 @@ public abstract class ChatCommandPlugInBase<T> : IChatCommandPlugIn
         };
         if (attribute is null)
         {
-            await player.ShowLocalizedBlueMessageAsync(PlayerMessage.UnknownAttribute, statType).ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.UnknownAttribute), statType).ConfigureAwait(false);
             return null;
         }
 
         if (selectedCharacter.Attributes.All(sa => sa.Definition != attribute))
         {
-            await player.ShowLocalizedBlueMessageAsync(PlayerMessage.CharacterHasNoStatAttribute, statType).ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.CharacterHasNoStatAttribute), statType).ConfigureAwait(false);
             return null;
         }
 

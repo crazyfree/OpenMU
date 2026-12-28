@@ -34,7 +34,7 @@ public class IncreaseStatsAction
 
         if (!selectedCharacter.CanIncreaseStats(amount))
         {
-            await player.ShowLocalizedBlueMessageAsync(PlayerMessage.NotEnoughLevelUpPointsAvailable).ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.NotEnoughLevelUpPointsAvailable)).ConfigureAwait(false);
             return;
         }
 

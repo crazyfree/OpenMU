@@ -1319,6 +1319,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Invalid amount of points - must be bigger than 0..
+        /// </summary>
+        public static string InvalidStatPointsAmount {
+            get {
+                return ResourceManager.GetString("InvalidStatPointsAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid {0} - must be bigger than 1..
         /// </summary>
         public static string InvalidStatValue {
