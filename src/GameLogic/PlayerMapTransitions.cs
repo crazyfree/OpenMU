@@ -235,7 +235,13 @@ internal sealed class PlayerMapTransitions
     public async ValueTask ClientReadyAfterMapChangeAsync()
     {
         var player = this._player;
-        player.ThrowNotInitializedProperty(player.SelectedCharacter is null, nameof(player.SelectedCharacter));
+        if (player.SelectedCharacter is null)
+        {
+            // The packet may arrive after the player already went back to the character selection.
+            player.Logger.LogWarning("Ignoring client-ready packet: player {Player} has no selected character.", player);
+            return;
+        }
+
         player.SelectedCharacter.ThrowNotInitializedProperty(player.SelectedCharacter.CurrentMap is null, nameof(player.SelectedCharacter.CurrentMap));
 
         if (player.CurrentMap is not null)
