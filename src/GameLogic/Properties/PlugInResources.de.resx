@@ -1998,4 +1998,16 @@
   <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
     <value>Früher registrierte Accounts erhalten keinen Bonus, z.B. das Veröffentlichungsdatum des Servers.</value>
   </data>
+  <data name="PoisonDamageLimitPlugIn_Name" xml:space="preserve">
+    <value>Begrenzung des Giftschadens</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Description" xml:space="preserve">
+    <value>Begrenzt den Schaden, den das Gift von Spielern an Monstern verursacht, damit Bosse nicht allein mit Gift getötet werden können.</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name" xml:space="preserve">
+    <value>Maximaler Schaden pro Tick</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
+    <value>Gift verletzt ein Monster alle 3 Sekunden. 600 betrifft nur Monster mit mehr als 20000 Leben, bei den üblichen 3 % des aktuellen Lebens.</value>
+  </data>
 </root>

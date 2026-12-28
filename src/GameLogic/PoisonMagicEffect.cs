@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic;
 using System.Timers;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.PlugIns;
 
 /// <summary>
 /// The magic effect for poison, which will damage the character in an interval until the effect ends.
@@ -67,6 +68,7 @@ public sealed class PoisonMagicEffect : MagicEffect
                 return;
             }
 
+            damage = PoisonDamageLimitPlugIn.LimitDamage(this.Attacker, this.Owner, damage);
             await this.Owner.ApplyPoisonDamageAsync(this.Attacker, (uint)damage).ConfigureAwait(false);
         }
         catch (Exception ex)

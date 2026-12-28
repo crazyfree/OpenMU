@@ -1825,4 +1825,16 @@
   <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
     <value>Accounts which registered before get no bonus, e.g. the release date of the server.</value>
   </data>
+  <data name="PoisonDamageLimitPlugIn_Name" xml:space="preserve">
+    <value>Poison damage limit</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Description" xml:space="preserve">
+    <value>Limits the damage which poison of players deals to monsters, so that bosses can't be killed with poison alone.</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name" xml:space="preserve">
+    <value>Maximum Damage Per Tick</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
+    <value>Poison hurts a monster every 3 seconds. 600 only affects monsters with more than 20000 health, at the usual 3 % of the current health.</value>
+  </data>
 </root>

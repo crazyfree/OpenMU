@@ -159,3 +159,17 @@ players see the translation for their language, if there is one.
 
 Implementing a plugin is documented next to the code, in the
 [MUnique.OpenMU.PlugIns readme](https://github.com/MUnique/OpenMU/blob/master/src/PlugIns/Readme.md).
+
+## Limit of the poison damage
+
+Poison takes a percentage of the current health of a monster every 3 seconds and
+ignores its defense, so even weak characters can kill a boss with it. The
+**Poison damage limit** plugin caps the damage of each of these ticks. It's disabled
+by default.
+
+| Setting | Meaning |
+|---|---|
+| Maximum Damage Per Tick | Default: 600. At the usual 3 % per tick, this only affects monsters with more than 20000 health. |
+
+The limit applies to poison of players on all monsters, but not to poison between
+players or from monsters. Changes take effect at the next tick, without a restart.

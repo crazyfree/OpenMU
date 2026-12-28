@@ -1781,4 +1781,16 @@
   <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
     <value>在此时间之前注册的账号没有加成，例如服务器的开服日期。</value>
   </data>
+  <data name="PoisonDamageLimitPlugIn_Name" xml:space="preserve">
+    <value>中毒伤害上限</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Description" xml:space="preserve">
+    <value>限制玩家的中毒效果对怪物造成的伤害，避免仅靠中毒击杀首领。</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name" xml:space="preserve">
+    <value>每次最大伤害</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
+    <value>中毒每 3 秒对怪物造成一次伤害。按通常的当前生命值 3% 计算，600 只影响生命值超过 20000 的怪物。</value>
+  </data>
 </root>

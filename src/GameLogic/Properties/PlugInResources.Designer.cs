@@ -4974,5 +4974,17 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description text.</summary>
         public static string NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugIn_Name text.</summary>
+        public static string PoisonDamageLimitPlugIn_Name => ResourceManager.GetString("PoisonDamageLimitPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugIn_Description text.</summary>
+        public static string PoisonDamageLimitPlugIn_Description => ResourceManager.GetString("PoisonDamageLimitPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name text.</summary>
+        public static string PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name => ResourceManager.GetString("PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description text.</summary>
+        public static string PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description => ResourceManager.GetString("PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description", resourceCulture)!;
     }
 }
