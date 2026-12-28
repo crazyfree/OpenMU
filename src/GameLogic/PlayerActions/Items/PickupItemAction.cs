@@ -44,6 +44,10 @@ public class PickupItemAction
 
         switch (droppedLocateable)
         {
+            case DroppedMoney droppedMoney when CanPickup(player, droppedMoney) && droppedMoney.IsReservedForAnotherPlayer(player):
+                await RejectAsync(player, droppedMoney, nameof(PlayerMessage.ItemDoesNotBelongToYou)).ConfigureAwait(false);
+                await player.InvokeViewPlugInAsync<IItemPickUpFailedPlugIn>(p => p.ItemPickUpFailedAsync(ItemPickFailReason.General)).ConfigureAwait(false);
+                break;
             case DroppedMoney droppedMoney:
                 if (!await TryPickupMoneyAsync(player, droppedMoney).ConfigureAwait(false))
                 {
@@ -94,9 +98,9 @@ public class PickupItemAction
         }
     }
 
-    private static async ValueTask<(bool Success, Item? StackTarget)> RejectAsync(Player player, DroppedItem droppedItem, string messageKey)
+    private static async ValueTask<(bool Success, Item? StackTarget)> RejectAsync(Player player, ILocateable drop, string messageKey)
     {
-        LogRefusal(player, droppedItem, messageKey);
+        LogRefusal(player, drop, messageKey);
         await player.ShowLocalizedBlueMessageAsync(messageKey).ConfigureAwait(false);
         return (false, null);
     }

@@ -14,7 +14,7 @@ using Nito.AsyncEx;
 /// </summary>
 public sealed class DroppedItem : AsyncDisposable, ILocateable
 {
-    private static readonly TimeSpan TimeUntilDropIsFree = TimeSpan.FromSeconds(10);
+    internal static readonly TimeSpan TimeUntilDropIsFree = TimeSpan.FromSeconds(10);
 
     /// <summary>
     /// Gets the pickup lock. Used to synchronize pickup requests from the players.
@@ -278,6 +278,12 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         player.Logger.LogDebug("Item '{0}' was picked up by player '{1}' and added to his inventory.", this, player);
         var dropper = this._dropper;
         await this.DisposeAsync().ConfigureAwait(false);
+
+        if (itemWasTemporary && dropper is not null)
+        {
+            // E.g. the content of an item box. Drops of monsters have no dropper, they would flood the log.
+            player.Logger.LogInformation("Item picked up: {Player} picked up '{DroppedItem}', dropped by {Dropper}.", player, this, dropper);
+        }
 
         if (!itemWasTemporary)
         {

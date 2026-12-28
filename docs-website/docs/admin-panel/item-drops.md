@@ -146,6 +146,10 @@ map drop groups, a group has:
 | Required character level | The minimum level of the character who drops the box. If the character is below the required level of any of the matching groups, the box can't be dropped at all. |
 | Drop effect | The effect which is shown in the game client, e.g. fireworks |
 
+The content is dropped at the feet of the player who opened the box. For the first
+10 seconds, only this player can pick it up; after that, everyone can. The server log
+shows who opened a box, what was in it and who picked it up.
+
 ![Item box drops](/img/admin-panel/item-box-drops.png)
 
 To add drops to an item which has none yet, select it at the bottom of the
