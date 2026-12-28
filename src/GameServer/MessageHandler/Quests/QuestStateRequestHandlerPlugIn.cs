@@ -34,7 +34,10 @@ internal class QuestStateRequestHandlerPlugIn : ISubPacketHandlerPlugIn
         var questState = player.GetQuestState((short)request.QuestGroup, (short)request.QuestNumber);
         if (questState is null)
         {
-            player.Logger.LogError($"Quest state not found. Group {request.QuestGroup}, Number {request.QuestNumber}, Player {player}");
+            // The game client adds a quest to its list as soon as an NPC offers it, so it may ask for one which
+            // was never started or is already finished. The list of active quests removes it there.
+            player.Logger.LogDebug("Requested quest is not active. Group {QuestGroup}, Number {QuestNumber}, Player {Player}", (short)request.QuestGroup, (short)request.QuestNumber, player);
+            await player.InvokeViewPlugInAsync<ICurrentlyActiveQuestsPlugIn>(p => p.ShowActiveQuestsAsync()).ConfigureAwait(false);
         }
         else
         {
