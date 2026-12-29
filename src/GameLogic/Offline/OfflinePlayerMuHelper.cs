@@ -17,6 +17,7 @@ using System.Threading;
 ///   <item>Item pickup (Zen, Jewels, Excellent, Ancient, and named extra items)</item>
 ///   <item>Skill and movement animations broadcast to nearby observers</item>
 ///   <item>Pet control</item>
+///   <item>Equipping the next stack of arrows or bolts</item>
 /// </list>
 /// </summary>
 public sealed class OfflinePlayerMuHelper : AsyncDisposable
@@ -28,6 +29,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
     private readonly ItemPickupHandler _itemPickupHandler;
     private readonly MovementHandler _movementHandler;
     private readonly RepairHandler _repairHandler;
+    private readonly AmmunitionHandler _ammunitionHandler;
     private readonly ZenConsumptionHandler _zenHandler;
     private readonly HealingHandler _healingHandler;
     private readonly PetHandler _petHandler;
@@ -61,6 +63,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
         this._itemPickupHandler = new ItemPickupHandler(player, config, this._movementHandler);
         this._combatHandler = new CombatHandler(player, config, this._movementHandler);
         this._repairHandler = new RepairHandler(player, config);
+        this._ammunitionHandler = new AmmunitionHandler(player);
         this._zenHandler = new ZenConsumptionHandler(player);
         this._petHandler = new PetHandler(player, config);
 
@@ -226,6 +229,7 @@ public sealed class OfflinePlayerMuHelper : AsyncDisposable
         }
 
         await this._repairHandler.PerformRepairsAsync().ConfigureAwait(false);
+        await this._ammunitionHandler.EquipNextAmmunitionAsync().ConfigureAwait(false);
         await this._petHandler.CheckPetDurabilityAsync().ConfigureAwait(false);
 
         // Potions never wait behind actions that can, like in CMuHelper::Work() - not even behind the
