@@ -299,7 +299,7 @@ internal sealed class PlayerMapTransitions
     }
 
     /// <summary>
-    /// Removes the player from its current map, e.g. when it leaves the game.
+    /// Removes the player and its summon from the current map, when the player leaves the game.
     /// </summary>
     public async ValueTask RemoveFromCurrentMapAsync()
     {
@@ -309,6 +309,9 @@ internal sealed class PlayerMapTransitions
             await map.RemoveAsync(player).ConfigureAwait(false);
             player.SetCurrentMapSilently(null);
         }
+
+        // Also without a current map, because the player may leave in the middle of a map change.
+        await this._summon.RemoveAsync().ConfigureAwait(false);
     }
 
     /// <summary>
