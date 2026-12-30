@@ -86,6 +86,11 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
     public GameMap CurrentMap { get; }
 
     /// <summary>
+    /// Gets a value indicating whether this item was created by the staff, e.g. by the chat command of a game master.
+    /// </summary>
+    public bool IsStaffCreated { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the owner-pickup priority period is still active.
     /// </summary>
     public bool IsOwnerPickupPriorityActive => DateTime.UtcNow < this._dropTimestamp.Add(TimeUntilDropIsFree);
@@ -238,6 +243,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         }
 
         var itemWasTemporary = this.Item is TemporaryItem;
+        Item? pickedUpItem;
         using (await this._pickupLock.LockAsync().ConfigureAwait(false))
         {
             if (!this._availableToPick)
@@ -272,6 +278,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
                 this.Item.ItemSlot = (byte)slot;
             }
 
+            pickedUpItem = itemWasTemporary ? player.Inventory.GetItem((byte)slot) : this.Item;
             this._availableToPick = false;
         }
 
@@ -298,6 +305,11 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
             {
                 player.Logger.LogError(ex, "Couldn't save after {Player} picked up '{DroppedItem}'.", player, this);
             }
+        }
+
+        if (pickedUpItem is not null)
+        {
+            player.GameContext.PlugInManager.GetPlugInPoint<PlugIns.IItemPickedUpPlugIn>()?.ItemPickedUp(player, pickedUpItem, this);
         }
 
         return true;

@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic.Administration;
 
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.World;
@@ -112,6 +113,7 @@ public static class GameMasterActions
         }
 
         await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(item)).ConfigureAwait(false);
+        player.GameContext.PlugInManager.GetPlugInPoint<IStaffItemCreatedPlugIn>()?.StaffItemCreated(player, item);
         return GameServerAdminResult.Success;
     }
 
