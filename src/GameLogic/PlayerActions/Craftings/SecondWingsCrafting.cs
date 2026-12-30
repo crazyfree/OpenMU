@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Craftings;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameLogic.PlugIns;
 
 /// <summary>
 /// Crafting for Second Wings (including first capes).
@@ -35,7 +36,18 @@ public class SecondWingsCrafting : SimpleItemCraftingHandler
                 _ => (4, 3),
             }; // From 300 created wings about 20+10+4=34 (~11%) will have item option
 
-            if (Rand.NextRandomBool(chance))
+            bool hasOption;
+            if (ChaosMixRatesPlugIn.GetActiveRates(player.GameContext) is { } rates)
+            {
+                level = ChaosMixRatesPlugIn.RollOptionLevel(rates.GetSecondWingsChances());
+                hasOption = level > 0;
+            }
+            else
+            {
+                hasOption = Rand.NextRandomBool(chance);
+            }
+
+            if (hasOption)
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.Level = level;

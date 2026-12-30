@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Craftings;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameLogic.PlugIns;
 
 /// <summary>
 /// Crafting for Third Wings.
@@ -40,7 +41,18 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
                 _ => (3, 3),
             }; // From 400 created wings about 0+12+6+3=21 (~5%) will have item option
 
-            if (Rand.NextRandomBool(chance1))
+            bool hasOption;
+            if (ChaosMixRatesPlugIn.GetActiveRates(player.GameContext) is { } rates)
+            {
+                level = ChaosMixRatesPlugIn.RollOptionLevel(rates.GetThirdWingsChances());
+                hasOption = level > 0;
+            }
+            else
+            {
+                hasOption = Rand.NextRandomBool(chance1);
+            }
+
+            if (hasOption)
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.Level = level;

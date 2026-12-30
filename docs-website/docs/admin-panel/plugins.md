@@ -173,3 +173,35 @@ by default.
 
 The limit applies to poison of players on all monsters, but not to poison between
 players or from monsters. Changes take effect at the next tick, without a restart.
+
+## Chaos Machine rates for luck, skill and options
+
+The **Chaos Machine: luck, skill and option rates** plugin configures how often mixes add
+luck, the skill or an item option (+4, +8, +12). It's disabled by default, and the
+built-in rates apply until you activate it. Its default values are the same rates,
+rounded to two decimals, so activating it alone doesn't noticeably change anything.
+
+All values are percentages. An option chance of 5 means that 5 % of all created items
+get exactly that option.
+
+| Setting | Default | Applies to |
+|---|---|---|
+| Chaos weapons: Luck / Skill | 5 / 7 | Chaos weapon mix |
+| Chaos weapons: Option +4 / +8 / +12 | 4.33 / 3 / 1.67 | Chaos weapon mix |
+| Chaos weapons: Bonus at 100 % success rate | 20 | Chaos weapon mix |
+| 1st level wings: Luck | 5 | 1st level wings mix |
+| 1st level wings: Option +4 / +8 / +12 | 4.33 / 3 / 1.67 | 1st level wings mix |
+| 1st level wings: Bonus at 100 % success rate | 20 | 1st level wings mix |
+| 2nd level wings: Option +4 / +8 / +12 | 7 / 3.67 / 1.67 | 2nd level wings and capes |
+| 3rd level wings: Option +4 / +8 / +12 | 3.25 / 1.75 / 1 | 3rd level wings |
+| Dinorant: Option / Second option | 31 / 21 | Dinorant mix |
+
+The bonus depends on the success rate of the mix. With a bonus of 20, a mix with 50 %
+success rate adds 10 percentage points to luck and to the skill, and 10 points in total
+to the three option chances. Set it to 0 to get fixed chances.
+
+Changes take effect at the next mix, without a restart.
+
+Luck and the skill of all other mixes, e.g. luck of 2nd and 3rd level wings, are configured
+with *Result Item Luck Option Chance* and *Result Item Skill Chance* in the settings of the
+mix. The mixes for chaos weapons and 1st level wings ignore these two values.

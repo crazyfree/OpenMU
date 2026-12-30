@@ -2010,4 +2010,124 @@
   <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
     <value>Gift verletzt ein Monster alle 3 Sekunden. 600 betrifft nur Monster mit mehr als 20000 Leben, bei den üblichen 3 % des aktuellen Lebens.</value>
   </data>
+  <data name="ChaosMixRatesPlugIn_Name" xml:space="preserve">
+    <value>Chaosmaschine: Raten für Glück, Skill und Optionen</value>
+  </data>
+  <data name="ChaosMixRatesPlugIn_Description" xml:space="preserve">
+    <value>Konfiguriert die Chancen, mit denen Mixe der Chaosmaschine Glück, den Skill oder eine Option hinzufügen. Solange es nicht aktiv ist, gelten die eingebauten Raten.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name" xml:space="preserve">
+    <value>Chaoswaffen: Glück (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description" xml:space="preserve">
+    <value>Chance bei einer Erfolgsrate von 0 %. Der Bonus für die Erfolgsrate kommt hinzu.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name" xml:space="preserve">
+    <value>Chaoswaffen: Skill (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description" xml:space="preserve">
+    <value>Chance bei einer Erfolgsrate von 0 %. Der Bonus für die Erfolgsrate kommt hinzu.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name" xml:space="preserve">
+    <value>Chaoswaffen: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name" xml:space="preserve">
+    <value>Chaoswaffen: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name" xml:space="preserve">
+    <value>Chaoswaffen: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name" xml:space="preserve">
+    <value>Chaoswaffen: Bonus bei 100 % Erfolgsrate</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description" xml:space="preserve">
+    <value>Prozentpunkte, die bei einer Erfolgsrate von 100 % hinzukommen, darunter anteilig weniger. Glück und Skill erhalten den ganzen Bonus, die drei Optionen teilen ihn gleichmäßig. Bei 0 hängen die Chancen nicht von der Erfolgsrate ab.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name" xml:space="preserve">
+    <value>Flügel der 1. Stufe: Glück (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description" xml:space="preserve">
+    <value>Chance bei einer Erfolgsrate von 0 %. Der Bonus für die Erfolgsrate kommt hinzu.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name" xml:space="preserve">
+    <value>Flügel der 1. Stufe: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name" xml:space="preserve">
+    <value>Flügel der 1. Stufe: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name" xml:space="preserve">
+    <value>Flügel der 1. Stufe: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name" xml:space="preserve">
+    <value>Flügel der 1. Stufe: Bonus bei 100 % Erfolgsrate</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description" xml:space="preserve">
+    <value>Prozentpunkte, die bei einer Erfolgsrate von 100 % hinzukommen, darunter anteilig weniger. Glück und Skill erhalten den ganzen Bonus, die drei Optionen teilen ihn gleichmäßig. Bei 0 hängen die Chancen nicht von der Erfolgsrate ab.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name" xml:space="preserve">
+    <value>Flügel der 2. Stufe: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name" xml:space="preserve">
+    <value>Flügel der 2. Stufe: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name" xml:space="preserve">
+    <value>Flügel der 2. Stufe: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name" xml:space="preserve">
+    <value>Flügel der 3. Stufe: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name" xml:space="preserve">
+    <value>Flügel der 3. Stufe: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name" xml:space="preserve">
+    <value>Flügel der 3. Stufe: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description" xml:space="preserve">
+    <value>Anteil aller erzeugten Items, die genau diese Option erhalten. Ein Item erhält höchstens eine der drei; ergeben sie zusammen mehr als 100 %, haben die höheren Optionen Vorrang.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name" xml:space="preserve">
+    <value>Dinorant: Option (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description" xml:space="preserve">
+    <value>Chance, dass ein erzeugter Dinorant eine Option erhält.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name" xml:space="preserve">
+    <value>Dinorant: Zweite Option (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
+    <value>Chance auf einen weiteren Wurf, wenn der erste eine Option ergab. Trifft er dieselbe Option, kommt nichts hinzu.</value>
+  </data>
 </root>

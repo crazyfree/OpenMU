@@ -1793,4 +1793,124 @@
   <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
     <value>中毒每 3 秒对怪物造成一次伤害。按通常的当前生命值 3% 计算，600 只影响生命值超过 20000 的怪物。</value>
   </data>
+  <data name="ChaosMixRatesPlugIn_Name" xml:space="preserve">
+    <value>玛雅合成：幸运、技能和追加几率</value>
+  </data>
+  <data name="ChaosMixRatesPlugIn_Description" xml:space="preserve">
+    <value>配置玛雅合成时附加幸运、技能或追加的几率。未启用时使用内置几率。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name" xml:space="preserve">
+    <value>玛雅武器：幸运 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description" xml:space="preserve">
+    <value>成功率为 0% 时的几率，另加成功率加成。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name" xml:space="preserve">
+    <value>玛雅武器：技能 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description" xml:space="preserve">
+    <value>成功率为 0% 时的几率，另加成功率加成。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name" xml:space="preserve">
+    <value>玛雅武器：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name" xml:space="preserve">
+    <value>玛雅武器：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name" xml:space="preserve">
+    <value>玛雅武器：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name" xml:space="preserve">
+    <value>玛雅武器：成功率 100% 时的加成</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description" xml:space="preserve">
+    <value>成功率 100% 时增加的百分点，成功率较低时按比例减少。幸运和技能获得全部加成，三种追加平均分配。设为 0 则几率与成功率无关。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name" xml:space="preserve">
+    <value>一代翅膀：幸运 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description" xml:space="preserve">
+    <value>成功率为 0% 时的几率，另加成功率加成。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name" xml:space="preserve">
+    <value>一代翅膀：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name" xml:space="preserve">
+    <value>一代翅膀：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name" xml:space="preserve">
+    <value>一代翅膀：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name" xml:space="preserve">
+    <value>一代翅膀：成功率 100% 时的加成</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description" xml:space="preserve">
+    <value>成功率 100% 时增加的百分点，成功率较低时按比例减少。幸运和技能获得全部加成，三种追加平均分配。设为 0 则几率与成功率无关。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name" xml:space="preserve">
+    <value>二代翅膀：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name" xml:space="preserve">
+    <value>二代翅膀：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name" xml:space="preserve">
+    <value>二代翅膀：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name" xml:space="preserve">
+    <value>三代翅膀：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name" xml:space="preserve">
+    <value>三代翅膀：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name" xml:space="preserve">
+    <value>三代翅膀：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name" xml:space="preserve">
+    <value>彩云兽：追加 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description" xml:space="preserve">
+    <value>合成的彩云兽获得追加的几率。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name" xml:space="preserve">
+    <value>彩云兽：第二追加 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
+    <value>第一次获得追加后再次抽取的几率。若抽到相同追加则无效果。</value>
+  </data>
 </root>
