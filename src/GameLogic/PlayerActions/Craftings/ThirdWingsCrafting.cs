@@ -25,8 +25,12 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
     /// <inheritdoc/>
     protected override void AddRandomItemOption(Item resultItem, Player player, byte successRate)
     {
-        if (resultItem.Definition!.PossibleItemOptions.Where(o => o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Option))
-                is { } options && options.Any())
+        // The options of a wing can be in one common or in separate definitions.
+        var options = resultItem.Definition!.PossibleItemOptions
+            .SelectMany(o => o.PossibleOptions)
+            .Where(o => o.OptionType == ItemOptionTypes.Option)
+            .ToList();
+        if (options.Count > 0)
         {
             (int chance1, int level) = Rand.NextInt(0, 4) switch
             {
@@ -46,11 +50,11 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
 
                 if (Rand.NextRandomBool(chance2))
                 {
-                    link.ItemOption = options.ElementAt(type).PossibleOptions.First();  // Additional dmg (phys, wiz, curse) or defense
+                    link.ItemOption = options[Math.Min(type, options.Count - 1)];  // Additional dmg (phys, wiz, curse) or defense
                 }
                 else
                 {
-                    link.ItemOption = options.ElementAt(0).PossibleOptions.First(); // HP recovery %
+                    link.ItemOption = options[0]; // HP recovery %
                 }
 
                 resultItem.ItemOptions.Add(link);
