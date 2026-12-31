@@ -205,3 +205,26 @@ Changes take effect at the next mix, without a restart.
 Luck and the skill of all other mixes, e.g. luck of 2nd and 3rd level wings, are configured
 with *Result Item Luck Option Chance* and *Result Item Skill Chance* in the settings of the
 mix. The mixes for chaos weapons and 1st level wings ignore these two values.
+
+## Login check for VPNs and emulators
+
+The **Login check: log VPNs and emulators** plugin writes one line to the server log for every
+login. It never refuses a login. It's disabled by default.
+
+```
+Login check: account [test1], IP 203.0.113.7, network: VPN, app: Android, emulator: yes (ComputerProcessor), VPN on device: no.
+```
+
+| Part | Meaning |
+|---|---|
+| network | *VPN* or *data center*, if the IP address is on one of the two lists, otherwise *normal*. *unknown* means that a list couldn't be loaded. |
+| app | *Android* or *iOS*, if the mobile app sends a report about its device. |
+| emulator | The signs which the Android app found: the name of the device (*EmulatorDevice*), a processor of a computer (*ComputerProcessor*) or files of an emulator (*EmulatorFiles*). |
+| VPN on device | Whether a VPN was active on the Android device. |
+
+The server downloads the two lists once a day from the configured addresses. Any text file with one
+IPv4 network per line works. The addresses of the players are only looked up in these lists and
+aren't sent anywhere.
+
+Treat the result as a hint. Some VPNs aren't on the lists, and a modified app can hide the signs.
+There are also honest reasons for a VPN or an emulator.

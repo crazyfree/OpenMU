@@ -16,7 +16,7 @@ using MUnique.OpenMU.PlugIns;
 /// <summary>
 /// A player that is playing through a remote connection.
 /// </summary>
-public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
+public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress, IHasClientSerial
 {
     private readonly byte[] _packetBuffer = new byte[0xFF];
 
@@ -49,6 +49,9 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
 
     /// <inheritdoc />
     public string? IpAddress => this._ipAddress;
+
+    /// <inheritdoc />
+    public string? ClientSerial { get; internal set; }
 
     /// <summary>
     /// Gets the game server context.

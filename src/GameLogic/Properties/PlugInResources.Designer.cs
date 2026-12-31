@@ -5106,5 +5106,23 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description text.</summary>
         public static string ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugIn_Name text.</summary>
+        public static string LoginCheckPlugIn_Name => ResourceManager.GetString("LoginCheckPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugIn_Description text.</summary>
+        public static string LoginCheckPlugIn_Description => ResourceManager.GetString("LoginCheckPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_VpnListUrl_Name text.</summary>
+        public static string LoginCheckPlugInConfiguration_VpnListUrl_Name => ResourceManager.GetString("LoginCheckPlugInConfiguration_VpnListUrl_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_VpnListUrl_Description text.</summary>
+        public static string LoginCheckPlugInConfiguration_VpnListUrl_Description => ResourceManager.GetString("LoginCheckPlugInConfiguration_VpnListUrl_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_DataCenterListUrl_Name text.</summary>
+        public static string LoginCheckPlugInConfiguration_DataCenterListUrl_Name => ResourceManager.GetString("LoginCheckPlugInConfiguration_DataCenterListUrl_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_DataCenterListUrl_Description text.</summary>
+        public static string LoginCheckPlugInConfiguration_DataCenterListUrl_Description => ResourceManager.GetString("LoginCheckPlugInConfiguration_DataCenterListUrl_Description", resourceCulture)!;
     }
 }

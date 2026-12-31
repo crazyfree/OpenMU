@@ -2130,4 +2130,22 @@
   <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
     <value>Chance auf einen weiteren Wurf, wenn der erste eine Option ergab. Trifft er dieselbe Option, kommt nichts hinzu.</value>
   </data>
+  <data name="LoginCheckPlugIn_Name" xml:space="preserve">
+    <value>Login-Prüfung: VPNs und Emulatoren protokollieren</value>
+  </data>
+  <data name="LoginCheckPlugIn_Description" xml:space="preserve">
+    <value>Schreibt für jeden Login eine Zeile ins Log: Account, IP-Adresse, ob die Adresse zu einem VPN-Anbieter oder Rechenzentrum gehört, und ob die Android-App einen Emulator oder ein aktives VPN bemerkt hat. Es wird nie ein Login abgelehnt.</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
+    <value>Adresse der VPN-Liste</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Description" xml:space="preserve">
+    <value>Die Adresse einer Textdatei mit einem IPv4-Netzwerk pro Zeile. Der Server lädt sie einmal am Tag herunter. Die Adressen der Spieler werden nirgendwohin gesendet. Leer = nicht verwendet.</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Name" xml:space="preserve">
+    <value>Adresse der Rechenzentrums-Liste</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Description" xml:space="preserve">
+    <value>Dasselbe für die Netzwerke von Rechenzentren. Viele VPNs nutzen sie, aber auch manche Firmen.</value>
+  </data>
 </root>

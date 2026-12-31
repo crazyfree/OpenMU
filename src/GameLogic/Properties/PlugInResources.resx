@@ -1957,4 +1957,22 @@
   <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
     <value>Chance of another roll, if the first one gave an option. It adds nothing if it hits the same option again.</value>
   </data>
+  <data name="LoginCheckPlugIn_Name" xml:space="preserve">
+    <value>Login check: log VPNs and emulators</value>
+  </data>
+  <data name="LoginCheckPlugIn_Description" xml:space="preserve">
+    <value>Writes a line to the log for every login: account, IP address, whether the address belongs to a VPN provider or a data center, and whether the Android app noticed an emulator or an active VPN. It never refuses a login.</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
+    <value>VPN list address</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Description" xml:space="preserve">
+    <value>The address of a text file with one IPv4 network per line. The server downloads it once a day. The addresses of players are not sent anywhere. Empty = not used.</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Name" xml:space="preserve">
+    <value>Data center list address</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Description" xml:space="preserve">
+    <value>The same for the networks of data centers. Many VPNs use them, but also some companies.</value>
+  </data>
 </root>

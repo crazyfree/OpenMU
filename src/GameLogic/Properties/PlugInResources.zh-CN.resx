@@ -1913,4 +1913,22 @@
   <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
     <value>第一次获得追加后再次抽取的几率。若抽到相同追加则无效果。</value>
   </data>
+  <data name="LoginCheckPlugIn_Name" xml:space="preserve">
+    <value>登录检查：记录 VPN 和模拟器</value>
+  </data>
+  <data name="LoginCheckPlugIn_Description" xml:space="preserve">
+    <value>每次登录都会在日志中写入一行：账号、IP 地址、该地址是否属于 VPN 提供商或数据中心，以及安卓应用是否发现模拟器或已启用的 VPN。不会拒绝任何登录。</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
+    <value>VPN 列表地址</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Description" xml:space="preserve">
+    <value>文本文件的地址，每行一个 IPv4 网段。服务器每天下载一次。玩家的地址不会发送到任何地方。留空 = 不使用。</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Name" xml:space="preserve">
+    <value>数据中心列表地址</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Description" xml:space="preserve">
+    <value>数据中心网段的列表，格式相同。许多 VPN 使用这些网段，但也有一些公司使用。</value>
+  </data>
 </root>
