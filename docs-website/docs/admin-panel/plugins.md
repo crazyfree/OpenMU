@@ -212,19 +212,22 @@ The **Login check: log VPNs and emulators** plugin writes one line to the server
 login. It never refuses a login. It's disabled by default.
 
 ```
-Login check: account [test1], IP 203.0.113.7, network: VPN, app: Android, emulator: yes (ComputerProcessor), VPN on device: no.
+Login check: account [test1], IP 203.0.113.7, network: VPN, app: Android, device: 7K2M9QX4TB, emulator: yes (ComputerProcessor), VPN on device: no, mobile data: yes.
 ```
 
 | Part | Meaning |
 |---|---|
 | network | *VPN* or *data center*, if the IP address is on one of the two lists, otherwise *normal*. *unknown* means that a list couldn't be loaded. |
 | app | *Android* or *iOS*, if the mobile app sends a report about its device. |
+| device | The scrambled ID of the phone. It stays the same when the IP address changes, so it shows which accounts are played on one phone. It survives a reinstall on Android, but not on iOS. |
 | emulator | The signs which the Android app found: the name of the device (*EmulatorDevice*), a processor of a computer (*ComputerProcessor*) or files of an emulator (*EmulatorFiles*). |
 | VPN on device | Whether a VPN was active on the Android device. |
+| mobile data | Whether the Android device was connected over mobile data, like 4G or 5G. A device behind the hotspot of a phone shows *no*. |
 
 The server downloads the two lists once a day from the configured addresses. Any text file with one
 IPv4 network per line works. The addresses of the players are only looked up in these lists and
 aren't sent anywhere.
 
-Treat the result as a hint. Some VPNs aren't on the lists, and a modified app can hide the signs.
-There are also honest reasons for a VPN or an emulator.
+Treat the result as a hint. Some VPNs aren't on the lists, and a modified app can hide the signs or send another device ID.
+Several windows of an emulator look like different devices. There are also honest reasons for a VPN
+or an emulator, and families share devices.

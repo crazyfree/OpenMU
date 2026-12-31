@@ -34,4 +34,9 @@ public enum ClientSigns : byte
     /// A VPN is active on the device.
     /// </summary>
     ActiveVpn = 0x08,
+
+    /// <summary>
+    /// The device is connected over mobile data (e.g. 4G or 5G).
+    /// </summary>
+    MobileData = 0x10,
 }

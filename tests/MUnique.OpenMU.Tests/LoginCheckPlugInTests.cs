@@ -49,16 +49,19 @@ public class LoginCheckPlugInTests
     /// <summary>
     /// The report of the mobile app is read from the serial.
     /// </summary>
-    [TestCase("MC1A000000000000", "Android", "no", "no")]
-    [TestCase("MC1A0A0000000000", "Android", "yes (ComputerProcessor)", "yes")]
-    [TestCase("MC1A070000000000", "Android", "yes (EmulatorDevice, ComputerProcessor, EmulatorFiles)", "no")]
-    [TestCase("MC1I000000000000", "iOS", "not checked", "not checked")]
-    public void ReportIsParsed(string serial, string platform, string emulator, string vpn)
+    [TestCase("MC1A000000000000", "Android", null, "no", "no", "no")]
+    [TestCase("MC1A0A7K2M9QX4TB", "Android", "7K2M9QX4TB", "yes (ComputerProcessor)", "yes", "no")]
+    [TestCase("MC1A07000000000Z", "Android", "000000000Z", "yes (EmulatorDevice, ComputerProcessor, EmulatorFiles)", "no", "no")]
+    [TestCase("MC1A187K2M9QX4TB", "Android", "7K2M9QX4TB", "no", "yes", "yes")]
+    [TestCase("MC1I007K2M9QX4TB", "iOS", "7K2M9QX4TB", "not checked", "not checked", "not checked")]
+    public void ReportIsParsed(string serial, string platform, string? deviceId, string emulator, string vpn, string mobileData)
     {
         var report = ClientReport.TryParse(serial);
 
         Assert.That(report, Is.Not.Null);
-        Assert.That((report!.Platform, report.Emulator, report.Vpn), Is.EqualTo((platform, emulator, vpn)));
+        Assert.That(
+            (report!.Platform, report.DeviceId, report.Emulator, report.Vpn, report.MobileData),
+            Is.EqualTo((platform, deviceId, emulator, vpn, mobileData)));
     }
 
     /// <summary>
@@ -71,6 +74,8 @@ public class LoginCheckPlugInTests
     [TestCase("MC1AZZ0000000000")]
     [TestCase("MC1A00")]
     [TestCase("MC1A00000000000\n")]
+    [TestCase("MC1A007k2m9qx4tb")]
+    [TestCase("MC1A00ILOU000000")]
     public void OtherSerialsAreIgnored(string? serial)
     {
         Assert.That(ClientReport.TryParse(serial), Is.Null);
@@ -79,9 +84,9 @@ public class LoginCheckPlugInTests
     /// <summary>
     /// Each login is logged with the network of its address and the report of the app.
     /// </summary>
-    [TestCase(VpnIp, "MC1A080000000000", "network: VPN, app: Android, emulator: no, VPN on device: yes.")]
-    [TestCase(DataCenterIp, "MC1A020000000000", "network: data center, app: Android, emulator: yes (ComputerProcessor), VPN on device: no.")]
-    [TestCase(NormalIp, "k1Pk2jcET48mxL3b", "network: normal, app: PC or old mobile version, emulator: unknown, VPN on device: unknown.")]
+    [TestCase(VpnIp, "MC1A187K2M9QX4TB", "network: VPN, app: Android, device: 7K2M9QX4TB, emulator: no, VPN on device: yes, mobile data: yes.")]
+    [TestCase(DataCenterIp, "MC1A020000000000", "network: data center, app: Android, device: unknown, emulator: yes (ComputerProcessor), VPN on device: no, mobile data: no.")]
+    [TestCase(NormalIp, "k1Pk2jcET48mxL3b", "network: normal, app: PC or old mobile version, device: unknown, emulator: unknown, VPN on device: unknown, mobile data: unknown.")]
     public async ValueTask LoginIsLoggedAsync(string ipAddress, string serial, string expected)
     {
         var plugIn = new LoginCheckPlugIn(CreateSource("2.26.88.0/22"), CreateSource("1.12.0.0/14\n2.26.0.0/16"));

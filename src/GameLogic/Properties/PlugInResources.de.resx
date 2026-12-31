@@ -2134,7 +2134,7 @@
     <value>Login-Prüfung: VPNs und Emulatoren protokollieren</value>
   </data>
   <data name="LoginCheckPlugIn_Description" xml:space="preserve">
-    <value>Schreibt für jeden Login eine Zeile ins Log: Account, IP-Adresse, ob die Adresse zu einem VPN-Anbieter oder Rechenzentrum gehört, und ob die Android-App einen Emulator oder ein aktives VPN bemerkt hat. Es wird nie ein Login abgelehnt.</value>
+    <value>Schreibt für jeden Login eine Zeile ins Log: Account, IP-Adresse, ob die Adresse zu einem VPN-Anbieter oder Rechenzentrum gehört, und was die mobile App meldet: eine unkenntlich gemachte Geräte-ID, und unter Android Anzeichen für einen Emulator, ein aktives VPN und mobile Daten. Es wird nie ein Login abgelehnt.</value>
   </data>
   <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
     <value>Adresse der VPN-Liste</value>

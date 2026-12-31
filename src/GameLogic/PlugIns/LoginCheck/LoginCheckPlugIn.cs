@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// Logs for every login whether it seems to come from a VPN or an emulator. It never refuses a login.
+/// Logs for every login the device, and whether it seems to come from a VPN or an emulator. It never refuses a login.
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(PlugInResources.LoginCheckPlugIn_Name), Description = nameof(PlugInResources.LoginCheckPlugIn_Description), ResourceType = typeof(PlugInResources))]
@@ -73,13 +73,15 @@ public class LoginCheckPlugIn : IPlayerStateChangedPlugIn, ISupportCustomConfigu
             var network = await this.GetNetworkAsync(logger, ipAddress).ConfigureAwait(false);
             var report = ClientReport.TryParse(clientSerial);
             logger.LogInformation(
-                "Login check: account [{LoginName}], IP {IpAddress}, network: {Network}, app: {App}, emulator: {Emulator}, VPN on device: {Vpn}.",
+                "Login check: account [{LoginName}], IP {IpAddress}, network: {Network}, app: {App}, device: {DeviceId}, emulator: {Emulator}, VPN on device: {Vpn}, mobile data: {MobileData}.",
                 loginName,
                 ipAddress,
                 network,
                 report?.Platform ?? "PC or old mobile version",
+                report?.DeviceId ?? "unknown",
                 report?.Emulator ?? "unknown",
-                report?.Vpn ?? "unknown");
+                report?.Vpn ?? "unknown",
+                report?.MobileData ?? "unknown");
         }
         catch (Exception ex)
         {

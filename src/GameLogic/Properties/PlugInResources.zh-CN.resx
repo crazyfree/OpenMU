@@ -1917,7 +1917,7 @@
     <value>登录检查：记录 VPN 和模拟器</value>
   </data>
   <data name="LoginCheckPlugIn_Description" xml:space="preserve">
-    <value>每次登录都会在日志中写入一行：账号、IP 地址、该地址是否属于 VPN 提供商或数据中心，以及安卓应用是否发现模拟器或已启用的 VPN。不会拒绝任何登录。</value>
+    <value>每次登录都会在日志中写入一行：账号、IP 地址、该地址是否属于 VPN 提供商或数据中心，以及手机应用上报的信息：经过哈希处理的设备 ID，安卓上还包括模拟器迹象、已启用的 VPN 和移动数据。不会拒绝任何登录。</value>
   </data>
   <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
     <value>VPN 列表地址</value>

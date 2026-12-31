@@ -1961,7 +1961,7 @@
     <value>Login check: log VPNs and emulators</value>
   </data>
   <data name="LoginCheckPlugIn_Description" xml:space="preserve">
-    <value>Writes a line to the log for every login: account, IP address, whether the address belongs to a VPN provider or a data center, and whether the Android app noticed an emulator or an active VPN. It never refuses a login.</value>
+    <value>Writes a line to the log for every login: account, IP address, whether the address belongs to a VPN provider or a data center, and what the mobile app reports: a scrambled device ID, and on Android signs of an emulator, an active VPN and mobile data. It never refuses a login.</value>
   </data>
   <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
     <value>VPN list address</value>
