@@ -12,7 +12,7 @@ using MUnique.OpenMU.PlugIns;
 /// </summary>
 /// <remarks>
 /// Items which a game master creates on the ground are marked with <see cref="DroppedItem.IsStaffCreated"/> instead,
-/// and are reported by <see cref="IItemPickedUpPlugIn"/>.
+/// and are reported by <see cref="Player.PlayerPickedUpItem"/> when a player picks them up.
 /// </remarks>
 [Guid("909C5242-3AA6-4445-A21A-255E83B8DFBA")]
 [PlugInPoint("Staff item created", "Plugins which will be executed when the staff put a new item into the inventory of a player.")]

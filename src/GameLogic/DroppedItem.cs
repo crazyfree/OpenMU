@@ -243,7 +243,6 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         }
 
         var itemWasTemporary = this.Item is TemporaryItem;
-        Item? pickedUpItem;
         using (await this._pickupLock.LockAsync().ConfigureAwait(false))
         {
             if (!this._availableToPick)
@@ -278,7 +277,6 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
                 this.Item.ItemSlot = (byte)slot;
             }
 
-            pickedUpItem = itemWasTemporary ? player.Inventory.GetItem((byte)slot) : this.Item;
             this._availableToPick = false;
         }
 
@@ -305,11 +303,6 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
             {
                 player.Logger.LogError(ex, "Couldn't save after {Player} picked up '{DroppedItem}'.", player, this);
             }
-        }
-
-        if (pickedUpItem is not null)
-        {
-            player.GameContext.PlugInManager.GetPlugInPoint<PlugIns.IItemPickedUpPlugIn>()?.ItemPickedUp(player, pickedUpItem, this);
         }
 
         return true;
