@@ -51,6 +51,11 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
     /// </summary>
     protected IAttackable? CurrentTarget { get; private set; }
 
+    /// <summary>
+    /// Gets the maximum distance to a target at which the monster still walks towards it.
+    /// </summary>
+    protected virtual int PursuitRange => this.Monster.Definition.ViewRange + 1;
+
     /// <inheritdoc/>
     public void Start()
     {
@@ -151,6 +156,21 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
         // target so the monster still walks toward it (and around the wall).
         // todo: check the walk distance
         return NpcTargetSelection.GetNearestPreferVisible(possibleTargets, this.Npc, target => target.GetDistanceTo(this.Npc));
+    }
+
+    /// <summary>
+    /// Determines whether the current target is still a valid attack candidate.
+    /// </summary>
+    /// <param name="target">The current target.</param>
+    /// <returns><c>true</c> if the target is still a valid attack candidate.</returns>
+    protected virtual bool IsValidTarget(IAttackable target)
+    {
+        return target.IsAlive
+               && target is not Player { IsInvisible: true }
+               && !target.IsTeleporting
+               && !target.IsAtSafezone()
+               && target.IsInRange(this.Monster.Position, this.Npc.Definition.ViewRange)
+               && this.Monster.HasLineOfSightTo(target);
     }
 
     /// <summary>
@@ -261,7 +281,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
 
         // Target tracked but outside attack range (or without line of sight),
         // walk toward it to get into a hittable position.
-        if (target.IsInRange(this.Monster.Position, this.Monster.Definition.ViewRange + 1))
+        if (target.IsInRange(this.Monster.Position, this.PursuitRange))
         {
             var walkTarget = this.Monster.CurrentMap!.Terrain.GetRandomCoordinate(target.Position, this.Monster.Definition.AttackRange);
             if (await this.Monster.WalkToAsync(walkTarget).ConfigureAwait(false))
@@ -308,18 +328,5 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
         }
 
         return await this.SearchNextTargetAsync().ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Returns <c>true</c> if the target is still a valid attack candidate.
-    /// </summary>
-    private bool IsValidTarget(IAttackable target)
-    {
-        return target.IsAlive
-               && target is not Player { IsInvisible: true }
-               && !target.IsTeleporting
-               && !target.IsAtSafezone()
-               && target.IsInRange(this.Monster.Position, this.Npc.Definition.ViewRange)
-               && this.Monster.HasLineOfSightTo(target);
     }
 }
