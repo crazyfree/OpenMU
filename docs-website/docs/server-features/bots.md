@@ -127,8 +127,14 @@ long as it can, and keeps hunting when it can't.
 
 It also never resets them, and doesn't replace worn wings by the ones a bot earns.
 
-The extra accounts always form parties of their own, whatever their classes are.
-The one with the lowest level leads, so that the others can follow it everywhere.
+The extra accounts always form balanced parties of their own, as few as possible:
+
+- The buffers are spread first, so no party gets a second one while another has none.
+  An elf counts as a buffer when energy is her highest stat, vitality aside.
+- The other classes are mixed, and characters of a similar level get together.
+- The leader picks the map. It's the character which can enter the fewest maps, so
+  that the others can follow it. A buffer only leads when the others are far ahead.
+- When a bot joins or leaves, the parties are formed again if necessary.
 
 They collect their loot for the owner:
 

@@ -272,27 +272,6 @@ public class BotExtraAccountTests
     }
 
     /// <summary>
-    /// The groups are as few as possible, and nobody is left alone when it can be avoided.
-    /// </summary>
-    /// <param name="count">The number of bots.</param>
-    /// <param name="expectedSizes">The expected group sizes.</param>
-    [TestCase(0, new int[0])]
-    [TestCase(1, new[] { 1 })]
-    [TestCase(5, new[] { 5 })]
-    [TestCase(6, new[] { 3, 3 })]
-    [TestCase(11, new[] { 4, 4, 3 })]
-    [TestCase(21, new[] { 5, 4, 4, 4, 4 })]
-    public void SplitsEvenly(int count, int[] expectedSizes)
-    {
-        var bots = Enumerable.Range(0, count).ToList();
-
-        var groups = BotPartyComposer.SplitEvenly(bots, 5);
-
-        Assert.That(groups.Select(g => g.Count), Is.EqualTo(expectedSizes));
-        Assert.That(groups.SelectMany(g => g), Is.EqualTo(bots));
-    }
-
-    /// <summary>
     /// The bots play the first character of each account, and form one party although all have the same class.
     /// </summary>
     [Test]
@@ -322,6 +301,40 @@ public class BotExtraAccountTests
 
         Assert.That(manager.BotCount, Is.Zero);
         Assert.That(this._gameContext.OfflinePlayerManager.OfflinePlayers, Is.Empty);
+    }
+
+    /// <summary>
+    /// Six bots form two parties, and one again after a bot left.
+    /// </summary>
+    [Test]
+    public async ValueTask RegroupsWhenBotLeavesAsync()
+    {
+        string[] loginNames = ["extra1", "extra2", "extra3", "extra4", "extra5", "extra6"];
+        await this.CreateAccountsAsync(loginNames).ConfigureAwait(false);
+        var manager = new BotManager();
+        try
+        {
+            foreach (var loginName in loginNames)
+            {
+                await manager.SpawnExtraAccountAsync(this._gameContext, loginName).ConfigureAwait(false);
+            }
+
+            await manager.FormExtraAccountPartiesAsync(this._gameContext).ConfigureAwait(false);
+            Assert.That(manager.Bots.GroupBy(b => b.Party).Select(p => p.Count()), Is.EqualTo(new[] { 3, 3 }));
+
+            manager.Bots.First().IsStorageFull = true;
+            await manager.StopFullExtraAccountsAsync(this._gameContext).ConfigureAwait(false);
+            typeof(BotManager)
+                .GetField("_nextExtraAccountRegroupUtc", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .SetValue(manager, DateTime.MinValue);
+            await manager.FormExtraAccountPartiesAsync(this._gameContext).ConfigureAwait(false);
+
+            Assert.That(manager.Bots.Select(b => b.Party).Distinct().Single()?.PartyList, Has.Count.EqualTo(5));
+        }
+        finally
+        {
+            await manager.StopAllAsync().ConfigureAwait(false);
+        }
     }
 
     private static void SetVault(Player player, int itemCount) => SetVault(player, Enumerable.Range(0, itemCount));

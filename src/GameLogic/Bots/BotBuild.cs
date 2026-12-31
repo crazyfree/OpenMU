@@ -44,6 +44,18 @@ internal static class BotBuild
     }
 
     /// <summary>
+    /// Gets a number which all evolutions of a class have in common.
+    /// </summary>
+    /// <param name="characterClass">The character class.</param>
+    /// <remarks>
+    /// The class numbers reserve four numbers for each class and its evolutions, see <see cref="BotClassNumbers"/>.
+    /// </remarks>
+    internal static int GetClassLine(CharacterClass characterClass)
+    {
+        return characterClass.Number / 4;
+    }
+
+    /// <summary>
     /// Checks for the energy elf buffer build.
     /// </summary>
     /// <param name="characterClass">The character class.</param>

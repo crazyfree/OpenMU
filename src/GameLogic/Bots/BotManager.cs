@@ -366,9 +366,8 @@ public sealed class BotManager
     }
 
     /// <summary>
-    /// Groups the bots of the extra accounts into parties, whatever their classes are. The lowest level bot
-    /// leads each party, so that the others can follow it to every map it picks. The parties stay as they are
-    /// as long as every bot has one.
+    /// Groups all bots of the extra accounts into balanced parties (see <see cref="BotTeamBuilder"/>). The
+    /// parties stay as they are, until a bot joins or leaves.
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     public async ValueTask FormExtraAccountPartiesAsync(IGameContext gameContext)
@@ -378,22 +377,23 @@ public sealed class BotManager
             return;
         }
 
-        var bots = this._bots.Values
+        var candidates = this._bots.Values
             .Where(b => b.IsExtraAccount
                         && b.Attributes is not null
+                        && b.SelectedCharacter?.CharacterClass is not null
                         && b.PlayerState.CurrentState == PlayerState.EnteredWorld
                         && b.CurrentMiniGame is null
                         && !BotPartyHandler.HasHumanCompanion(b))
-            .OrderBy(BotResetHandler.GetEffectiveLevel)
+            .Select(BotTeamBuilder.CreateCandidate)
             .ToList();
-        var parties = BotPartyComposer.SplitEvenly(bots, gameContext.Configuration.MaximumPartySize);
-        if (bots.Count(b => b.Party is null) <= parties.Count(p => p.Count < BotPartyPolicy.MinPartySize))
+        var teams = BotTeamBuilder.Build(candidates, gameContext.Configuration.MaximumPartySize);
+        if (!BotTeamBuilder.NeedsRegroup(candidates, teams))
         {
             return;
         }
 
         this._nextExtraAccountRegroupUtc = DateTime.UtcNow + ExtraAccountRegroupInterval;
-        foreach (var bot in bots)
+        foreach (var bot in candidates.Select(c => c.Bot))
         {
             if (bot.Party is { } party)
             {
@@ -401,7 +401,7 @@ public sealed class BotManager
             }
         }
 
-        await this.CreatePartiesAsync(gameContext, parties.Where(p => p.Count >= BotPartyPolicy.MinPartySize).ToList()).ConfigureAwait(false);
+        await this.CreatePartiesAsync(gameContext, teams.Where(t => t.Count >= BotPartyPolicy.MinPartySize).ToList()).ConfigureAwait(false);
     }
 
     private static string GetKey(string loginName, byte slot) => $"{loginName}/{slot}";
