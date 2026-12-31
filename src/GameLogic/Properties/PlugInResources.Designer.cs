@@ -4459,11 +4459,29 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized BotConfiguration_ProofOfConceptAccounts_Description text.</summary>
         public static string BotConfiguration_ProofOfConceptAccounts_Description => ResourceManager.GetString("BotConfiguration_ProofOfConceptAccounts_Description", resourceCulture)!;
 
-        /// <summary>Gets the localized BotConfiguration_ExtraAccountsKeepValuables_Name text.</summary>
-        public static string BotConfiguration_ExtraAccountsKeepValuables_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsKeepValuables_Name", resourceCulture)!;
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsUseJewels_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsUseJewels_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsUseJewels_Name", resourceCulture)!;
 
-        /// <summary>Gets the localized BotConfiguration_ExtraAccountsKeepValuables_Description text.</summary>
-        public static string BotConfiguration_ExtraAccountsKeepValuables_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsKeepValuables_Description", resourceCulture)!;
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsUseJewels_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsUseJewels_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsUseJewels_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsSellExcellentItems_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsSellExcellentItems_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsSellExcellentItems_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsSellExcellentItems_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsSellExcellentItems_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsSellExcellentItems_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsUseVault_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsUseVault_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsUseVault_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsUseVault_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsUseVault_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsUseVault_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsStopWhenFull_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsStopWhenFull_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsStopWhenFull_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsStopWhenFull_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsStopWhenFull_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsStopWhenFull_Description", resourceCulture)!;
 
         /// <summary>Gets the localized BotSelfDefensePlugIn_Name text.</summary>
         public static string BotSelfDefensePlugIn_Name => ResourceManager.GetString("BotSelfDefensePlugIn_Name", resourceCulture)!;

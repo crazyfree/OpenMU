@@ -73,12 +73,19 @@ internal static class BotResetHandler
     /// <summary>
     /// Determines whether the bot is currently eligible for a reset: the reset feature is enabled,
     /// the required level is reached and the reset limit (if any) is not yet exhausted.
+    /// The bot of an extra account is never eligible, because its character belongs to a player.
     /// </summary>
     /// <param name="player">The bot player.</param>
     /// <param name="configuration">The reset configuration.</param>
     /// <returns>True, if the bot can reset now.</returns>
     public static bool IsResetDue(Player player, ResetConfiguration configuration)
     {
+        if (player is BotPlayer { IsExtraAccount: true })
+        {
+            // The reset replaces the stats, and when that happens is the decision of the owner.
+            return false;
+        }
+
         if (player.Attributes is not { } attributes)
         {
             return false;

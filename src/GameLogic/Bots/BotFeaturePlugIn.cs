@@ -183,14 +183,6 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         return new BotConfiguration();
     }
 
-    private static async ValueTask FormExtraAccountPartiesAsync(GameContext gameContext, ServerState state, BotConfiguration configuration)
-    {
-        if (configuration.ExtraAccountsKeepValuables)
-        {
-            await state.Manager.FormExtraAccountPartiesAsync(gameContext).ConfigureAwait(false);
-        }
-    }
-
     /// <summary>
     /// Determines whether the hosting server is shutting down (or already gone), in which case no bot
     /// must be spawned, restarted or stopped here: the shutdown disconnects and saves every bot itself,
@@ -416,7 +408,7 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
 
         try
         {
-            await FormExtraAccountPartiesAsync(gameContext, state, configuration).ConfigureAwait(false);
+            await state.Manager.FormExtraAccountPartiesAsync(gameContext).ConfigureAwait(false);
             await state.Manager.FormPartiesAsync(gameContext).ConfigureAwait(false);
         }
         catch (Exception ex)
@@ -509,9 +501,14 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
             await this.RestartFaultedBotsAsync(gameContext, state, logger).ConfigureAwait(false);
             await this.EvolveDueMastersAsync(gameContext, state, logger).ConfigureAwait(false);
 
+            if (configuration.ExtraAccountsStopWhenFull)
+            {
+                await state.Manager.StopFullExtraAccountsAsync(gameContext).ConfigureAwait(false);
+            }
+
             // Also brings the bots back whose owner logged in and out again.
             await this.SpawnExtraAccountsAsync(gameContext, state, configuration).ConfigureAwait(false);
-            await FormExtraAccountPartiesAsync(gameContext, state, configuration).ConfigureAwait(false);
+            await state.Manager.FormExtraAccountPartiesAsync(gameContext).ConfigureAwait(false);
 
             if (configuration.PresenceRotation)
             {

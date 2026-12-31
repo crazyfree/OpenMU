@@ -34,6 +34,11 @@ public sealed class BotManager
     /// </summary>
     private static readonly TimeSpan ExtraAccountRegroupInterval = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// How long an extra account stays offline after its storage was found to be full, before it's checked again.
+    /// </summary>
+    private static readonly TimeSpan FullStoragePause = TimeSpan.FromMinutes(5);
+
     private readonly ConcurrentDictionary<string, BotPlayer> _bots = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly ConcurrentDictionary<string, DateTime> _pausedExtraAccounts = new(StringComparer.OrdinalIgnoreCase);
@@ -168,6 +173,14 @@ public sealed class BotManager
                 return false;
             }
 
+            if (BotFeaturePlugIn.GetConfiguration(gameContext) is { ExtraAccountsStopWhenFull: true } configuration
+                && BotExtraAccountStorage.IsFull(account, character, configuration))
+            {
+                this._pausedExtraAccounts[loginName] = DateTime.UtcNow + FullStoragePause;
+                bot.Logger.LogDebug("The bot of the extra account '{LoginName}' doesn't start, because the storage is still full.", loginName);
+                return false;
+            }
+
             key = GetKey(loginName, character.CharacterSlot);
             if (!this._bots.TryAdd(key, bot))
             {
@@ -176,6 +189,23 @@ public sealed class BotManager
 
             bot.PlayerDisconnected += this.OnExtraAccountDisconnectedAsync;
             return await bot.InitializeAsync(loginName, character.Name).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Stops the bots of the extra accounts whose storage is full. They are started again when there is room.
+    /// </summary>
+    /// <param name="gameContext">The game context.</param>
+    public async ValueTask StopFullExtraAccountsAsync(IGameContext gameContext)
+    {
+        foreach (var bot in this._bots.Values.Where(b => b.IsStorageFull).ToList())
+        {
+            if (bot.ExtraAccountLoginName is { } loginName
+                && await this.RemoveExtraAccountAsync(gameContext, bot, loginName).ConfigureAwait(false))
+            {
+                this._pausedExtraAccounts[loginName] = DateTime.UtcNow + FullStoragePause;
+                bot.Logger.LogInformation("The bot of the extra account '{LoginName}' stopped, because its storage is full.", loginName);
+            }
         }
     }
 
@@ -326,7 +356,7 @@ public sealed class BotManager
     public async ValueTask FormPartiesAsync(IGameContext gameContext)
     {
         var candidates = this._bots.Values
-            .Where(b => b.Party is null && b.Attributes is not null && !BotValuables.AreKeptBy(b))
+            .Where(b => b.Party is null && b.Attributes is not null && !b.IsExtraAccount)
             .OrderBy(BotResetHandler.GetEffectiveLevel)
             .ToList();
 
@@ -459,6 +489,12 @@ public sealed class BotManager
 
     private async ValueTask<bool> RestartExtraAccountAsync(IGameContext gameContext, BotPlayer bot, string loginName)
     {
+        return await this.RemoveExtraAccountAsync(gameContext, bot, loginName).ConfigureAwait(false)
+               && await this.SpawnExtraAccountAsync(gameContext, loginName).ConfigureAwait(false);
+    }
+
+    private async ValueTask<bool> RemoveExtraAccountAsync(IGameContext gameContext, BotPlayer bot, string loginName)
+    {
         if (this._bots.FirstOrDefault(b => ReferenceEquals(b.Value, bot)) is not { Key: { } key }
             || !this._bots.TryRemove(new KeyValuePair<string, BotPlayer>(key, bot)))
         {
@@ -472,7 +508,7 @@ public sealed class BotManager
         }
 
         await gameContext.OfflinePlayerManager.StopAsync(loginName).ConfigureAwait(false);
-        return await this.SpawnExtraAccountAsync(gameContext, loginName).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>

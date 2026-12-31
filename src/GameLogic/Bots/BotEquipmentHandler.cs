@@ -114,6 +114,7 @@ internal static class BotEquipmentHandler
             return false;
         }
 
+        (player as BotPlayer)?.ForgetLoot(item);
         player.Logger.LogDebug(
             "Bot '{Name}' equipped '{New}'{Replaced}.",
             player.Name,

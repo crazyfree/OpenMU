@@ -194,6 +194,14 @@ internal static class BotShoppingHandler
     }
 
     /// <summary>
+    /// Determines whether the backpack is filling up.
+    /// </summary>
+    /// <param name="inventory">The inventory.</param>
+    /// <returns><c>True</c>, if only a few slots are free.</returns>
+    internal static bool IsUnderSlotPressure(IStorage inventory)
+        => inventory.FreeSlots.Count() < FreeSlotPressure;
+
+    /// <summary>
     /// Collects the backpack items the bot has no use for. Not its potions, not the jewels within its
     /// working stock, and not a piece it would put on - but everything else goes, treasures included.
     /// Unlike a player, a bot cannot trade an excellent piece away, so hoarding one only silts up the
@@ -201,9 +209,15 @@ internal static class BotShoppingHandler
     /// </summary>
     private static List<Item> GetSellableJunk(OfflinePlayer player, IStorage inventory)
     {
+        if (player is BotPlayer { IsExtraAccount: true } extraAccountBot)
+        {
+            return inventory.Items
+                .Where(i => i.ItemSlot >= InventoryConstants.EquippableSlotsCount && BotExtraAccountStorage.MaySell(extraAccountBot, i))
+                .ToList();
+        }
+
         var stockLimit = BotJewelHandler.GetStockLimit(player);
         var keptJewels = new Dictionary<ItemIdentifier, int>();
-        var keepsValuables = BotValuables.AreKeptBy(player);
         var junk = new List<Item>();
 
         foreach (var item in inventory.Items)
@@ -213,11 +227,6 @@ internal static class BotShoppingHandler
                 || definition.IsAmmunition)
             {
                 continue; // equipped, or an archer's arrows - selling those would disarm the bow.
-            }
-
-            if (keepsValuables && BotValuables.IsValuable(item))
-            {
-                continue; // collected for the owner of the account.
             }
 
             if (!definition.IsSellableToNpc)
@@ -327,7 +336,7 @@ internal static class BotShoppingHandler
                 continue;
             }
 
-            if (underPressure || IsDeadWeight(item))
+            if (player is not BotPlayer { IsExtraAccount: true } && (underPressure || IsDeadWeight(item)))
             {
                 await player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
                 discarded++;
@@ -441,7 +450,7 @@ internal static class BotShoppingHandler
     /// </summary>
     private static async ValueTask<int> BuyJewelsAsync(OfflinePlayer player, ItemStorage store)
     {
-        if (BotValuables.AreKeptBy(player))
+        if (BotExtraAccountStorage.MustKeepJewels(player))
         {
             return 0; // it doesn't use jewels, so it doesn't spend its Zen on them either.
         }
@@ -577,7 +586,4 @@ internal static class BotShoppingHandler
 
     private static bool Matches(Item item, ItemIdentifier identifier)
         => item.Definition is { } definition && identifier == new ItemIdentifier(definition.Number, definition.Group);
-
-    private static bool IsUnderSlotPressure(IStorage inventory)
-        => inventory.FreeSlots.Count() < FreeSlotPressure;
 }

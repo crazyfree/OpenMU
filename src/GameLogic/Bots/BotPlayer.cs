@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.Bots;
 
+using System.Collections.Concurrent;
 using System.Threading;
 using MUnique.OpenMU.GameLogic.Offline;
 
@@ -23,6 +24,8 @@ public sealed class BotPlayer : OfflinePlayer
     /// (a transient race, a monster which just died) is simply skipped, like before.
     /// </summary>
     private const int ConsecutiveFailuresUntilRestart = 20;
+
+    private readonly ConcurrentDictionary<Item, bool> _unusedLoot = new(ReferenceEqualityComparer.Instance);
 
     private BotNavigator? _navigator;
 
@@ -71,12 +74,51 @@ public sealed class BotPlayer : OfflinePlayer
     /// </summary>
     public bool AwaitsFaultRestart { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether neither the backpack nor the vault of an extra account can take
+    /// more items. The maintenance pass stops the bot then, if it's configured
+    /// (see <see cref="BotConfiguration.ExtraAccountsStopWhenFull"/>).
+    /// </summary>
+    public bool IsStorageFull { get; set; }
+
     /// <inheritdoc />
     public override async ValueTask StopAsync()
     {
         await this.StopNavigatorAsync().ConfigureAwait(false);
         await base.StopAsync().ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Remembers items which the bot picked up from the ground. It's not persisted, so after a restart these
+    /// items count as items of the owner, which are never sold.
+    /// </summary>
+    /// <param name="items">The picked up items.</param>
+    internal void AddLoot(IEnumerable<Item> items)
+    {
+        foreach (var item in items)
+        {
+            this._unusedLoot.TryAdd(item, true);
+        }
+
+        var carriedItems = new HashSet<Item>(this.Inventory?.Items ?? [], ReferenceEqualityComparer.Instance);
+        foreach (var item in this._unusedLoot.Keys.Where(item => !carriedItems.Contains(item)))
+        {
+            this._unusedLoot.TryRemove(item, out _);
+        }
+    }
+
+    /// <summary>
+    /// Forgets that the item was picked up, because the bot wears it now.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    internal void ForgetLoot(Item item) => this._unusedLoot.TryRemove(item, out _);
+
+    /// <summary>
+    /// Determines whether the bot picked up the item in this session and never wore it.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns><c>True</c>, if it's unused loot.</returns>
+    internal bool IsUnusedLoot(Item item) => this._unusedLoot.ContainsKey(item);
 
     /// <inheritdoc />
     internal override void OnAiTickSucceeded()

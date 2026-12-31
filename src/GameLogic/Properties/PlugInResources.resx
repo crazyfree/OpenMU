@@ -1358,8 +1358,14 @@
   <data name="BotConfiguration_PotionStockCharges_Description" xml:space="preserve"><value>How many healing and mana potion charges a bot buys up to at a merchant.</value></data>
   <data name="BotConfiguration_ProofOfConceptAccounts_Name" xml:space="preserve"><value>Extra accounts to animate</value></data>
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve"><value>Comma separated login names of existing accounts to animate as bots, in addition to the generated population.</value></data>
-  <data name="BotConfiguration_ExtraAccountsKeepValuables_Name" xml:space="preserve"><value>Extra accounts keep valuables</value></data>
-  <data name="BotConfiguration_ExtraAccountsKeepValuables_Description" xml:space="preserve"><value>The extra accounts neither sell nor use jewels, excellent and ancient items, and always hunt together in a party.</value></data>
+  <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve"><value>Extra accounts use jewels</value></data>
+  <data name="BotConfiguration_ExtraAccountsUseJewels_Description" xml:space="preserve"><value>The extra accounts upgrade their gear with jewels. They never sell jewels.</value></data>
+  <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Name" xml:space="preserve"><value>Extra accounts sell excellent items</value></data>
+  <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Description" xml:space="preserve"><value>The extra accounts sell excellent and ancient items which they looted and can't use. They never sell anything else.</value></data>
+  <data name="BotConfiguration_ExtraAccountsUseVault_Name" xml:space="preserve"><value>Extra accounts use the vault</value></data>
+  <data name="BotConfiguration_ExtraAccountsUseVault_Description" xml:space="preserve"><value>The extra accounts bring their items to the vault when the inventory is nearly full.</value></data>
+  <data name="BotConfiguration_ExtraAccountsStopWhenFull_Name" xml:space="preserve"><value>Extra accounts stop when full</value></data>
+  <data name="BotConfiguration_ExtraAccountsStopWhenFull_Description" xml:space="preserve"><value>The extra accounts leave the game when the inventory is full, and the vault too if they use it. They return when there is room again.</value></data>
   <data name="BotSelfDefensePlugIn_Name" xml:space="preserve"><value>Bot self defense</value></data>
   <data name="BotSelfDefensePlugIn_Description" xml:space="preserve"><value>Makes server-side bots fight back when a player attacks them.</value></data>
   <data name="BotRevengePlugIn_Name" xml:space="preserve"><value>Bot revenge</value></data>

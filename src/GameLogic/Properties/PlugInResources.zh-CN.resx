@@ -1321,11 +1321,29 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>除自动生成的机器人外，额外托管为机器人的现有账号登录名，以逗号分隔。</value>
   </data>
-  <data name="BotConfiguration_ExtraAccountsKeepValuables_Name" xml:space="preserve">
-    <value>额外账号保留贵重物品</value>
+  <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve">
+    <value>额外账号使用宝石</value>
   </data>
-  <data name="BotConfiguration_ExtraAccountsKeepValuables_Description" xml:space="preserve">
-    <value>额外托管的账号不会出售或使用宝石、卓越物品和套装物品，并且始终组队狩猎。</value>
+  <data name="BotConfiguration_ExtraAccountsUseJewels_Description" xml:space="preserve">
+    <value>额外托管的账号会使用宝石强化自己的装备，但绝不会出售宝石。</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Name" xml:space="preserve">
+    <value>额外账号出售卓越物品</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Description" xml:space="preserve">
+    <value>额外托管的账号会出售自己拾取且无法使用的卓越物品和套装物品，不会出售其他任何物品。</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsUseVault_Name" xml:space="preserve">
+    <value>额外账号使用仓库</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsUseVault_Description" xml:space="preserve">
+    <value>背包快满时，额外托管的账号会把物品存入仓库。</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStopWhenFull_Name" xml:space="preserve">
+    <value>额外账号存满后停止</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStopWhenFull_Description" xml:space="preserve">
+    <value>背包已满（若使用仓库，则仓库也已满）时，额外托管的账号会退出游戏，有空位后再回来。</value>
   </data>
   <data name="BotSelfDefensePlugIn_Name" xml:space="preserve">
     <value>机器人自卫</value>

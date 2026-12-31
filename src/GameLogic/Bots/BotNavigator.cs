@@ -283,6 +283,11 @@ internal sealed class BotNavigator : AsyncDisposable
     /// <summary>Target position of the current buff trip, or null, if there is none.</summary>
     private Point? _buffTarget;
 
+    /// <summary>The vault keeper the bot of an extra account is walking to, or null if it is not on a trip to the vault.</summary>
+    private Point? _vaultTarget;
+
+    private DateTime _nextVaultCheckUtc = DateTime.MinValue;
+
     /// <summary>
     /// When the bot considers a buff trip again. Like the shopping check, the first one is spread over the
     /// cooldown (not "now"), so bots don't all march to the Elf Soldier at once.
@@ -748,6 +753,15 @@ internal sealed class BotNavigator : AsyncDisposable
             // they are earned at the classic level milestones instead (see BotWingHandler). Queued
             // for the same reason: equipping mount item power-ups.
             this._player.PendingBotActions.Enqueue(() => BotWingHandler.TryAdvanceWingsAsync(this._player));
+
+            if (this._player is BotPlayer { IsExtraAccount: true } extraAccountBot)
+            {
+                this._player.PendingBotActions.Enqueue(() =>
+                {
+                    BotExtraAccountStorage.UpdateStorageState(extraAccountBot);
+                    return ValueTask.CompletedTask;
+                });
+            }
         }
 
         // Keep the combat centre on the bot's current position, so the combat handler always engages
@@ -839,6 +853,12 @@ internal sealed class BotNavigator : AsyncDisposable
         // so it completes even for party members - the follow logic below would otherwise pull them
         // back to the leader mid-trade.
         if (await this.TryShoppingAsync(map, inSafezone, cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        // The bot of an extra account brings its loot to the vault, which is an errand like shopping.
+        if (await this.TryVaultTripAsync(map, inSafezone, cancellationToken).ConfigureAwait(false))
         {
             return;
         }
@@ -1061,6 +1081,86 @@ internal sealed class BotNavigator : AsyncDisposable
         {
             await BotJewelHandler.TryUpgradeGearAsync(this._player).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Drives a trip to the vault: when the backpack of an extra account fills up, the bot walks to a vault
+    /// keeper and stores the items for the owner. It works like <see cref="TryShoppingAsync"/>.
+    /// </summary>
+    /// <returns>True, if the trip consumed this tick.</returns>
+    private async ValueTask<bool> TryVaultTripAsync(GameMap map, bool inSafezone, CancellationToken cancellationToken)
+    {
+        if (this._player is not BotPlayer { IsExtraAccount: true } bot)
+        {
+            return false;
+        }
+
+        if (this._vaultTarget is { } target)
+        {
+            if (bot.GetDistanceTo(target) > MerchantTalkRange)
+            {
+                if (!await this.TravelTowardAsync(map, target, cancellationToken).ConfigureAwait(false))
+                {
+                    bot.Logger.LogDebug("Bot '{Name}' gives up its trip to the vault: no route to {Target}.", bot.Name, target);
+                    this.EndVaultTrip();
+                }
+
+                return true;
+            }
+
+            // It changes the inventory, so it runs in the MU Helper tick (see PendingBotActions).
+            bot.PendingBotActions.Enqueue(() => BotExtraAccountStorage.StoreItemsAsync(bot, map, target));
+            this.EndVaultTrip();
+            this._lastMoveUtc = DateTime.UtcNow; // standing at the vault keeper is not "stuck"
+            return true;
+        }
+
+        if (DateTime.UtcNow < this._nextVaultCheckUtc)
+        {
+            return false;
+        }
+
+        this._nextVaultCheckUtc = DateTime.UtcNow + ShoppingCheckInterval;
+        if (!BotExtraAccountStorage.NeedsVaultTrip(bot))
+        {
+            return false;
+        }
+
+        if (BotExtraAccountStorage.FindVaultKeeperPosition(map) is not { } vaultKeeperPosition)
+        {
+            if (!this.TryGetHomeEscapeGate(out var homeGate, out var homeMap, out _))
+            {
+                this._nextVaultCheckUtc = NextShoppingCheckUtc();
+                return false;
+            }
+
+            this._travelPath = null;
+            this._hasDestination = false;
+            this._lastWarpUtc = this._timeProvider.GetUtcNow();
+            this._nextVaultCheckUtc = DateTime.UtcNow; // start the trip on the new map right away
+            bot.Logger.LogDebug("Bot '{Name}' warps home to {Map} for a trip to the vault.", bot.Name, homeMap.Name);
+            await bot.WarpToAsync(homeGate).ConfigureAwait(false);
+            return true;
+        }
+
+        if (!inSafezone
+            && map.Definition.ExitGates.Where(g => g.IsSpawnGate).SelectRandom() is { } townGate)
+        {
+            this._travelPath = null;
+            this._hasDestination = false;
+            await bot.WarpToAsync(townGate).ConfigureAwait(false);
+        }
+
+        this._vaultTarget = vaultKeeperPosition;
+        bot.IsOnShoppingTrip = true;
+        return true;
+    }
+
+    private void EndVaultTrip()
+    {
+        this._vaultTarget = null;
+        this._player.IsOnShoppingTrip = false;
+        this._nextVaultCheckUtc = NextShoppingCheckUtc();
     }
 
     /// <summary>

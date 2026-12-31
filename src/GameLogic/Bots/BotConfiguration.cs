@@ -133,12 +133,32 @@ public class BotConfiguration
     public string ProofOfConceptAccounts { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> collect
-    /// loot for the owner of the account: they neither sell, use up nor destroy jewels, excellent and ancient
-    /// items, and they always hunt together in a party, whatever their classes are.
+    /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> may upgrade
+    /// their gear with jewels. Regardless of this value, they never sell jewels.
     /// </summary>
-    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsKeepValuables_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsKeepValuables_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
-    public bool ExtraAccountsKeepValuables { get; set; }
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsUseJewels_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsUseJewels_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    public bool ExtraAccountsUseJewels { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> sell the
+    /// excellent and ancient items which they looted and can't use. They never sell anything else.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsSellExcellentItems_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsSellExcellentItems_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    public bool ExtraAccountsSellExcellentItems { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> bring the
+    /// items of a filling backpack to the vault of the account.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsUseVault_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsUseVault_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    public bool ExtraAccountsUseVault { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> leave the
+    /// game when neither the backpack nor the vault can take more items. They return when there is room again.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStopWhenFull_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStopWhenFull_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    public bool ExtraAccountsStopWhenFull { get; set; }
 
     /// <summary>
     /// Gets the effective, clamped number of characters per account.

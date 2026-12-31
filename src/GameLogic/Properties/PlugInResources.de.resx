@@ -1383,11 +1383,29 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>Kommagetrennte Anmeldenamen bestehender Konten, die zusätzlich zur generierten Population als Bots belebt werden.</value>
   </data>
-  <data name="BotConfiguration_ExtraAccountsKeepValuables_Name" xml:space="preserve">
-    <value>Zusätzliche Konten behalten Wertvolles</value>
+  <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve">
+    <value>Zusätzliche Konten verwenden Juwelen</value>
   </data>
-  <data name="BotConfiguration_ExtraAccountsKeepValuables_Description" xml:space="preserve">
-    <value>Die zusätzlichen Konten verkaufen und verbrauchen keine Juwelen, exzellenten und antiken Gegenstände und jagen immer gemeinsam in einer Gruppe.</value>
+  <data name="BotConfiguration_ExtraAccountsUseJewels_Description" xml:space="preserve">
+    <value>Die zusätzlichen Konten verbessern ihre Ausrüstung mit Juwelen. Sie verkaufen niemals Juwelen.</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Name" xml:space="preserve">
+    <value>Zusätzliche Konten verkaufen exzellente Gegenstände</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Description" xml:space="preserve">
+    <value>Die zusätzlichen Konten verkaufen erbeutete exzellente und antike Gegenstände, die sie nicht verwenden können. Sonst verkaufen sie nichts.</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsUseVault_Name" xml:space="preserve">
+    <value>Zusätzliche Konten verwenden das Lager</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsUseVault_Description" xml:space="preserve">
+    <value>Die zusätzlichen Konten bringen ihre Gegenstände ins Lager, wenn das Inventar fast voll ist.</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStopWhenFull_Name" xml:space="preserve">
+    <value>Zusätzliche Konten stoppen, wenn alles voll ist</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStopWhenFull_Description" xml:space="preserve">
+    <value>Die zusätzlichen Konten verlassen das Spiel, wenn das Inventar voll ist, und auch das Lager, falls sie es verwenden. Sie kehren zurück, sobald wieder Platz ist.</value>
   </data>
   <data name="BotSelfDefensePlugIn_Name" xml:space="preserve">
     <value>Selbstverteidigung der Bots</value>

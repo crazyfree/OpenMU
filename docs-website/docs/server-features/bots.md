@@ -90,8 +90,14 @@ The *Bots* feature plugin, in the "Feature Plugins" section of the
 - **`Extra accounts to animate`** — comma separated login names of existing
   accounts, which are animated in addition to the generated population. See
   [Extra accounts](#extra-accounts).
-- **`Extra accounts keep valuables`** — the extra accounts collect jewels,
-  excellent and ancient items for their owner, and hunt together in a party.
+- **`Extra accounts use jewels`** — the extra accounts upgrade their gear with
+  jewels. Off by default.
+- **`Extra accounts sell excellent items`** — the extra accounts sell excellent and
+  ancient items which they looted and can't use. Off by default.
+- **`Extra accounts use the vault`** — the extra accounts bring their items to the
+  vault when the inventory is nearly full. On by default.
+- **`Extra accounts stop when full`** — the extra accounts leave the game when they
+  can't store anything anymore. Off by default.
 - **`Reset bots`** — deletes the whole population and generates it again, then
   clears itself. With the number of accounts set to zero it deletes without
   generating anything.
@@ -119,16 +125,28 @@ spend their stat points, doesn't pick up skill orbs and scrolls, and casts only
 the skills and buffs they already learned. It pays the Zen fee of the MU Helper as
 long as it can, and keeps hunting when it can't.
 
-By default, the bot treats their loot like its own: it sells what it can't wear
-and spends the jewels on its gear. With `Extra accounts keep valuables`:
+It also never resets them, and doesn't replace worn wings by the ones a bot earns.
 
-- jewels, excellent and ancient items are never sold, used up or destroyed, and
-  worn wings aren't replaced by the ones a bot earns. Better excellent and ancient
-  gear is still put on.
-- the extra accounts always form parties of their own, whatever their classes are.
-  The one with the lowest level leads, so that the others can follow it everywhere.
+The extra accounts always form parties of their own, whatever their classes are.
+The one with the lowest level leads, so that the others can follow it everywhere.
 
-The valuables stay in the inventory, so it has to be emptied from time to time.
+They collect their loot for the owner:
+
+- Jewels are never sold. They are only used with `Extra accounts use jewels`.
+- Better gear is put on, and the replaced gear is kept.
+- Nothing is sold or destroyed, except for excellent and ancient loot with
+  `Extra accounts sell excellent items`. This only applies to items which the bot
+  picked up since it started and never wore, so the items of the owner are safe.
+
+When the inventory is nearly full, the bot walks to a vault keeper and stores
+everything but potions, ammunition and the gear it's about to put on. With
+`Extra accounts use jewels`, it keeps `Jewel stock per kind` of the jewels it uses.
+A vault with a PIN works too, because the PIN only protects taking items out.
+
+When the vault has no room for these items and the inventory has fewer than 8 free
+slots, the server log contains a warning. The bot continues to hunt without
+collecting, or it leaves the game with `Extra accounts stop when full`. In that case
+it checks every 5 minutes if there is room again.
 
 ## What a bot does
 

@@ -104,7 +104,15 @@ public sealed class ItemPickupHandler
             var distance = this._player.GetDistanceTo(drop);
             if (distance <= PickupItemAction.MaximumPickupDistance)
             {
+                var extraAccountBot = this._player is Bots.BotPlayer { IsExtraAccount: true } bot ? bot : null;
+                var itemsBefore = extraAccountBot?.Inventory?.Items.ToList();
                 await PickupAction.PickupItemAsync(this._player, drop.Id).ConfigureAwait(false);
+                if (itemsBefore is not null)
+                {
+                    // The item of the drop may be replaced by a persistent one, so look for what's new.
+                    extraAccountBot!.AddLoot(extraAccountBot.Inventory!.Items.Except(itemsBefore).ToList());
+                }
+
                 if (ReferenceEquals(map.GetDrop(drop.Id), drop))
                 {
                     this._ignoredDrops[drop.Id] = now + IgnoreDuration;
