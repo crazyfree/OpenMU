@@ -11,6 +11,7 @@ using System.Threading;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Gens;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Offline;
 using MUnique.OpenMU.GameLogic.PlayerActions;
@@ -166,6 +167,8 @@ internal sealed class BotNavigator : AsyncDisposable
 
     /// <summary>The game's own warp action, so a bot travels on exactly a player's terms - fare included.</summary>
     private static readonly WarpAction WarpAction = new();
+
+    private static readonly IReadOnlySet<int> EmptyRegions = new HashSet<int>();
 
     /// <summary>
     /// Cache of which maps' safezone spawn gates have a walkable tile, so a bot may safely be sent
@@ -418,6 +421,56 @@ internal sealed class BotNavigator : AsyncDisposable
     }
 
     /// <summary>
+    /// Picks the warp entry of the map which leads to the strongest monsters the bot can safely fight. The
+    /// entries of a map may lead to closed-off parts of it, so each one is judged by the monsters which can
+    /// be reached from there. Of equally good entries, the one closest to these monsters is taken.
+    /// </summary>
+    /// <param name="mapDefinition">The map to enter.</param>
+    /// <param name="minimumLevel">The lowest monster level worth counting.</param>
+    /// <param name="warp">The picked warp entry.</param>
+    /// <param name="monsterLevel">The level of the strongest safe monster which can be reached from it.</param>
+    /// <returns>True, if the bot may use an entry which leads to monsters it can safely fight.</returns>
+    internal bool TryPickWarp(GameMapDefinition mapDefinition, int minimumLevel, [MaybeNullWhen(false)] out WarpInfo warp, out int monsterLevel)
+    {
+        warp = null;
+        monsterLevel = 0;
+        if (this.IsClosedBattleZone(mapDefinition))
+        {
+            return false;
+        }
+
+        var safeAreas = this.GetSafeAreas(mapDefinition, minimumLevel).ToList();
+        if (safeAreas.Count == 0)
+        {
+            return false;
+        }
+
+        var regions = BotMapRegions.Get(mapDefinition);
+        var shortestDistance = double.MaxValue;
+        foreach (var candidate in this.GetLegalWarps(mapDefinition).Where(this.CanAffordWarp))
+        {
+            var startRegions = regions.GetRegions(candidate.Gate!);
+            var reachable = safeAreas.Where(x => regions.CanReach(x.Area, startRegions)).ToList();
+            if (reachable.Count == 0)
+            {
+                continue;
+            }
+
+            var level = reachable.Max(x => x.Level);
+            var landingPoint = new Point(candidate.Gate!.X1, candidate.Gate.Y1);
+            var distance = reachable.Where(x => x.Level >= level - BandWidth).Min(x => GroundDistance(x.Area, landingPoint));
+            if (level > monsterLevel || (level == monsterLevel && distance < shortestDistance))
+            {
+                warp = candidate;
+                monsterLevel = level;
+                shortestDistance = distance;
+            }
+        }
+
+        return warp is not null;
+    }
+
+    /// <summary>
     /// Follows the party leader across maps after the leader has settled at the destination.
     /// </summary>
     /// <param name="map">The bot's current map.</param>
@@ -592,6 +645,9 @@ internal sealed class BotNavigator : AsyncDisposable
 
         base.Dispose(disposing);
     }
+
+    private static IReadOnlySet<int> GetStartRegions(BotMapRegions regions, Point position)
+        => regions.GetRegion(position) is var region and not BotMapRegions.NoRegion ? new HashSet<int> { region } : EmptyRegions;
 
     private static PathFinder CreateTravelPathFinder()
     {
@@ -1874,6 +1930,8 @@ internal sealed class BotNavigator : AsyncDisposable
     {
         ground = default;
         var position = this._player.Position;
+        var regions = BotMapRegions.Get(map.Definition);
+        var ownRegion = regions.GetRegion(position);
         var candidates = new List<(Monster Monster, double Distance)>();
         foreach (var attackable in map.GetAttackablesInRange(position, MonsterSeekRadius))
         {
@@ -1888,6 +1946,12 @@ internal sealed class BotNavigator : AsyncDisposable
             {
                 // Too dangerous (judged by its real damage, not its level) - leave it and let the warp /
                 // area logic relocate the bot to a map whose monsters it can handle.
+                continue;
+            }
+
+            if (ownRegion != BotMapRegions.NoRegion && regions.GetRegion(monster.Position) != ownRegion)
+            {
+                // Behind a wall or across a river: heading for it would only drop the current destination.
                 continue;
             }
 
@@ -2246,22 +2310,33 @@ internal sealed class BotNavigator : AsyncDisposable
     /// <param name="minimumLevel">The lowest monster level worth counting.</param>
     private int BestSafeLevel(GameMapDefinition mapDefinition, int minimumLevel = 0)
     {
-        var best = 0;
-        foreach (var area in mapDefinition.MonsterSpawns)
-        {
-            if (!this.IsPermanentMonsterSpawn(area))
-            {
-                continue;
-            }
+        // On its own map, the bot only gets to the monsters it can walk to.
+        var isCurrentMap = this._player.CurrentMap?.Definition is { } current && ReferenceEquals(current, mapDefinition);
+        var regions = BotMapRegions.Get(mapDefinition);
+        var startRegions = isCurrentMap ? GetStartRegions(regions, this._player.Position) : EmptyRegions;
+        return this.GetSafeAreas(mapDefinition, minimumLevel)
+            .Where(x => regions.CanReach(x.Area, startRegions))
+            .Select(x => x.Level)
+            .DefaultIfEmpty()
+            .Max();
+    }
 
-            var level = GetMonsterLevel(area.MonsterDefinition!);
-            if (level >= minimumLevel && level > best && CombatHandler.IsSafeTarget(this._player, area.MonsterDefinition!))
-            {
-                best = level;
-            }
-        }
+    private IEnumerable<(MonsterSpawnArea Area, int Level)> GetSafeAreas(GameMapDefinition mapDefinition, int minimumLevel)
+    {
+        return mapDefinition.MonsterSpawns
+            .Where(this.IsPermanentMonsterSpawn)
+            .Select(area => (Area: area, Level: GetMonsterLevel(area.MonsterDefinition!)))
+            .Where(x => x.Level > 0 && x.Level >= minimumLevel && CombatHandler.IsSafeTarget(this._player, x.Area.MonsterDefinition!));
+    }
 
-        return best;
+    /// <summary>
+    /// Whether the map is a battle zone of the gens which the bot can't enter, because it's no gens member.
+    /// The warp would be refused, and the bot would stay where it is until the next one is due.
+    /// </summary>
+    private bool IsClosedBattleZone(GameMapDefinition mapDefinition)
+    {
+        return this._player.GetGens() is GensType.None
+               && GensFeaturePlugIn.GetConfiguration(this._player.GameContext)?.IsBattleZone(mapDefinition.Number) is true;
     }
 
     /// <summary>
@@ -2310,15 +2385,10 @@ internal sealed class BotNavigator : AsyncDisposable
                 continue;
             }
 
-            var best = this.BestSafeLevel(candidate);
-            if (best <= 0 || best >= currentLevel || best <= monsterLevel)
-            {
-                continue;
-            }
-
-            if (!candidate.TryGetRequirementError(this._player, out _)
-                && this.TryGetLegalWarp(candidate, out var candidateWarp)
-                && this.CanAffordWarp(candidateWarp)
+            if (this.TryPickWarp(candidate, 0, out var candidateWarp, out var best)
+                && best < currentLevel
+                && best > monsterLevel
+                && !candidate.TryGetRequirementError(this._player, out _)
                 && HasWalkableSpawnGate(candidate))
             {
                 warp = candidateWarp;
@@ -2368,14 +2438,9 @@ internal sealed class BotNavigator : AsyncDisposable
                 continue;
             }
 
-            var best = this.BestSafeLevel(candidate, minimumMonsterLevel);
-            if (best < threshold || candidate.TryGetRequirementError(this._player, out _))
-            {
-                continue;
-            }
-
-            if (this.TryGetLegalWarp(candidate, out var candidateWarp)
-                && this.CanAffordWarp(candidateWarp)
+            if (this.TryPickWarp(candidate, minimumMonsterLevel, out var candidateWarp, out var best)
+                && best >= threshold
+                && !candidate.TryGetRequirementError(this._player, out _)
                 && HasWalkableSpawnGate(candidate))
             {
                 candidates.Add((candidateWarp, candidate, best));
@@ -2411,8 +2476,11 @@ internal sealed class BotNavigator : AsyncDisposable
         ground = default;
         groundLevel = 0;
 
+        var regions = BotMapRegions.Get(map.Definition);
+        var startRegions = GetStartRegions(regions, this._player.Position);
         var candidates = map.Definition.MonsterSpawns
             .Where(this.IsPermanentMonsterSpawn)
+            .Where(area => regions.CanReach(area, startRegions))
             .Select(a => (Area: a, Level: GetMonsterLevel(a.MonsterDefinition!)))
             .Where(x => x.Level > 0)
             .ToList();
@@ -2490,6 +2558,8 @@ internal sealed class BotNavigator : AsyncDisposable
         // spot. Scatter around it instead - the bot still arrives within combat range of the monster.
         var isSingleSpot = (maxX - minX) < GroundScatterSpan && (maxY - minY) < GroundScatterSpan;
         var center = new Point((byte)((minX + maxX) / 2), (byte)((minY + maxY) / 2));
+        var regions = BotMapRegions.Get(map.Definition);
+        var ownRegion = regions.GetRegion(this._player.Position);
 
         for (var attempt = 0; attempt < MaxPointPickAttempts; attempt++)
         {
@@ -2501,6 +2571,11 @@ internal sealed class BotNavigator : AsyncDisposable
             int x = candidate.X;
             int y = candidate.Y;
             if (!map.Terrain.WalkMap[x, y] || map.Terrain.SafezoneMap[x, y])
+            {
+                continue;
+            }
+
+            if (ownRegion != BotMapRegions.NoRegion && regions.GetRegion(candidate) != ownRegion)
             {
                 continue;
             }

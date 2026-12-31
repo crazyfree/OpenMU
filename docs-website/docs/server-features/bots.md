@@ -206,6 +206,11 @@ itself on a map it may not be on (after a reset, for instance) leaves for the
 best map it may use. The map it reached is persisted, so a restarted bot wakes up
 where it stopped.
 
+Some maps consist of closed-off parts with an entry each, like the Kanturu Ruins.
+A bot takes the entry from which it can walk to the strongest monsters it can
+fight, and rates the map by these monsters only. It doesn't go to the battle zone
+of the gens (Vulcanus by default) unless it's a gens member.
+
 Which map it goes to is drawn rather than maximized. The maps of a level band
 differ by a few monster levels, so always taking the strongest one made it every
 bot's answer and left the rest of the band deserted. The best map still wins
