@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Items;
 
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 
 /// <summary>
@@ -60,7 +61,11 @@ public class ItemStackAction
             stacked.Definition = mix.MixedJewel;
             stacked.Level = (byte)((stackSize / 10) - 1);
             stacked.Durability = 1;
-            await player.Inventory.AddItemAsync(stacked).ConfigureAwait(false);
+            if (await player.Inventory.AddItemAsync(stacked).ConfigureAwait(false))
+            {
+                player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, stacked, new ItemOrigin(ItemOriginType.JewelPack, SourceItems: jewels));
+            }
+
             await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(stacked)).ConfigureAwait(false);
             await player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()).ConfigureAwait(false);
         }
@@ -127,7 +132,11 @@ public class ItemStackAction
             jewel.Definition = mix.SingleJewel;
             jewel.Durability = 1;
             jewel.ItemSlot = freeSlot;
-            await player.Inventory.AddItemAsync(freeSlot, jewel).ConfigureAwait(false);
+            if (await player.Inventory.AddItemAsync(freeSlot, jewel).ConfigureAwait(false))
+            {
+                player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, jewel, new ItemOrigin(ItemOriginType.JewelPack, SourceItems: [stacked]));
+            }
+
             await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(jewel)).ConfigureAwait(false);
         }
 

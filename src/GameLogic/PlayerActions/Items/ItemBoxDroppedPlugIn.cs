@@ -48,7 +48,10 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
 
         if (item is not null)
         {
-            var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player, player.GetAsEnumerable());
+            var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player, player.GetAsEnumerable())
+            {
+                Origin = new ItemOrigin(ItemOriginType.ItemBox, GetBoxName(sourceItem), [sourceItem]),
+            };
             await player.CurrentMap!.AddAsync(droppedItem).ConfigureAwait(false);
             LogOpenedBox(player, sourceItem, droppedItem);
         }
@@ -62,6 +65,12 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
         {
             await this.ShowDropEffectAsync(player, dropEffect).ConfigureAwait(false);
         }
+    }
+
+    private static string GetBoxName(Item box)
+    {
+        var name = box.Definition!.Name.ValueInNeutralLanguage;
+        return box.Level > 0 ? $"{name} +{box.Level}" : name;
     }
 
     private static void LogOpenedBox(Player player, Item box, ILocateable? content)

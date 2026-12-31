@@ -172,6 +172,14 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
         }
 
         var resultItems = await this.CreateOrModifyResultItemsAsync(requiredItems, player, socketSlot, successRate).ConfigureAwait(false);
+        var sourceItems = requiredItems.SelectMany(link => link.Items).ToList();
+        var origin = new ItemOrigin(ItemOriginType.Crafting, SourceItems: sourceItems);
+        var plugInPoint = player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>();
+        foreach (var newItem in resultItems.Except(sourceItems))
+        {
+            plugInPoint?.ItemCreated(player, newItem, origin);
+        }
+
         return resultItems.LastOrDefault();
     }
 

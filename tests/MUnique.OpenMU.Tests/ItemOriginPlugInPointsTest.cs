@@ -16,7 +16,7 @@ using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Tests for what tells plugins how an item came to a player:
-/// <see cref="Player.PlayerPickedUpItem"/> and <see cref="IStaffItemCreatedPlugIn"/>.
+/// <see cref="Player.PlayerPickedUpItem"/>, <see cref="IStaffItemCreatedPlugIn"/> and <see cref="IItemCreatedPlugIn"/>.
 /// </summary>
 [TestFixture]
 public class ItemOriginPlugInPointsTest
@@ -73,6 +73,51 @@ public class ItemOriginPlugInPointsTest
         Assert.That(item, Is.SameAs(player.Inventory!.Items.Single()));
     }
 
+    /// <summary>
+    /// A crafted item is reported together with the items it was made of.
+    /// </summary>
+    [Test]
+    public async ValueTask CraftedItemIsReportedAsync()
+    {
+        var (player, recorder) = await CreatePlayerAsync().ConfigureAwait(false);
+        var ingredient = new Persistence.BasicModel.Item { Id = Guid.NewGuid(), Definition = CreateDefinition(), Durability = 1 };
+        await player.TemporaryStorage!.AddItemAsync(ingredient).ConfigureAwait(false);
+        var required = new Persistence.BasicModel.ItemCraftingRequiredItem { MinimumAmount = 1, MaximumAmount = 1, MaximumItemLevel = 15 };
+        required.PossibleItems.Add(ingredient.Definition);
+        var settings = new Persistence.BasicModel.SimpleCraftingSettings { SuccessPercent = 100, MaximumSuccessPercent = 100 };
+        settings.RequiredItems.Add(required);
+        settings.ResultItems.Add(new Persistence.BasicModel.ItemCraftingResultItem { ItemDefinition = CreateDefinition() });
+
+        var (result, item) = await new SimpleItemCraftingHandler(settings).DoMixAsync(player, 0).ConfigureAwait(false);
+
+        Assert.That(result, Is.EqualTo(MUnique.OpenMU.GameLogic.Views.NPC.CraftingResult.Success));
+        var created = recorder.Created.Single();
+        Assert.That(created.Item, Is.SameAs(item));
+        Assert.That(created.Origin.Type, Is.EqualTo(ItemOriginType.Crafting));
+        Assert.That(created.Origin.SourceItems, Is.EqualTo(new[] { ingredient }));
+    }
+
+    /// <summary>
+    /// An upgraded item isn't a new one, so it isn't reported.
+    /// </summary>
+    [Test]
+    public async ValueTask UpgradedItemIsNotReportedAsync()
+    {
+        var (player, recorder) = await CreatePlayerAsync().ConfigureAwait(false);
+        var upgraded = new Persistence.BasicModel.Item { Id = Guid.NewGuid(), Definition = CreateDefinition(), Durability = 1 };
+        await player.TemporaryStorage!.AddItemAsync(upgraded).ConfigureAwait(false);
+        var required = new Persistence.BasicModel.ItemCraftingRequiredItem { MinimumAmount = 1, MaximumAmount = 1, MaximumItemLevel = 15, Reference = 1, SuccessResult = DataModel.Configuration.ItemCrafting.MixResult.StaysAsIs };
+        required.PossibleItems.Add(upgraded.Definition);
+        var settings = new Persistence.BasicModel.SimpleCraftingSettings { SuccessPercent = 100, MaximumSuccessPercent = 100 };
+        settings.RequiredItems.Add(required);
+        settings.ResultItems.Add(new Persistence.BasicModel.ItemCraftingResultItem { Reference = 1, AddLevel = 1 });
+
+        var (_, item) = await new SimpleItemCraftingHandler(settings).DoMixAsync(player, 0).ConfigureAwait(false);
+
+        Assert.That(item, Is.SameAs(upgraded));
+        Assert.That(recorder.Created, Is.Empty);
+    }
+
     private static ItemDefinition CreateDefinition()
     {
         return new Persistence.BasicModel.ItemDefinition { Name = "Test Jewel", Width = 1, Height = 1, Durability = 1 };
@@ -84,6 +129,7 @@ public class ItemOriginPlugInPointsTest
         await player.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
         var recorder = new Recorder();
         player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IStaffItemCreatedPlugIn>(recorder);
+        player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IItemCreatedPlugIn>(recorder);
         return (player, recorder);
     }
 
@@ -91,12 +137,20 @@ public class ItemOriginPlugInPointsTest
     /// Records the calls of the plugin points.
     /// </summary>
     [Guid("0EA8AF92-7218-4D8A-8710-AC0762EE2E4B")]
-    private sealed class Recorder : IStaffItemCreatedPlugIn
+    private sealed class Recorder : IStaffItemCreatedPlugIn, IItemCreatedPlugIn
     {
         /// <summary>
         /// Gets the reported items of the staff.
         /// </summary>
         public List<(Player Receiver, Item Item)> StaffCreated { get; } = [];
+
+        /// <summary>
+        /// Gets the reported new items.
+        /// </summary>
+        public List<(Player Player, Item Item, ItemOrigin Origin)> Created { get; } = [];
+
+        /// <inheritdoc />
+        public void ItemCreated(Player player, Item item, ItemOrigin origin) => this.Created.Add((player, item, origin));
 
         /// <inheritdoc />
         public void StaffItemCreated(Player receiver, Item item) => this.StaffCreated.Add((receiver, item));

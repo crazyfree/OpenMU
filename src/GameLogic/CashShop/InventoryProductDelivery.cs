@@ -60,6 +60,7 @@ internal sealed class InventoryProductDelivery : ICashShopProductDeliveryPlugIn
     {
         foreach (var item in this._addedItems)
         {
+            player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, item, new ItemOrigin(ItemOriginType.CashShop));
             await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(item)).ConfigureAwait(false);
         }
     }

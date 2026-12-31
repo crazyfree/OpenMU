@@ -480,11 +480,12 @@ public sealed class ImperialGuardianContext : MiniGameContext
 
         var owners = this.Map.GetObject(e.KillerId) is Player killer ? killer.GetAsEnumerable() : [];
         var count = this._definition.GetFragmentCount(Rand.NextInt(0, 100));
+        var origin = new ItemOrigin(ItemOriginType.GameEvent, this.Definition.Name.ValueInNeutralLanguage);
         for (var i = 0; i < count; i++)
         {
             var item = new TemporaryItem { Definition = fragment, Durability = 1 };
             var position = i == 0 ? boss.Position : this.Map.Terrain.GetRandomCoordinate(boss.Position, 1);
-            await this.Map.AddAsync(new DroppedItem(item, position, this.Map, null, owners)).ConfigureAwait(false);
+            await this.Map.AddAsync(new DroppedItem(item, position, this.Map, null, owners) { Origin = origin }).ConfigureAwait(false);
         }
 
         this.Logger.LogDebug("{context}: {boss} dropped {count} {fragment}.", this, boss, count, fragment.Name);

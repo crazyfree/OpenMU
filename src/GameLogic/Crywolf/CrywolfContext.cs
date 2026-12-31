@@ -866,7 +866,7 @@ public sealed class CrywolfContext : IEventStateProvider, IDisposable
         }
 
         var item = new TemporaryItem { Definition = definition, Durability = 1 };
-        await map.AddAsync(new DroppedItem(item, player.Position, map, null, player.GetAsEnumerable())).ConfigureAwait(false);
+        await map.AddAsync(new DroppedItem(item, player.Position, map, null, player.GetAsEnumerable()) { Origin = new ItemOrigin(ItemOriginType.GameEvent, "Crywolf") }).ConfigureAwait(false);
     }
 
     private async ValueTask UpdateAltarsAsync()

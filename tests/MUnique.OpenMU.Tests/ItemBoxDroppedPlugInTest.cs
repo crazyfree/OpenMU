@@ -38,6 +38,10 @@ public class ItemBoxDroppedPlugInTest
         await OpenBoxAsync(opener).ConfigureAwait(false);
         var drop = opener.CurrentMap!.GetDropsInRange(opener.Position, 1).OfType<DroppedItem>().Single();
 
+        Assert.That(drop.Origin?.Type, Is.EqualTo(ItemOriginType.ItemBox));
+        Assert.That(drop.Origin?.Detail, Is.EqualTo("Test Box +12"));
+        Assert.That(drop.Origin?.SourceItems, Has.Count.EqualTo(1));
+
         await this._pickupAction.PickupItemAsync(stranger, drop.Id).ConfigureAwait(false);
         Assert.That(stranger.Inventory!.Items, Is.Empty);
 

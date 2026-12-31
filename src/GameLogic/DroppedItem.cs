@@ -91,6 +91,11 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
     public bool IsStaffCreated { get; init; }
 
     /// <summary>
+    /// Gets the origin of this item, if it's a new item which didn't come from a monster or the staff, e.g. the content of an item box.
+    /// </summary>
+    public ItemOrigin? Origin { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the owner-pickup priority period is still active.
     /// </summary>
     public bool IsOwnerPickupPriorityActive => DateTime.UtcNow < this._dropTimestamp.Add(TimeUntilDropIsFree);

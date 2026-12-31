@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Quests;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration.Quests;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.Quest;
@@ -135,14 +136,16 @@ public class QuestCompletionAction
                     item.Durability = item.GetMaximumDurabilityOfOnePiece();
                 }
 
+                var origin = new ItemOrigin(ItemOriginType.Quest, quest.Name.ValueInNeutralLanguage);
                 if (await player.Inventory!.AddItemAsync(item).ConfigureAwait(false))
                 {
+                    player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, item, origin);
                     await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(item)).ConfigureAwait(false);
                 }
                 else if (player.CurrentMap is { } currentMap)
                 {
                     var (droppedItem, wasPersisted) = player.ReleaseItemForDrop(item);
-                    await currentMap.AddAsync(new DroppedItem(droppedItem, player.Position, currentMap, player, player.GetAsEnumerable(), wasPersisted)).ConfigureAwait(false);
+                    await currentMap.AddAsync(new DroppedItem(droppedItem, player.Position, currentMap, player, player.GetAsEnumerable(), wasPersisted) { Origin = origin }).ConfigureAwait(false);
                 }
                 else
                 {

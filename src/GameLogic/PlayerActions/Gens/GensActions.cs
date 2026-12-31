@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Gens;
 
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Gens;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Gens;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.Interfaces;
@@ -226,6 +227,7 @@ public class GensActions
             player.Logger.LogInformation("Player {player} claimed the gens reward.", player);
             foreach (var item in rewardItems!)
             {
+                player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, item, new ItemOrigin(ItemOriginType.GameEvent, "Gens"));
                 await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(p => p.ItemAppearAsync(item)).ConfigureAwait(false);
             }
         }

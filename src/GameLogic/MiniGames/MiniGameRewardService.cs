@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.MiniGames;
 
 using System.Collections.Concurrent;
 using MUnique.OpenMU.DataModel.Statistics;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.Persistence;
 
@@ -195,6 +196,7 @@ internal sealed class MiniGameRewardService
             return;
         }
 
+        var origin = new ItemOrigin(ItemOriginType.GameEvent, this._definition.Name.ValueInNeutralLanguage);
         for (int i = 0; i < reward.RewardAmount; i++)
         {
             if (reward.ItemReward.Chance < 1
@@ -217,11 +219,12 @@ internal sealed class MiniGameRewardService
                 && await inventory.AddItemAsync(slot, item).ConfigureAwait(false))
             {
                 var inventoryItem = inventory.GetItem(slot)!;
+                player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, inventoryItem, origin);
                 await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(view => view.ItemAppearAsync(inventoryItem)).ConfigureAwait(false);
                 continue;
             }
 
-            var droppedItem = new DroppedItem(item, player.RandomPosition, this._map, player, player.GetAsEnumerable());
+            var droppedItem = new DroppedItem(item, player.RandomPosition, this._map, player, player.GetAsEnumerable()) { Origin = origin };
             this._logger.LogDebug("{context}: Reward {item} for {player} has been dropped by players coordinates {position}.", this._owner, item, player, player.Position);
             await this._map.AddAsync(droppedItem).ConfigureAwait(false);
         }

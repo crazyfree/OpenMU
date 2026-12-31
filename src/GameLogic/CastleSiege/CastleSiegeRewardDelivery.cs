@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.CastleSiege;
 
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.Persistence;
 
@@ -32,6 +33,7 @@ internal static class CastleSiegeRewardDelivery
         item.Durability = item.IsStackable() ? 1 : rewardDefinition.Durability;
         if (await player.Inventory.AddItemAsync(item).ConfigureAwait(false))
         {
+            player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, item, new ItemOrigin(ItemOriginType.GameEvent, "Castle Siege"));
             await player.InvokeViewPlugInAsync<IItemAppearPlugIn>(
                     plugIn => plugIn.ItemAppearAsync(item))
                 .ConfigureAwait(false);

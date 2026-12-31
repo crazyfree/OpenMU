@@ -130,7 +130,10 @@ public abstract class BaseItemRegistrationStrategy : IItemRegistrationStrategy
                 if (droppedItem != null)
                 {
                     var dropCoordinates = player.CurrentMap!.Terrain.GetRandomCoordinate(player.Position, 2);
-                    var dropped = new DroppedItem(droppedItem, dropCoordinates, player.CurrentMap, player);
+                    var dropped = new DroppedItem(droppedItem, dropCoordinates, player.CurrentMap, player)
+                    {
+                        Origin = new ItemOrigin(ItemOriginType.GameEvent, player.OpenedNpc?.Definition.Designation.ValueInNeutralLanguage),
+                    };
                     await player.CurrentMap.AddAsync(dropped).ConfigureAwait(false);
                 }
             }

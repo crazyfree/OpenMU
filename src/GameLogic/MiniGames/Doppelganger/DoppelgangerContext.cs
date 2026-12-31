@@ -668,12 +668,13 @@ public sealed class DoppelgangerContext : MiniGameContext
     {
         var (items, _) = await this.DropGenerator.GenerateItemDropsAsync(chest.Definition, 0, player).ConfigureAwait(false);
         var owners = player.Party?.PartyList.AsEnumerable() ?? player.GetAsEnumerable();
+        var origin = new ItemOrigin(ItemOriginType.GameEvent, this.Definition.Name.ValueInNeutralLanguage);
         var isFirstItem = true;
         foreach (var item in items)
         {
             var position = isFirstItem ? chest.Position : this.Map.Terrain.GetRandomCoordinate(chest.Position, 2);
             isFirstItem = false;
-            var droppedItem = new DroppedItem(item, position, this.Map, null, owners);
+            var droppedItem = new DroppedItem(item, position, this.Map, null, owners) { Origin = origin };
             await this.Map.AddAsync(droppedItem).ConfigureAwait(false);
         }
     }
