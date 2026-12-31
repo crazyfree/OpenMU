@@ -90,6 +90,10 @@ The *Bots* feature plugin, in the "Feature Plugins" section of the
 - **`Extra accounts to animate`** — comma separated login names of existing
   accounts, which are animated in addition to the generated population. See
   [Extra accounts](#extra-accounts).
+- **`Prepare extra accounts`** — creates a character for each extra account which has
+  none. Off by default. See [Prepared characters](#prepared-characters).
+- **`Extra accounts start level`** and **`Extra accounts stat points`** — the level
+  (180) and the stat points (3000) of these characters.
 - **`Extra accounts use jewels`** — the extra accounts upgrade their gear with
   jewels. Off by default.
 - **`Extra accounts sell excellent items`** — the extra accounts sell excellent and
@@ -116,8 +120,8 @@ account which is added to the list starts within about a minute; one which is
 removed from it keeps playing until the feature gets disabled and enabled again.
 
 The owner can log in at any time, on every game server: the bot stops and saves
-first, so the character is never played twice. It takes over again within a few
-minutes after the owner logged out. An `/offlevel` session of the account keeps
+first, so the character is never played twice. It takes over again within about
+a minute after the owner logged out, but not earlier than 2 minutes after it stopped. An `/offlevel` session of the account keeps
 the bot away in the same way.
 
 These characters belong to a player, so the bot decides less for them: it doesn't
@@ -153,6 +157,25 @@ When the vault has no room for these items and the inventory has fewer than 8 fr
 slots, the server log contains a warning. The bot continues to hunt without
 collecting, or it leaves the game with `Extra accounts stop when full`. In that case
 it checks every 5 minutes if there is room again.
+
+#### Prepared characters
+
+With `Prepare extra accounts`, it's enough to create the accounts and to list them.
+When the bot of an account without any character starts, the server first creates one:
+
+- The class is the one which the parties need the most. There is one elf for each
+  party; the others are Dark Knights, Dark Lords, Dark Wizards and Rage Fighters in
+  equal numbers. Ten accounts result in two parties with one of each.
+- From level 150, a class with a second generation starts as that one, e.g. as Soul Master.
+- The stat points are spent for the role: the elf gets mostly energy, for example.
+- The character knows the skills and buffs which it could have learned at its level. It
+  wears a basic weapon and armor set, and has potions, 1,000,000 Zen and all inventory
+  extensions.
+- The names are Vietnamese names without diacritics.
+
+An account which has a character is never changed. As long as the option is on, an
+account whose last character got deleted gets a new one, so switch it off when the
+characters are created.
 
 ## What a bot does
 

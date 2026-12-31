@@ -452,8 +452,10 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
     /// </summary>
     private void LogBufferShortage(ServerState state, ILogger logger)
     {
-        var online = state.Manager.BotCount;
-        var buffers = state.Manager.Bots.Count(BotBuild.IsSupportElf);
+        // The extra accounts have parties of their own, and the reset doesn't regenerate them.
+        var generated = state.Manager.Bots.Where(b => !b.IsExtraAccount).ToList();
+        var online = generated.Count;
+        var buffers = generated.Count(BotBuild.IsSupportElf);
         var needed = BotPartyPolicy.EstimatePartyCount(online);
         if (online > 0 && buffers < needed)
         {

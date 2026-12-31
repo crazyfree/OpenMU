@@ -133,6 +133,27 @@ public class BotConfiguration
     public string ProofOfConceptAccounts { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets a value indicating whether a character is created for each of the <see cref="ProofOfConceptAccounts"/>
+    /// which has none. The classes are chosen so that they result in balanced parties.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_PrepareExtraAccounts_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_PrepareExtraAccounts_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    public bool PrepareExtraAccounts { get; set; }
+
+    /// <summary>
+    /// Gets or sets the level of the characters which are created by <see cref="PrepareExtraAccounts"/>.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStartLevel_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStartLevel_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    [Range(1, 400)]
+    public int ExtraAccountsStartLevel { get; set; } = 180;
+
+    /// <summary>
+    /// Gets or sets the number of stat points which are spent for the characters created by <see cref="PrepareExtraAccounts"/>.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStatPoints_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStatPoints_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    [Range(0, 100000)]
+    public int ExtraAccountsStatPoints { get; set; } = 3000;
+
+    /// <summary>
     /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> may upgrade
     /// their gear with jewels. Regardless of this value, they never sell jewels.
     /// </summary>

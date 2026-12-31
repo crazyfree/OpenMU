@@ -1383,6 +1383,24 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>Kommagetrennte Anmeldenamen bestehender Konten, die zusätzlich zur generierten Population als Bots belebt werden.</value>
   </data>
+  <data name="BotConfiguration_PrepareExtraAccounts_Name" xml:space="preserve">
+    <value>Zusätzliche Konten vorbereiten</value>
+  </data>
+  <data name="BotConfiguration_PrepareExtraAccounts_Description" xml:space="preserve">
+    <value>Erstellt für jedes zusätzliche Konto ohne Charakter einen Charakter mit Statuspunkten, Fertigkeiten und einfacher Ausrüstung. Die Klassen werden für ausgewogene Gruppen ausgewählt. Konten mit einem Charakter werden nicht verändert.</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStartLevel_Name" xml:space="preserve">
+    <value>Startlevel der zusätzlichen Konten</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStartLevel_Description" xml:space="preserve">
+    <value>Das Level der Charaktere, die durch 'Zusätzliche Konten vorbereiten' erstellt werden.</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStatPoints_Name" xml:space="preserve">
+    <value>Statuspunkte der zusätzlichen Konten</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStatPoints_Description" xml:space="preserve">
+    <value>Die Statuspunkte, die für die durch 'Zusätzliche Konten vorbereiten' erstellten Charaktere verteilt werden, zusätzlich zu den Grundwerten der Klasse.</value>
+  </data>
   <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve">
     <value>Zusätzliche Konten verwenden Juwelen</value>
   </data>

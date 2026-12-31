@@ -4459,6 +4459,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized BotConfiguration_ProofOfConceptAccounts_Description text.</summary>
         public static string BotConfiguration_ProofOfConceptAccounts_Description => ResourceManager.GetString("BotConfiguration_ProofOfConceptAccounts_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized BotConfiguration_PrepareExtraAccounts_Name text.</summary>
+        public static string BotConfiguration_PrepareExtraAccounts_Name => ResourceManager.GetString("BotConfiguration_PrepareExtraAccounts_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_PrepareExtraAccounts_Description text.</summary>
+        public static string BotConfiguration_PrepareExtraAccounts_Description => ResourceManager.GetString("BotConfiguration_PrepareExtraAccounts_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsStartLevel_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsStartLevel_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsStartLevel_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsStartLevel_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsStartLevel_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsStartLevel_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsStatPoints_Name text.</summary>
+        public static string BotConfiguration_ExtraAccountsStatPoints_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsStatPoints_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BotConfiguration_ExtraAccountsStatPoints_Description text.</summary>
+        public static string BotConfiguration_ExtraAccountsStatPoints_Description => ResourceManager.GetString("BotConfiguration_ExtraAccountsStatPoints_Description", resourceCulture)!;
+
         /// <summary>Gets the localized BotConfiguration_ExtraAccountsUseJewels_Name text.</summary>
         public static string BotConfiguration_ExtraAccountsUseJewels_Name => ResourceManager.GetString("BotConfiguration_ExtraAccountsUseJewels_Name", resourceCulture)!;
 

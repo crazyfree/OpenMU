@@ -1358,6 +1358,12 @@
   <data name="BotConfiguration_PotionStockCharges_Description" xml:space="preserve"><value>How many healing and mana potion charges a bot buys up to at a merchant.</value></data>
   <data name="BotConfiguration_ProofOfConceptAccounts_Name" xml:space="preserve"><value>Extra accounts to animate</value></data>
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve"><value>Comma separated login names of existing accounts to animate as bots, in addition to the generated population.</value></data>
+  <data name="BotConfiguration_PrepareExtraAccounts_Name" xml:space="preserve"><value>Prepare extra accounts</value></data>
+  <data name="BotConfiguration_PrepareExtraAccounts_Description" xml:space="preserve"><value>Creates a character for each extra account which has none, with stats, skills and basic gear. The classes are chosen for balanced parties. Accounts with a character are not changed.</value></data>
+  <data name="BotConfiguration_ExtraAccountsStartLevel_Name" xml:space="preserve"><value>Extra accounts start level</value></data>
+  <data name="BotConfiguration_ExtraAccountsStartLevel_Description" xml:space="preserve"><value>The level of the characters created by 'Prepare extra accounts'.</value></data>
+  <data name="BotConfiguration_ExtraAccountsStatPoints_Name" xml:space="preserve"><value>Extra accounts stat points</value></data>
+  <data name="BotConfiguration_ExtraAccountsStatPoints_Description" xml:space="preserve"><value>The stat points spent for the characters created by 'Prepare extra accounts', in addition to the base stats of the class.</value></data>
   <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve"><value>Extra accounts use jewels</value></data>
   <data name="BotConfiguration_ExtraAccountsUseJewels_Description" xml:space="preserve"><value>The extra accounts upgrade their gear with jewels. They never sell jewels.</value></data>
   <data name="BotConfiguration_ExtraAccountsSellExcellentItems_Name" xml:space="preserve"><value>Extra accounts sell excellent items</value></data>

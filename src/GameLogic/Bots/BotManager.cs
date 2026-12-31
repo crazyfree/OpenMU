@@ -130,7 +130,7 @@ public sealed class BotManager
     /// <summary>
     /// Spawns a bot which drives the first character of an existing account of a player. The account is
     /// registered at the login server, so that its owner can log in at any time: that ends the bot first,
-    /// instead of loading a second copy of the character.
+    /// instead of loading a second copy of the character. An account without a character gets one, if that's configured.
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     /// <param name="loginName">The login name of the existing account.</param>
@@ -166,14 +166,24 @@ public sealed class BotManager
         async ValueTask<bool> InitializeAsync()
         {
             var account = await bot.PersistenceContext.GetAccountByLoginNameAsync(loginName).ConfigureAwait(false);
+            var configuration = BotFeaturePlugIn.GetConfiguration(gameContext);
             var character = account?.Characters.OrderBy(c => c.CharacterSlot).FirstOrDefault();
+            if (account is not null && character is null && configuration is { PrepareExtraAccounts: true })
+            {
+                character = await new BotExtraAccountPreparer(gameContext).PrepareAsync(bot.PersistenceContext, account, configuration).ConfigureAwait(false);
+                if (character is not null)
+                {
+                    bot.Logger.LogInformation("Created the character '{CharacterName}' ({CharacterClass}) for the extra account '{LoginName}'.", character.Name, character.CharacterClass?.Name, loginName);
+                }
+            }
+
             if (account is null || account.IsBot || character is null)
             {
                 bot.Logger.LogWarning("The extra account '{LoginName}' does not exist, has no character, or belongs to the generated bots.", loginName);
                 return false;
             }
 
-            if (BotFeaturePlugIn.GetConfiguration(gameContext) is { ExtraAccountsStopWhenFull: true } configuration
+            if (configuration is { ExtraAccountsStopWhenFull: true }
                 && BotExtraAccountStorage.IsFull(account, character, configuration))
             {
                 this._pausedExtraAccounts[loginName] = DateTime.UtcNow + FullStoragePause;

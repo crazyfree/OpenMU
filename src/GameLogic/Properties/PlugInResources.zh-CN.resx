@@ -1321,6 +1321,24 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>除自动生成的机器人外，额外托管为机器人的现有账号登录名，以逗号分隔。</value>
   </data>
+  <data name="BotConfiguration_PrepareExtraAccounts_Name" xml:space="preserve">
+    <value>准备额外账号</value>
+  </data>
+  <data name="BotConfiguration_PrepareExtraAccounts_Description" xml:space="preserve">
+    <value>为每个没有角色的额外账号创建一个角色，包含属性点、技能和基础装备。职业按队伍均衡来选择。已有角色的账号不会被更改。</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStartLevel_Name" xml:space="preserve">
+    <value>额外账号初始等级</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStartLevel_Description" xml:space="preserve">
+    <value>由“准备额外账号”创建的角色的等级。</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStatPoints_Name" xml:space="preserve">
+    <value>额外账号属性点</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStatPoints_Description" xml:space="preserve">
+    <value>为由“准备额外账号”创建的角色分配的属性点，另加职业的基础属性。</value>
+  </data>
   <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve">
     <value>额外账号使用宝石</value>
   </data>

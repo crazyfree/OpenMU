@@ -26,6 +26,9 @@ using MUnique.OpenMU.Persistence;
 /// </remarks>
 internal sealed class BotGenerator
 {
+    /// <summary>Number of inventory extensions (each 4 rows of 8 slots) a bot gets, so loot does not clog its backpack.</summary>
+    internal const int BotInventoryExtensions = 4;
+
     private const string LoginPrefix = "bot";
 
     /// <summary>
@@ -39,9 +42,6 @@ internal sealed class BotGenerator
     private const int BotPasswordWorkFactor = 4;
 
     private const int StartMoney = 100000;
-
-    /// <summary>Number of inventory extensions (each 4 rows of 8 slots) a bot gets, so loot does not clog its backpack.</summary>
-    private const int BotInventoryExtensions = 4;
 
     private readonly IGameContext _gameContext;
     private readonly ILogger _logger;
@@ -233,6 +233,56 @@ internal sealed class BotGenerator
         }
 
         return deleted;
+    }
+
+    /// <summary>
+    /// Teaches the character the class skills appropriate to its level and stats - attack skills as well
+    /// as the class's own buffs and heals (e.g. elf Heal/Greater Defense/Greater Damage). Only skills the
+    /// class is qualified for are ever learned, gated by the skills' real learn requirements from the game
+    /// configuration (total energy, leadership, character level, ...) evaluated against the stats the bot
+    /// was just given - exactly the requirements a human player has to meet for the same skill. Item-bound
+    /// skills follow the backfill rules (see <see cref="BotProgression.MayBackfillSkill"/>): orb/scroll
+    /// skills only when their granting item is obtainable, so a bot cannot learn a scroll before the
+    /// monster level where it starts to drop - and never when the skill comes from worn equipment or a
+    /// pet, which the server grants temporarily on equip instead.
+    /// </summary>
+    /// <param name="context">The persistence context.</param>
+    /// <param name="configuration">The game configuration which defines the skills.</param>
+    /// <param name="character">The character, whose stat points are already spent.</param>
+    /// <param name="characterClass">The class of the character.</param>
+    /// <param name="level">The highest level which the character reached.</param>
+    internal static void LearnClassSkills(IPlayerContext context, GameConfiguration configuration, Character character, CharacterClass characterClass, int level)
+    {
+        float? GetValue(AttributeDefinition attribute)
+        {
+            if (BotProgression.TotalToBaseStat(attribute) is not { } baseStat)
+            {
+                return null;
+            }
+
+            return baseStat == Stats.Level
+                ? level
+                : character.Attributes.FirstOrDefault(a => a.Definition == baseStat)?.Value;
+        }
+
+        var learnedNumbers = new HashSet<short>(character.LearnedSkills.Select(s => s.Skill!.Number));
+        var grantingItems = BotProgression.GetGrantingItems(configuration);
+        foreach (var skill in configuration.Skills)
+        {
+            if (!BotProgression.MayBotOwnSkill(skill)
+                || !skill.QualifiedCharacters.Contains(characterClass)
+                || !BotProgression.MeetsRequirements(skill, GetValue)
+                || !BotProgression.MayBackfillSkill(skill, grantingItems, characterClass, level, GetValue)
+                || !learnedNumbers.Add(skill.Number))
+            {
+                continue;
+            }
+
+            var entry = context.CreateNew<SkillEntry>();
+            entry.Skill = skill;
+            entry.Level = 0;
+            character.LearnedSkills.Add(entry);
+        }
     }
 
     /// <summary>
@@ -578,7 +628,7 @@ internal sealed class BotGenerator
         // Skills survive resets, so a seeded veteran knows everything the highest level of its past
         // cycles unlocked; level-gated skills are checked against that level, not the current one.
         var highestLevelReached = Math.Max(level, highestResetLevel);
-        this.LearnClassSkills(context, character, characterClass, highestLevelReached);
+        LearnClassSkills(context, this._gameContext.Configuration, character, characterClass, highestLevelReached);
 
         character.Inventory!.Money = StartMoney;
 
@@ -595,50 +645,5 @@ internal sealed class BotGenerator
         starterGear.AddPotions();
 
         account.Characters.Add(character);
-    }
-
-    /// <summary>
-    /// Teaches the character the class skills appropriate to its level and stats - attack skills as well
-    /// as the class's own buffs and heals (e.g. elf Heal/Greater Defense/Greater Damage). Only skills the
-    /// class is qualified for are ever learned, gated by the skills' real learn requirements from the game
-    /// configuration (total energy, leadership, character level, ...) evaluated against the stats the bot
-    /// was just given - exactly the requirements a human player has to meet for the same skill. Item-bound
-    /// skills follow the backfill rules (see <see cref="BotProgression.MayBackfillSkill"/>): orb/scroll
-    /// skills only when their granting item is obtainable, so a bot cannot learn a scroll before the
-    /// monster level where it starts to drop - and never when the skill comes from worn equipment or a
-    /// pet, which the server grants temporarily on equip instead.
-    /// </summary>
-    private void LearnClassSkills(IPlayerContext context, Character character, CharacterClass characterClass, int level)
-    {
-        float? GetValue(AttributeDefinition attribute)
-        {
-            if (BotProgression.TotalToBaseStat(attribute) is not { } baseStat)
-            {
-                return null;
-            }
-
-            return baseStat == Stats.Level
-                ? level
-                : character.Attributes.FirstOrDefault(a => a.Definition == baseStat)?.Value;
-        }
-
-        var learnedNumbers = new HashSet<short>(character.LearnedSkills.Select(s => s.Skill!.Number));
-        var grantingItems = BotProgression.GetGrantingItems(this._gameContext.Configuration);
-        foreach (var skill in this._gameContext.Configuration.Skills)
-        {
-            if (!BotProgression.MayBotOwnSkill(skill)
-                || !skill.QualifiedCharacters.Contains(characterClass)
-                || !BotProgression.MeetsRequirements(skill, GetValue)
-                || !BotProgression.MayBackfillSkill(skill, grantingItems, characterClass, level, GetValue)
-                || !learnedNumbers.Add(skill.Number))
-            {
-                continue;
-            }
-
-            var entry = context.CreateNew<SkillEntry>();
-            entry.Skill = skill;
-            entry.Level = 0;
-            character.LearnedSkills.Add(entry);
-        }
     }
 }
