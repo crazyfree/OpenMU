@@ -90,6 +90,24 @@ documented separately:
 
 * [Server-side AI bots](../server-features/bots.md)
 
+## Experience bonus for new players
+
+The **New player experience bonus** plugin multiplies the experience of recently
+registered accounts on the game servers without PvP. It's disabled by default,
+and its default multiplier of 1 doesn't change anything either: activate it *and*
+set the multiplier to use it.
+
+| Setting | Meaning |
+|---|---|
+| Experience Multiplier | 1 = no bonus. It multiplies the experience rate of the server: 1.5 on a server with a rate of 0.8 results in 1.2. |
+| Duration In Days | How long the bonus applies after the registration of the account |
+| Registered Since (UTC) | Accounts which registered before get no bonus, e.g. the release date of the server |
+
+The bonus applies to all characters of the account, to solo and party kills and to
+master experience, but never to bots. Changes of these settings take effect at the
+next kill, without a restart. The **Experience Rate** and the PvP setting of a game
+server, in contrast, are loaded when the [game server](servers.md) starts.
+
 ## Game event publisher
 
 The *Game Event Publisher* plugin publishes notable events of the game to the
@@ -141,3 +159,75 @@ players see the translation for their language, if there is one.
 
 Implementing a plugin is documented next to the code, in the
 [MUnique.OpenMU.PlugIns readme](https://github.com/MUnique/OpenMU/blob/master/src/PlugIns/Readme.md).
+
+## Limit of the poison damage
+
+Poison takes a percentage of the current health of a monster every 3 seconds and
+ignores its defense, so even weak characters can kill a boss with it. The
+**Poison damage limit** plugin caps the damage of each of these ticks. It's disabled
+by default.
+
+| Setting | Meaning |
+|---|---|
+| Maximum Damage Per Tick | Default: 600. At the usual 3 % per tick, this only affects monsters with more than 20000 health. |
+
+The limit applies to poison of players on all monsters, but not to poison between
+players or from monsters. Changes take effect at the next tick, without a restart.
+
+## Chaos Machine rates for luck, skill and options
+
+The **Chaos Machine: luck, skill and option rates** plugin configures how often mixes add
+luck, the skill or an item option (+4, +8, +12). It's disabled by default, and the
+built-in rates apply until you activate it. Its default values are the same rates,
+rounded to two decimals, so activating it alone doesn't noticeably change anything.
+
+All values are percentages. An option chance of 5 means that 5 % of all created items
+get exactly that option.
+
+| Setting | Default | Applies to |
+|---|---|---|
+| Chaos weapons: Luck / Skill | 5 / 7 | Chaos weapon mix |
+| Chaos weapons: Option +4 / +8 / +12 | 4.33 / 3 / 1.67 | Chaos weapon mix |
+| Chaos weapons: Bonus at 100 % success rate | 20 | Chaos weapon mix |
+| 1st level wings: Luck | 5 | 1st level wings mix |
+| 1st level wings: Option +4 / +8 / +12 | 4.33 / 3 / 1.67 | 1st level wings mix |
+| 1st level wings: Bonus at 100 % success rate | 20 | 1st level wings mix |
+| 2nd level wings: Option +4 / +8 / +12 | 7 / 3.67 / 1.67 | 2nd level wings and capes |
+| 3rd level wings: Option +4 / +8 / +12 | 3.25 / 1.75 / 1 | 3rd level wings |
+| Dinorant: Option / Second option | 31 / 21 | Dinorant mix |
+
+The bonus depends on the success rate of the mix. With a bonus of 20, a mix with 50 %
+success rate adds 10 percentage points to luck and to the skill, and 10 points in total
+to the three option chances. Set it to 0 to get fixed chances.
+
+Changes take effect at the next mix, without a restart.
+
+Luck and the skill of all other mixes, e.g. luck of 2nd and 3rd level wings, are configured
+with *Result Item Luck Option Chance* and *Result Item Skill Chance* in the settings of the
+mix. The mixes for chaos weapons and 1st level wings ignore these two values.
+
+## Login check for VPNs and emulators
+
+The **Login check: log VPNs and emulators** plugin writes one line to the server log for every
+login. It never refuses a login. It's disabled by default.
+
+```
+Login check: account [test1], IP 203.0.113.7, network: VPN, app: Android, device: 7K2M9QX4TB, emulator: yes (ComputerProcessor), VPN on device: no, mobile data: yes.
+```
+
+| Part | Meaning |
+|---|---|
+| network | *VPN* or *data center*, if the IP address is on one of the two lists, otherwise *normal*. *unknown* means that a list couldn't be loaded. |
+| app | *Android* or *iOS*, if the mobile app sends a report about its device. |
+| device | The scrambled ID of the phone. It stays the same when the IP address changes, so it shows which accounts are played on one phone. It survives a reinstall on Android, but not on iOS. |
+| emulator | The signs which the Android app found: the name of the device (*EmulatorDevice*), a processor of a computer (*ComputerProcessor*) or files of an emulator (*EmulatorFiles*). |
+| VPN on device | Whether a VPN was active on the Android device. |
+| mobile data | Whether the Android device was connected over mobile data, like 4G or 5G. A device behind the hotspot of a phone shows *no*. |
+
+The server downloads the two lists once a day from the configured addresses. Any text file with one
+IPv4 network per line works. The addresses of the players are only looked up in these lists and
+aren't sent anywhere.
+
+Treat the result as a hint. Some VPNs aren't on the lists, and a modified app can hide the signs or send another device ID.
+Several windows of an emulator look like different devices. There are also honest reasons for a VPN
+or an emulator, and families share devices.

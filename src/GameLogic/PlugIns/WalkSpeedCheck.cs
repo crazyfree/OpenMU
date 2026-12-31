@@ -145,41 +145,29 @@ internal sealed class WalkSpeedCheck
     }
 
     /// <summary>
-    /// Scores a large difference between the client-reported walk start and the server position.
-    /// The caller must hold <see cref="SpeedHackState.Lock"/>.
-    /// PlayerMovement bounds the offset independently; the severity contributes to the warning and
-    /// punishment history.
+    /// Logs a large difference between the client-reported walk start and the server position.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="config">The configuration.</param>
-    /// <param name="state">The state of the player.</param>
     /// <param name="offset">The distance between client and server position.</param>
-    /// <returns>The violation severity, or <see cref="SpeedHackViolationSeverity.None"/> when only observed.</returns>
-    public SpeedHackViolationSeverity PenalizePositionMismatch(
-        Player player,
-        SpeedHackDetectConfiguration config,
-        SpeedHackState state,
-        double offset)
+    /// <remarks>
+    /// It's no evidence of a speed hack and never counts towards a punishment: lag, or a client which
+    /// stopped a walk without reporting it, causes it for honest players as well. It can't be used to
+    /// travel either, because PlayerMovement rejects such a walk and resynchronizes the client.
+    /// </remarks>
+    public static void ObservePositionMismatch(Player player, SpeedHackDetectConfiguration config, double offset)
     {
         var maxOffset = Math.Max(0, config.MaxAllowedWalkStartOffset);
         if (offset <= maxOffset)
         {
-            return SpeedHackViolationSeverity.None;
+            return;
         }
 
-        state.ViolationScore += ViolationPolicy.WeighViolation(offset - maxOffset, maxOffset);
         player.Logger.LogWarning(
-            "Speedhack detected on walk for player {0}: client position is {1:F1} tiles away from the server position, exceeding the allowed offset of {2}. Score: {3:F2}.",
+            "Position mismatch on walk for player {0}: client position is {1:F1} tiles away from the server position, exceeding the allowed offset of {2}. Not counted as a speedhack warning.",
             player.Name,
             offset,
-            maxOffset,
-            state.ViolationScore);
-        if (config.ObserveOnly)
-        {
-            return SpeedHackViolationSeverity.None;
-        }
-
-        return GetSeverity(config, state);
+            maxOffset);
     }
 
     private static double GetToleranceMs(SpeedHackDetectConfiguration config, double stepDelayMs)

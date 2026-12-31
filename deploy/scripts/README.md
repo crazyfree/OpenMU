@@ -59,3 +59,16 @@ its final check shows their counts.
 What the script doesn't reset: the state of the castle siege cycle and of Crywolf
 (e.g. the health of the castle gates and statues). The owner guild of the castle is
 removed with the guilds.
+
+## Repair quest rewards with a quantity of 0
+
+[repair-empty-quest-rewards.sql](repair-empty-quest-rewards.sql) sets the quantity of
+items to 1 which quests rewarded with a quantity of 0, e.g. the Jewel of Chaos of "The
+Beginning of Requests". It also repairs the configured quest rewards they were copied
+from. Broken equipment, stackable items like potions and the items of NPC shops stay as
+they are.
+
+The steps are the same as above: back up, stop the game server, run the script in
+psql, check the counts, `COMMIT;` and start the game server again. The two counts at
+the end must be 0. A game server without the fix for the quest rewards stops rewarding
+empty items after the repair, too, because the configured rewards are repaired as well.

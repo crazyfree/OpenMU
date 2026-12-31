@@ -41,20 +41,32 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
         var (item, droppedMoneyAmount, dropEffect) = player.GameContext.DropGenerator.GenerateItemDrop(itemDropGroups);
         if (droppedMoneyAmount is not null)
         {
-            var droppedMoney = new DroppedMoney(droppedMoneyAmount.Value, player.Position, player.CurrentMap!);
+            var droppedMoney = new DroppedMoney(droppedMoneyAmount.Value, player.Position, player.CurrentMap!, owner: player);
             await player.CurrentMap!.AddAsync(droppedMoney).ConfigureAwait(false);
+            LogOpenedBox(player, sourceItem, droppedMoney);
         }
 
         if (item is not null)
         {
-            var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player);
+            var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player, player.GetAsEnumerable());
             await player.CurrentMap!.AddAsync(droppedItem).ConfigureAwait(false);
+            LogOpenedBox(player, sourceItem, droppedItem);
+        }
+
+        if (item is null && droppedMoneyAmount is null)
+        {
+            LogOpenedBox(player, sourceItem, null);
         }
 
         if (dropEffect is not ItemDropEffect.Undefined)
         {
             await this.ShowDropEffectAsync(player, dropEffect).ConfigureAwait(false);
         }
+    }
+
+    private static void LogOpenedBox(Player player, Item box, ILocateable? content)
+    {
+        player.Logger.LogInformation("Item box opened: {Player} opened '{Box}', content: '{Content}'.", player, box, content?.ToString() ?? "nothing");
     }
 
     private async ValueTask ShowDropEffectAsync(Player player, ItemDropEffect dropEffect)

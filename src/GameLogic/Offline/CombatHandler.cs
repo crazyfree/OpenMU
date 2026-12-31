@@ -721,7 +721,8 @@ public sealed class CombatHandler
 
     /// <summary>
     /// Attacks with a rage fighter area skill (dark side), like the game client does: it requests the attack
-    /// and its animation with separate packets.
+    /// and its animation with separate packets. Like the area skills, it costs nothing here, while it does
+    /// when the player is online.
     /// </summary>
     private async ValueTask ExecuteRageSkillAttackAsync(IAttackable target, SkillEntry skillEntry)
     {
@@ -729,7 +730,8 @@ public sealed class CombatHandler
             this._player,
             target,
             skillEntry,
-            attackable => attackable is Monster monster && this.IsMonsterAttackable(monster)).ConfigureAwait(false);
+            attackable => attackable is Monster monster && this.IsMonsterAttackable(monster),
+            consumesResources: false).ConfigureAwait(false);
         await this._player.ForEachWorldObserverAsync<IShowRageAttackPlugIn>(
             p => p.ShowAttackAsync(this._player, target, (ushort)skillEntry.Skill!.Number),
             includeThis: true).ConfigureAwait(false);
@@ -749,11 +751,23 @@ public sealed class CombatHandler
     private bool HasConfiguredAttack()
     {
         return this._config is { } config
-            && (config.BasicSkillId > 0
-                || config.ActivationSkill1Id > 0
-                || config.ActivationSkill2Id > 0
+            && (this.CanAttackWith(config.BasicSkillId)
+                || this.CanAttackWith(config.ActivationSkill1Id)
+                || this.CanAttackWith(config.ActivationSkill2Id)
                 || config.AutoSelectBestSkill
                 || config.FallbackBasicAttack);
+    }
+
+    /// <summary>
+    /// Determines whether the configured skill may be used to attack. Skills which are restricted to the player,
+    /// its party or other players (e.g. heal) can be configured as attack skills as well, but monsters are no
+    /// valid targets for them. Using them would achieve nothing and log a warning with every attempt.
+    /// </summary>
+    /// <param name="skillId">The number of the configured skill, 0 if there is none.</param>
+    private bool CanAttackWith(int skillId)
+    {
+        return skillId > 0
+            && this._player.SkillList?.GetSkill((ushort)skillId)?.Skill is not { TargetRestriction: not SkillTargetRestriction.Undefined };
     }
 
     private SkillEntry? SelectAttackSkill()
@@ -772,7 +786,7 @@ public sealed class CombatHandler
             }
         }
 
-        if (this._config.BasicSkillId > 0)
+        if (this.CanAttackWith(this._config.BasicSkillId))
         {
             var basicSkill = this._player.SkillList?.GetSkill((ushort)this._config.BasicSkillId);
             if (basicSkill is not null && this._player.HasEnoughResources(basicSkill))
@@ -909,7 +923,7 @@ public sealed class CombatHandler
     /// </summary>
     private SkillEntry? EvaluateConditionalSkill(ConditionalSkillSlot slot)
     {
-        if (slot.SkillId <= 0)
+        if (!this.CanAttackWith(slot.SkillId))
         {
             return null;
         }
@@ -1033,17 +1047,17 @@ public sealed class CombatHandler
         var ids = new List<int>();
         if (this._config is not null)
         {
-            if (this._config.BasicSkillId > 0)
+            if (this.CanAttackWith(this._config.BasicSkillId))
             {
                 ids.Add(this._config.BasicSkillId);
             }
 
-            if (this._config.ActivationSkill1Id > 0)
+            if (this.CanAttackWith(this._config.ActivationSkill1Id))
             {
                 ids.Add(this._config.ActivationSkill1Id);
             }
 
-            if (this._config.ActivationSkill2Id > 0)
+            if (this.CanAttackWith(this._config.ActivationSkill2Id))
             {
                 ids.Add(this._config.ActivationSkill2Id);
             }
@@ -1061,7 +1075,7 @@ public sealed class CombatHandler
 
         var skillIds = this._config.UseCombo
             ? this.GetConfiguredComboSkillIds()
-            : (this._config.BasicSkillId > 0 ? [this._config.BasicSkillId] : []);
+            : (this.CanAttackWith(this._config.BasicSkillId) ? [this._config.BasicSkillId] : []);
 
         if (skillIds.Count > 0)
         {

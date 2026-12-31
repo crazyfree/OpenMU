@@ -13,7 +13,7 @@ using MUnique.OpenMU.Pathfinding;
 /// </summary>
 public abstract class TrapIntelligenceBase : INpcIntelligence, IDisposable
 {
-    private Timer? _aiTimer;
+    private volatile Timer? _aiTimer;
     private Trap? _trap;
 
     /// <summary>
@@ -48,6 +48,11 @@ public abstract class TrapIntelligenceBase : INpcIntelligence, IDisposable
     /// Gets the map.
     /// </summary>
     protected GameMap Map { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether this instance is started and not paused.
+    /// </summary>
+    protected bool IsRunning => this._aiTimer is not null;
 
     /// <summary>
     /// Gets all possible targets.
@@ -90,6 +95,7 @@ public abstract class TrapIntelligenceBase : INpcIntelligence, IDisposable
     {
         this._aiTimer?.Dispose();
         this._aiTimer = null;
+        this.OnPause();
     }
 
     /// <inheritdoc/>
@@ -97,6 +103,14 @@ public abstract class TrapIntelligenceBase : INpcIntelligence, IDisposable
     {
         this._aiTimer?.Dispose();
         this._aiTimer = null;
+    }
+
+    /// <summary>
+    /// Called after this instance has been paused, because nobody observes the trap anymore.
+    /// </summary>
+    protected virtual void OnPause()
+    {
+        // can be overwritten for additional logic.
     }
 
     /// <summary>

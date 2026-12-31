@@ -180,7 +180,9 @@ public class GameMap
     public async ValueTask RemoveAsync(ILocateable locateable)
     {
         await this._areaOfInterestManager.RemoveObjectAsync(locateable).ConfigureAwait(false);
-        if (this._objectsInMap.Remove(locateable.Id) && locateable.Id != 0)
+
+        // The ids are reused. If the object isn't on this map (anymore), its id may belong to another object, which has to stay.
+        if (this._objectsInMap.Remove(new KeyValuePair<ushort, ILocateable>(locateable.Id, locateable)) && locateable.Id != 0)
         {
             if (locateable is DroppedItem
                 || locateable is DroppedMoney)

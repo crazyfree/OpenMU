@@ -8,6 +8,7 @@ using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 
 /// <summary>
@@ -46,7 +47,9 @@ public class DinorantCrafting : SimpleItemCraftingHandler
     /// <inheritdoc/>
     protected override void AddRandomItemOption(Item resultItem, Player player, byte successRate)
     {
-        if (Rand.NextRandomBool(30)
+        var rates = ChaosMixRatesPlugIn.GetActiveRates(player.GameContext);
+        var hasOption = rates is null ? Rand.NextRandomBool(30) : ChaosMixRatesPlugIn.Roll(rates.DinorantOptionChance);
+        if (hasOption
             && resultItem.Definition!.PossibleItemOptions.FirstOrDefault(o =>
                     o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Option))
                 is { } option)
@@ -56,7 +59,8 @@ public class DinorantCrafting : SimpleItemCraftingHandler
             resultItem.ItemOptions.Add(link);
 
             // There is a second rollout for an additional bonus option to the first (but only if it doesn't coincide).
-            if (Rand.NextRandomBool(20))
+            var hasBonusRoll = rates is null ? Rand.NextRandomBool(20) : ChaosMixRatesPlugIn.Roll(rates.DinorantSecondOptionChance);
+            if (hasBonusRoll)
             {
                 var bonusOpt = option.PossibleOptions.SelectRandom();
                 if (bonusOpt != link.ItemOption)

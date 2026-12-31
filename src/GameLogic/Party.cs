@@ -89,6 +89,11 @@ public sealed class Party : AsyncDisposable
             {
                 this.PartyMaster = newMember;
             }
+            else
+            {
+                // The new member doesn't lead a party anymore, so its own party password must not come back to life later.
+                this._partyManager.RemovePartyPassword(newMember.Name);
+            }
 
             newMember.Party = this;
             this._partyManager.TrackMembership(newMember.Name, this);

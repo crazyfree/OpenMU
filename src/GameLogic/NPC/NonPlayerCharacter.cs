@@ -63,7 +63,11 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
     public AsyncReaderWriterLock ObserverLock { get; } = new();
 
     /// <inheritdoc/>
-    public GameMap CurrentMap { get; }
+    /// <remarks>
+    /// Only summoned monsters change their map, when they follow their owner. It has to be set before the
+    /// instance is added to the other map, because the instance moves on this map and is removed from it.
+    /// </remarks>
+    public GameMap CurrentMap { get; internal set; }
 
     /// <summary>
     /// Gets or sets the spawn area of this instance.

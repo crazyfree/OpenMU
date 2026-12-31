@@ -395,6 +395,7 @@ public static class AttackableExtensions
                 target.Attributes[regeneration.CurrentAttribute] = Math.Min(
                     target.Attributes[regeneration.CurrentAttribute] + value,
                     target.Attributes[regeneration.MaximumAttribute]);
+                (regenerationValue as IDisposable)?.Dispose();
             }
             else
             {

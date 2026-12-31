@@ -20,40 +20,53 @@ public class RandomAttackInRangeTrapIntelligence : TrapIntelligenceBase
     {
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Nothing would refresh the target until the next start, so it would keep the last player alive,
+    /// even after this player left the game.
+    /// </remarks>
+    protected override void OnPause()
+    {
+        this._currentTarget = null;
+    }
+
     /// <inheritdoc />
     protected override async ValueTask TickAsync()
     {
-        if (this._currentTarget != null)
+        var target = this._currentTarget;
+
+        // Old Target out of Range or sight?
+        // Unlike a monster, a trap can't walk around a wall, so a target
+        // which lost sight must be dropped; otherwise the trap would stay
+        // latched and stop attacking everyone else in range.
+        if (target is null
+            || !target.IsActive()
+            || target.IsAtSafezone()
+            || !this.Trap.HasLineOfSightTo(target)
+            || !await this.IsTargetInObserversAsync(target).ConfigureAwait(false))
         {
-            // Old Target out of Range or sight?
-            // Unlike a monster, a trap can't walk around a wall, so a target
-            // which lost sight must be dropped; otherwise the trap would stay
-            // latched and stop attacking everyone else in range.
-            if (!this._currentTarget.IsActive()
-                || this._currentTarget.IsAtSafezone()
-                || !this.Trap.HasLineOfSightTo(this._currentTarget)
-                || !await this.IsTargetInObserversAsync().ConfigureAwait(false))
-            {
-                this._currentTarget = await this.SearchNextTargetAsync().ConfigureAwait(false);
-            }
+            target = await this.SearchNextTargetAsync().ConfigureAwait(false);
         }
-        else
+
+        this._currentTarget = target;
+        if (!this.IsRunning)
         {
-            this._currentTarget = await this.SearchNextTargetAsync().ConfigureAwait(false);
+            // It was paused in the meantime.
+            this._currentTarget = null;
         }
 
         // no target?
-        if (this._currentTarget is null)
+        if (target is null)
         {
             return;
         }
 
         // Target in Attack Range with a clear line of sight?
-        ushort dist = (ushort)this._currentTarget.GetDistanceTo(this.Trap);
+        ushort dist = (ushort)target.GetDistanceTo(this.Trap);
         if (this.Trap.Definition.AttackRange + 1 >= dist
-            && this.Trap.HasLineOfSightTo(this._currentTarget))
+            && this.Trap.HasLineOfSightTo(target))
         {
-            await this.Trap.AttackAsync(this._currentTarget).ConfigureAwait(false);  // yes, attack
+            await this.Trap.AttackAsync(target).ConfigureAwait(false);  // yes, attack
         }
     }
 
@@ -74,11 +87,11 @@ public class RandomAttackInRangeTrapIntelligence : TrapIntelligenceBase
         return NpcTargetSelection.GetNearestPreferVisible(candidates, this.Trap, target => target.GetDistanceTo(this.Trap));
     }
 
-    private async ValueTask<bool> IsTargetInObserversAsync()
+    private async ValueTask<bool> IsTargetInObserversAsync(IAttackable target)
     {
         using (await this.Trap.ObserverLock.ReaderLockAsync().ConfigureAwait(false))
         {
-            return this._currentTarget is IWorldObserver worldObserver && this.Trap.Observers.Contains(worldObserver);
+            return target is IWorldObserver worldObserver && this.Trap.Observers.Contains(worldObserver);
         }
     }
 }

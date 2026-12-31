@@ -235,7 +235,13 @@ internal sealed class PlayerMapTransitions
     public async ValueTask ClientReadyAfterMapChangeAsync()
     {
         var player = this._player;
-        player.ThrowNotInitializedProperty(player.SelectedCharacter is null, nameof(player.SelectedCharacter));
+        if (player.SelectedCharacter is null)
+        {
+            // The packet may arrive after the player already went back to the character selection.
+            player.Logger.LogWarning("Ignoring client-ready packet: player {Player} has no selected character.", player);
+            return;
+        }
+
         player.SelectedCharacter.ThrowNotInitializedProperty(player.SelectedCharacter.CurrentMap is null, nameof(player.SelectedCharacter.CurrentMap));
 
         if (player.CurrentMap is not null)
@@ -293,7 +299,7 @@ internal sealed class PlayerMapTransitions
     }
 
     /// <summary>
-    /// Removes the player from its current map, e.g. when it leaves the game.
+    /// Removes the player and its summon from the current map, when the player leaves the game.
     /// </summary>
     public async ValueTask RemoveFromCurrentMapAsync()
     {
@@ -303,6 +309,9 @@ internal sealed class PlayerMapTransitions
             await map.RemoveAsync(player).ConfigureAwait(false);
             player.SetCurrentMapSilently(null);
         }
+
+        // Also without a current map, because the player may leave in the middle of a map change.
+        await this._summon.RemoveAsync().ConfigureAwait(false);
     }
 
     /// <summary>

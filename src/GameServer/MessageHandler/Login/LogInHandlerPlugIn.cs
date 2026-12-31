@@ -55,6 +55,11 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
         else
         {
             LoginLongPassword message = packet;
+            if (player is RemotePlayer remotePlayer && packet.Length >= LoginLongPassword.Length)
+            {
+                remotePlayer.ClientSerial = message.ClientSerial.ExtractString(0, message.ClientSerial.Length, Encoding.ASCII);
+            }
+
             await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
         }
     }

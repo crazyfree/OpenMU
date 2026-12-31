@@ -21,6 +21,10 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
 
     private readonly IReadOnlyList<MoneyShare> _shares;
 
+    private readonly DateTime _dropTimestamp = DateTime.UtcNow;
+
+    private Player? _owner;
+
     private Timer? _removeTimer;
 
     private bool _availableToPick = true;
@@ -35,8 +39,13 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
     /// The part of the money which is reserved for each player, matching the experience they gained from the kill.
     /// When it's empty - for example for money from an item box - the money is split equally instead.
     /// </param>
-    public DroppedMoney(uint amount, Point position, GameMap map, IReadOnlyList<MoneyShare>? shares = null)
+    /// <param name="owner">
+    /// The player for which the money is reserved for a short time, e.g. the player who opened an item box.
+    /// When it's <c>null</c>, everyone can pick it up right away.
+    /// </param>
+    public DroppedMoney(uint amount, Point position, GameMap map, IReadOnlyList<MoneyShare>? shares = null, Player? owner = null)
     {
+        this._owner = owner;
         this.Amount = amount;
         this._shares = shares ?? [];
         this._pickupLock = new();
@@ -62,6 +71,23 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
     public GameMap CurrentMap { get; }
 
     /// <summary>
+    /// Gets the time for which the money is reserved for its owner. It's the same as for items.
+    /// </summary>
+    internal TimeSpan OwnerPickupPriority { get; init; } = DroppedItem.TimeUntilDropIsFree;
+
+    /// <summary>
+    /// Determines whether the money is still reserved for another player.
+    /// </summary>
+    /// <param name="player">The player who wants to pick it up.</param>
+    /// <returns><c>true</c>, if the player can't pick it up yet; otherwise, <c>false</c>.</returns>
+    public bool IsReservedForAnotherPlayer(Player player)
+    {
+        return this._owner is { } owner
+            && owner != player
+            && DateTime.UtcNow < this._dropTimestamp.Add(this.OwnerPickupPriority);
+    }
+
+    /// <summary>
     /// Tries to pick the money by the specified player.
     /// </summary>
     /// <param name="player">The player.</param>
@@ -74,7 +100,12 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
     public async ValueTask<bool> TryPickUpByAsync(Player player)
     {
         player.Logger.LogDebug("Player {0} tries to pick up {1}", player, this);
+        if (this.IsReservedForAnotherPlayer(player))
+        {
+            return false;
+        }
 
+        var owner = this._owner;
         using (await this._pickupLock.LockAsync().ConfigureAwait(false))
         {
             if (!this._availableToPick)
@@ -99,6 +130,10 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
         }
 
         await this.DisposeAsync().ConfigureAwait(false);
+        if (owner is not null)
+        {
+            player.Logger.LogInformation("Money picked up: {Player} picked up '{DroppedMoney}', dropped by {Owner}.", player, this, owner);
+        }
 
         return true;
     }
@@ -119,6 +154,7 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
                 this._removeTimer = null;
                 await timer.DisposeAsync().ConfigureAwait(false);
                 await this.CurrentMap.RemoveAsync(this).ConfigureAwait(false);
+                this._owner = null;
             }
             catch (Exception e)
             {
@@ -148,7 +184,7 @@ public sealed class DroppedMoney : AsyncDisposable, ILocateable
             return true;
         }
 
-        // Money has no owner - it can always be picked up, by strangers too. The recorded shares
+        // Money of monsters has no owner - it can always be picked up, by strangers too. The recorded shares
         // only apply when the party which picks it up is the one which earned it; then the money
         // follows the experience. For anyone else there is no experience to follow, so it is split
         // equally between the picking party, just like money without any shares (e.g. an item box).

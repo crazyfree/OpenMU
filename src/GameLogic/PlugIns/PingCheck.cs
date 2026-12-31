@@ -43,6 +43,8 @@ internal sealed class PingCheck
 
         double serverElapsedMs;
         PingClockValidator.Result clockResult;
+        var shouldLogClock = false;
+        var clockFindings = 0;
         lock (state.Lock)
         {
             if (state.LastPingTimestamp is not { } lastPingTimestamp
@@ -57,6 +59,10 @@ internal sealed class PingCheck
             clockResult = PingClockValidator.Evaluate(lastClientTickCount, tickCount, serverElapsedMs, config.PingClockToleranceMs);
             state.LastPingTimestamp = now;
             state.LastClientTickCount = tickCount;
+            if (clockResult.IsClientAhead)
+            {
+                shouldLogClock = state.ClockLogThrottle.ShouldLog(this._timeProvider, now, TimeSpan.FromSeconds(config.AlertDebounceSeconds), out clockFindings);
+            }
         }
 
         if (clockResult.IsClockReset)
@@ -67,18 +73,21 @@ internal sealed class PingCheck
                 clockResult.ClientElapsedMs,
                 serverElapsedMs);
         }
-        else if (clockResult.IsClientAhead)
+        else if (shouldLogClock)
         {
-            player.Logger.LogDebug(
-                "Client clock inconsistency for player {0}: client advanced {1:F0}ms while the server advanced {2:F0}ms (tolerance {3}ms). Observe-only, no action taken.",
+            // A lag spike can cause a single entry; a speed hack tool causes one with every ping.
+            player.Logger.LogWarning(
+                "Client clock runs too fast for player {0}: client advanced {1:F0}ms while the server advanced {2:F0}ms (factor {3:F2}, tolerance {4}ms), {5} time(s) since the last entry. Observe-only, no action taken.",
                 player.Name,
                 clockResult.ClientElapsedMs,
                 serverElapsedMs,
-                config.PingClockToleranceMs);
+                clockResult.ClientElapsedMs / Math.Max(1.0, serverElapsedMs),
+                config.PingClockToleranceMs,
+                clockFindings);
         }
         else
         {
-            // Client clock is within expected tolerance; no action taken.
+            // Client clock is within expected tolerance, or was logged just before; no action taken.
         }
 
         if (player.Attributes is { } attributes)

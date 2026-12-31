@@ -18,6 +18,22 @@ using NUnit.Framework;
 public class ClientReadyAfterMapChangeTests
 {
     /// <summary>
+    /// Tests that a client-ready packet is ignored when it arrives after the player already went back to the
+    /// character selection.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async Task ClientReadyWithoutCharacterIsIgnoredAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        await player.RemoveFromGameAsync().ConfigureAwait(false);
+
+        await player.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+
+        Assert.That(player.CurrentMap, Is.Null);
+    }
+
+    /// <summary>
     /// Tests that a repeated client-ready packet does not add the player to the
     /// area of interest a second time. The bucket does not deduplicate its entries,
     /// and its removal only strips the first occurrence, so a duplicate entry would

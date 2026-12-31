@@ -83,10 +83,12 @@ public static class AttributeSystemExtensions
 
             if (value.ConstantValue is not null)
             {
-                elements = elements.Concat(value.ConstantValue.GetAsEnumerable());
+                // A copy, like the constant operands of the relationships: subscribing to the element of the
+                // configuration, which lives as long as the server, would keep the attribute system alive.
+                elements = elements.Append(new ConstantElement(value.ConstantValue.Value, value.ConstantValue.AggregateType));
             }
 
-            var composableResult = new ComposableAttribute(targetDefinition, result.AggregateType, value.MaximumValue);
+            var composableResult = new RelatedValuesAttribute(targetDefinition, result.AggregateType, value.MaximumValue);
 
             elements.ForEach(element => composableResult.AddElement(element));
             return composableResult;

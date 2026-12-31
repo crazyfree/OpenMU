@@ -127,6 +127,26 @@ public class MagicEffectsListUpdateTests
         update.Verify(v => v.UpdateMagicEffectAsync(effect, player), Times.Once);
     }
 
+    /// <summary>
+    /// An active effect which ends while it's recast is replaced by the fresh effect.
+    /// </summary>
+    [Test]
+    public async ValueTask EffectWhichEndsDuringTheRecastIsReplacedAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var first = CreateEffect(TimeSpan.FromSeconds(30), new ConstantElement(10));
+        await player.MagicEffectList.AddEffectAsync(first).ConfigureAwait(false);
+
+        // The value is read between the check for an ended effect and the reset of its timer.
+        var element = new Mock<IElement>();
+        element.Setup(e => e.Value).Callback(first.Dispose).Returns(20);
+        await using var recast = CreateEffect(TimeSpan.FromSeconds(90), element.Object);
+        await player.MagicEffectList.AddEffectAsync(recast).ConfigureAwait(false);
+
+        Assert.That(player.MagicEffectList.TryGetEffect(EffectNumber, out var active), Is.True);
+        Assert.That(active, Is.SameAs(recast));
+    }
+
     private static MagicEffect CreateEffect(TimeSpan duration, IElement value)
     {
         var definition = new Persistence.BasicModel.MagicEffectDefinition { Number = EffectNumber };

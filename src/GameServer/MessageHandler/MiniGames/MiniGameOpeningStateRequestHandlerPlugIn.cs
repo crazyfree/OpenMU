@@ -44,13 +44,23 @@ internal class MiniGameOpeningStateRequestHandlerPlugIn : IPacketHandlerPlugIn
         await this._requestAction.HandleRequestAsync(player, Convert(eventType), request.EventLevel).ConfigureAwait(false);
     }
 
-    private static MiniGameType Convert(Network.Packets.MiniGameType type)
+    /// <summary>
+    /// Converts the requested mini game type of the packet to the one of the game logic.
+    /// </summary>
+    /// <param name="type">The requested type.</param>
+    /// <returns>The type of the game logic.</returns>
+    /// <remarks>
+    /// Some game clients request the state of the illusion temple with the number of the cursed temple,
+    /// but expect the number of the illusion temple in the answer.
+    /// </remarks>
+    internal static MiniGameType Convert(Network.Packets.MiniGameType type)
     {
         return type switch
         {
             Network.Packets.MiniGameType.ChaosCastle => MiniGameType.ChaosCastle,
             Network.Packets.MiniGameType.DevilSquare => MiniGameType.DevilSquare,
             Network.Packets.MiniGameType.BloodCastle => MiniGameType.BloodCastle,
+            Network.Packets.MiniGameType.CursedTemple => MiniGameType.IllusionTemple,
             Network.Packets.MiniGameType.IllusionTemple => MiniGameType.IllusionTemple,
             Network.Packets.MiniGameType.Doppelganger => MiniGameType.Doppelganger,
             _ => throw new ArgumentOutOfRangeException($"Unknown mini game type {type}", nameof(type)),

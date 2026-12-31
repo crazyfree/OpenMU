@@ -1739,4 +1739,202 @@
   <data name="GameEventPublisherConfiguration_PublishChatMessages_Name" xml:space="preserve">
     <value>发布战盟、联盟和世界聊天</value>
   </data>
+  <data name="PartyPasswordChatCommandPlugIn_Name" xml:space="preserve">
+    <value>队伍密码命令</value>
+  </data>
+  <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理聊天命令 /setpt。/setpt &lt;密码&gt; 开放自己的队伍，/setpt off 关闭，/setpt &lt;队长&gt; &lt;密码&gt; 加入同一游戏服务器上其他玩家的队伍。</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name" xml:space="preserve">
+    <value>成功率（%）</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description" xml:space="preserve">
+    <value>添加或提升物品追加属性的成功率，以百分比表示。</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name" xml:space="preserve">
+    <value>失败结果</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
+    <value>提升失败时对现有追加属性的处理：不变、恢复到基础等级（例如 +4），或移除。</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption" xml:space="preserve">
+    <value>每个 IP 的最大账号数</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
+    <value>同一 IP 地址在所有游戏服务器上的最大账号总数，包括在线账号和离线挂机账号。0 表示不限制。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugIn_Name" xml:space="preserve">
+    <value>新玩家经验加成</value>
+  </data>
+  <data name="NewPlayerExperiencePlugIn_Description" xml:space="preserve">
+    <value>在非 PvP 游戏服务器上，提高新注册账号获得的经验倍数。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name" xml:space="preserve">
+    <value>经验倍数</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description" xml:space="preserve">
+    <value>1 = 无加成。该值与服务器经验倍率相乘：服务器倍率为 0.8 时，设为 1.5 的结果是 1.2。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Name" xml:space="preserve">
+    <value>持续天数</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Description" xml:space="preserve">
+    <value>账号注册后享受加成的天数。</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name" xml:space="preserve">
+    <value>注册起始时间 (UTC)</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
+    <value>在此时间之前注册的账号没有加成，例如服务器的开服日期。</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Name" xml:space="preserve">
+    <value>中毒伤害上限</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Description" xml:space="preserve">
+    <value>限制玩家的中毒效果对怪物造成的伤害，避免仅靠中毒击杀首领。</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name" xml:space="preserve">
+    <value>每次最大伤害</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
+    <value>中毒每 3 秒对怪物造成一次伤害。按通常的当前生命值 3% 计算，600 只影响生命值超过 20000 的怪物。</value>
+  </data>
+  <data name="ChaosMixRatesPlugIn_Name" xml:space="preserve">
+    <value>玛雅合成：幸运、技能和追加几率</value>
+  </data>
+  <data name="ChaosMixRatesPlugIn_Description" xml:space="preserve">
+    <value>配置玛雅合成时附加幸运、技能或追加的几率。未启用时使用内置几率。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name" xml:space="preserve">
+    <value>玛雅武器：幸运 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description" xml:space="preserve">
+    <value>成功率为 0% 时的几率，另加成功率加成。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name" xml:space="preserve">
+    <value>玛雅武器：技能 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description" xml:space="preserve">
+    <value>成功率为 0% 时的几率，另加成功率加成。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name" xml:space="preserve">
+    <value>玛雅武器：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name" xml:space="preserve">
+    <value>玛雅武器：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name" xml:space="preserve">
+    <value>玛雅武器：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name" xml:space="preserve">
+    <value>玛雅武器：成功率 100% 时的加成</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description" xml:space="preserve">
+    <value>成功率 100% 时增加的百分点，成功率较低时按比例减少。幸运和技能获得全部加成，三种追加平均分配。设为 0 则几率与成功率无关。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name" xml:space="preserve">
+    <value>一代翅膀：幸运 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description" xml:space="preserve">
+    <value>成功率为 0% 时的几率，另加成功率加成。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name" xml:space="preserve">
+    <value>一代翅膀：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name" xml:space="preserve">
+    <value>一代翅膀：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name" xml:space="preserve">
+    <value>一代翅膀：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name" xml:space="preserve">
+    <value>一代翅膀：成功率 100% 时的加成</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description" xml:space="preserve">
+    <value>成功率 100% 时增加的百分点，成功率较低时按比例减少。幸运和技能获得全部加成，三种追加平均分配。设为 0 则几率与成功率无关。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name" xml:space="preserve">
+    <value>二代翅膀：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name" xml:space="preserve">
+    <value>二代翅膀：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name" xml:space="preserve">
+    <value>二代翅膀：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name" xml:space="preserve">
+    <value>三代翅膀：追加 +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name" xml:space="preserve">
+    <value>三代翅膀：追加 +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name" xml:space="preserve">
+    <value>三代翅膀：追加 +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description" xml:space="preserve">
+    <value>所有合成物品中获得该追加的比例。每件物品最多获得三种之一；总和超过 100% 时，较高的追加优先。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name" xml:space="preserve">
+    <value>彩云兽：追加 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description" xml:space="preserve">
+    <value>合成的彩云兽获得追加的几率。</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name" xml:space="preserve">
+    <value>彩云兽：第二追加 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
+    <value>第一次获得追加后再次抽取的几率。若抽到相同追加则无效果。</value>
+  </data>
+  <data name="LoginCheckPlugIn_Name" xml:space="preserve">
+    <value>登录检查：记录 VPN 和模拟器</value>
+  </data>
+  <data name="LoginCheckPlugIn_Description" xml:space="preserve">
+    <value>每次登录都会在日志中写入一行：账号、IP 地址、该地址是否属于 VPN 提供商或数据中心，以及手机应用上报的信息：经过哈希处理的设备 ID，安卓上还包括模拟器迹象、已启用的 VPN 和移动数据。不会拒绝任何登录。</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
+    <value>VPN 列表地址</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Description" xml:space="preserve">
+    <value>文本文件的地址，每行一个 IPv4 网段。服务器每天下载一次。玩家的地址不会发送到任何地方。留空 = 不使用。</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Name" xml:space="preserve">
+    <value>数据中心列表地址</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Description" xml:space="preserve">
+    <value>数据中心网段的列表，格式相同。许多 VPN 使用这些网段，但也有一些公司使用。</value>
+  </data>
 </root>

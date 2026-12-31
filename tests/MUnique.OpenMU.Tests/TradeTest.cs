@@ -61,6 +61,54 @@ public class TradeTest
     }
 
     /// <summary>
+    /// Tests that an unanswered request ends for both players when one of them goes back to the character
+    /// selection, and that a late answer doesn't open a trade.
+    /// </summary>
+    /// <param name="requesterLeaves">If set to <c>true</c>, the requester leaves; otherwise, the requested player.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async ValueTask LeavingPlayerEndsUnansweredRequestAsync(bool requesterLeaves)
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var requested = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(requester, requested).ConfigureAwait(false), Is.True);
+        var (leaving, staying) = requesterLeaves ? (requester, requested) : (requested, requester);
+
+        await leaving.RemoveFromGameAsync().ConfigureAwait(false);
+        await new TradeAcceptAction().HandleTradeAcceptAsync(requested, true).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(leaving.TradingPartner, Is.Null);
+            Assert.That(staying.TradingPartner, Is.Null);
+            Assert.That(staying.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+        });
+        Mock.Get(staying.ViewPlugIns.GetPlugIn<IShowTradeRequestAnswerPlugIn>()!).Verify(view => view.ShowTradeRequestAnswerAsync(false), Times.Once);
+    }
+
+    /// <summary>
+    /// Tests that an open trade is cancelled and the items come back when a player goes back to the character selection.
+    /// </summary>
+    [Test]
+    public async ValueTask LeavingPlayerCancelsOpenTradeAsync()
+    {
+        var leaving = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var staying = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var item = this.GetItem();
+        await leaving.Inventory!.AddItemAsync(20, item).ConfigureAwait(false);
+        var inventory = leaving.Inventory;
+        await new TradeRequestAction().RequestTradeAsync(leaving, staying).ConfigureAwait(false);
+        await new TradeAcceptAction().HandleTradeAcceptAsync(staying, true).ConfigureAwait(false);
+        await new MoveItemAction().MoveItemAsync(leaving, 20, Storages.Inventory, 0, Storages.Trade).ConfigureAwait(false);
+
+        await leaving.RemoveFromGameAsync().ConfigureAwait(false);
+
+        Assert.That(inventory.ItemStorage.Items, Is.EquivalentTo(new[] { item }));
+        Assert.That(staying.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+        Assert.That(staying.TradingPartner, Is.Null);
+    }
+
+    /// <summary>
     /// Tests the cancellation of a trade.
     /// </summary>
     [Test]

@@ -88,6 +88,7 @@ public class HitAction
             var magicEffect = powerUpDef.TargetAttribute == Stats.IsPoisoned
                 ? new PoisonMagicEffect(powerUp, effectDefinition, TimeSpan.FromSeconds(powerUpDuration.Value), player, target)
                 : new MagicEffect(powerUp, effectDefinition, TimeSpan.FromSeconds(powerUpDuration.Value));
+            (powerUpDuration as IDisposable)?.Dispose();
             await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
             effectApplied = true;
         }

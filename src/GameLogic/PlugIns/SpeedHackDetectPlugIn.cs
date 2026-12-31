@@ -104,7 +104,6 @@ public class SpeedHackDetectPlugIn : IFeaturePlugIn, ISupportCustomConfiguration
 
         var state = this.GetState(player);
         var violationSeverity = SpeedHackViolationSeverity.None;
-        var positionMismatchSeverity = SpeedHackViolationSeverity.None;
         var startPoint = steps.Span[0].From;
         lock (state.Lock)
         {
@@ -118,7 +117,7 @@ public class SpeedHackDetectPlugIn : IFeaturePlugIn, ISupportCustomConfiguration
                 violationSeverity = walkEvaluation.Severity;
                 if (!walkEvaluation.IsViolation)
                 {
-                    positionMismatchSeverity = this._walkCheck.PenalizePositionMismatch(player, config, state, startPoint.EuclideanDistanceTo(player.Position));
+                    WalkSpeedCheck.ObservePositionMismatch(player, config, startPoint.EuclideanDistanceTo(player.Position));
                 }
             }
         }
@@ -128,15 +127,9 @@ public class SpeedHackDetectPlugIn : IFeaturePlugIn, ISupportCustomConfiguration
             eventArgs.Severity = violationSeverity;
             await this._violationRecorder.RecordAsync(player, state, config, violationSeverity).ConfigureAwait(false);
         }
-        else if (positionMismatchSeverity is not SpeedHackViolationSeverity.None)
-        {
-            // PlayerMovement validates the offset independently and resynchronizes the client
-            // when it's too large. The mismatch still contributes to warnings and punishments.
-            await this._violationRecorder.RecordAsync(player, state, config, positionMismatchSeverity).ConfigureAwait(false);
-        }
         else
         {
-            // Neither the walk pace check nor the position mismatch recorded a violation.
+            // The walk pace check recorded no violation.
         }
     }
 

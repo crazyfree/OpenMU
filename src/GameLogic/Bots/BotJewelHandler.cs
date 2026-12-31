@@ -17,7 +17,7 @@ using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 /// The policy mirrors common player behavior: Bless (always succeeds) pushes the weakest equipped
 /// piece towards +6, whether it has luck or not; Soul (50%, +25% with luck; a failure at +6 drops
 /// the item to +5, from +7 on it resets it to +0) is only risked with a spare in stock, on plain
-/// items only at +6 and up to +9 only on lucky ones; Life (50%, removes the option on failure) is
+/// items only at +6 and up to +9 only on lucky ones; Life (30%, removes the option on failure) is
 /// used sparingly on already upgraded gear. Only a couple of jewels are spent per trip, so the
 /// upgrades trickle in over many visits like for a player instead of the whole hoard being burned
 /// at once.

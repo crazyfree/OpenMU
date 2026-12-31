@@ -117,15 +117,23 @@ internal class ClientListener
 
     private async ValueTask OnClientDisconnectAsync(Client client)
     {
-        foreach (var plugin in this.ClientSocketDisconnectPlugins)
+        try
         {
-            plugin.OnAfterDisconnect(client);
-        }
+            foreach (var plugin in this.ClientSocketDisconnectPlugins)
+            {
+                plugin.OnAfterDisconnect(client);
+            }
 
-        this._logger.LogDebug("Connection to Client {0}:{1} disconnected.", client.Address, client.Port);
-        using (await this._clientListLock.LockAsync().ConfigureAwait(false))
+            this._logger.LogDebug("Connection to Client {0}:{1} disconnected.", client.Address, client.Port);
+            using (await this._clientListLock.LockAsync().ConfigureAwait(false))
+            {
+                this.Clients.Remove(client);
+            }
+        }
+        finally
         {
-            this.Clients.Remove(client);
+            // Its timer would keep running and hold the client and its connection forever.
+            client.Dispose();
         }
 
         this.ConnectedClientsChanged?.Invoke(this, EventArgs.Empty);

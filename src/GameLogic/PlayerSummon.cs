@@ -84,6 +84,7 @@ internal sealed class PlayerSummon
         if (this.Current is { } summon)
         {
             // remove summon, if exists
+            await summon.Monster.StopWalkingAsync().ConfigureAwait(false);
             await summon.Monster.CurrentMap.RemoveAsync(summon.Monster).ConfigureAwait(false);
             summon.Monster.Dispose();
             this.OnDied();
@@ -99,6 +100,8 @@ internal sealed class PlayerSummon
     {
         if (this.AliveMonster is { } summon)
         {
+            // Otherwise, it would continue its walk on the next map.
+            await summon.StopWalkingAsync().ConfigureAwait(false);
             await map.RemoveAsync(summon).ConfigureAwait(false);
         }
     }
@@ -111,6 +114,7 @@ internal sealed class PlayerSummon
     {
         if (this.AliveMonster is { } summon)
         {
+            summon.CurrentMap = map;
             await map.AddAsync(summon).ConfigureAwait(false);
             summon.OnSpawn();
         }

@@ -36,6 +36,22 @@ internal sealed class SpeedHackState
     public long? LastAttackTokenUpdateTimestamp { get; set; }
 
     /// <summary>
+    /// Gets or sets the moving average of the time between the last attacks in milliseconds,
+    /// or <c>null</c> after a pause.
+    /// </summary>
+    public double? AverageAttackIntervalMs { get; set; }
+
+    /// <summary>
+    /// Gets the throttle of the log entries about attacks which were too fast.
+    /// </summary>
+    public LogThrottle AttackLogThrottle { get; } = new();
+
+    /// <summary>
+    /// Gets the throttle of the log entries about a client clock which runs too fast.
+    /// </summary>
+    public LogThrottle ClockLogThrottle { get; } = new();
+
+    /// <summary>
     /// Gets or sets the timestamp of the last issued alert.
     /// </summary>
     public long? LastAlertTimestamp { get; set; }

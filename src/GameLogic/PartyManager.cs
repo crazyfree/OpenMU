@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using MUnique.OpenMU.GameLogic.Views.Party;
+using Nito.AsyncEx;
 
 /// <summary>
 /// Manages party creation and tracks character-to-party membership for member reconnection.
@@ -12,6 +13,8 @@ using MUnique.OpenMU.GameLogic.Views.Party;
 public sealed class PartyManager : IPartyManager
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Party> _partyByCharacterName = new(StringComparer.Ordinal);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _passwordByLeaderName = new(StringComparer.Ordinal);
+    private readonly AsyncLock _joinLock = new();
     private readonly ILogger<Party> _partyLogger;
     private readonly byte _maxPartySize;
 
@@ -69,6 +72,33 @@ public sealed class PartyManager : IPartyManager
         // Send the full party state to the rejoined player since they missed updates while offline.
         await member.InvokeViewPlugInAsync<IUpdatePartyListPlugIn>(p => p.UpdatePartyListAsync()).ConfigureAwait(false);
         await member.InvokeViewPlugInAsync<IPartyHealthViewPlugIn>(p => p.UpdatePartyHealthAsync()).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public void SetPartyPassword(string leaderName, string password)
+        => this._passwordByLeaderName[leaderName] = password;
+
+    /// <inheritdoc />
+    public bool RemovePartyPassword(string leaderName)
+        => this._passwordByLeaderName.TryRemove(leaderName, out _);
+
+    /// <inheritdoc />
+    public string? GetPartyPassword(string leaderName)
+        => this._passwordByLeaderName.GetValueOrDefault(leaderName);
+
+    /// <inheritdoc />
+    public async ValueTask<bool> JoinPartyAsync(IPartyMember leader, IPartyMember newMember)
+    {
+        // Without the lock, two players who join a leader without a party at the same time would create two parties.
+        using var l = await this._joinLock.LockAsync().ConfigureAwait(false);
+        if (leader.Party is { } existingParty)
+        {
+            return await existingParty.AddAsync(newMember).ConfigureAwait(false);
+        }
+
+        var party = this.CreateParty();
+        return await party.AddAsync(leader).ConfigureAwait(false)
+            && await party.AddAsync(newMember).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

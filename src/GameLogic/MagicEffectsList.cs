@@ -474,6 +474,24 @@ public class MagicEffectsList : AsyncDisposable
     }
 
     /// <summary>
+    /// Drops the entry of an ended effect with its bookkeeping, and tracks the fresh effect instead.
+    /// </summary>
+    /// <param name="endedEffect">The ended effect, which is still tracked.</param>
+    /// <param name="freshEffect">The fresh effect.</param>
+    /// <remarks>Caller must hold <see cref="_sync"/>.</remarks>
+    private void ReplaceEndedEffect(MagicEffect endedEffect, MagicEffect freshEffect)
+    {
+        this._activeEffects.Remove(endedEffect.Id);
+        this._contains[endedEffect.Id] = false;
+        foreach (var powerUp in endedEffect.PowerUpElements)
+        {
+            this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
+        }
+
+        this.AddFreshEffect(freshEffect);
+    }
+
+    /// <summary>
     /// Updates the effect.
     /// </summary>
     /// <param name="effect">The effect.</param>
@@ -486,17 +504,8 @@ public class MagicEffectsList : AsyncDisposable
         MagicEffect magicEffect = this._activeEffects[effect.Id];
         if (magicEffect.IsDisposed || magicEffect.IsDisposing)
         {
-            // Stale corpse entry from a publish race: drop it with its
-            // bookkeeping and track the fresh effect instead of calling
-            // ResetTimer() on a dead timer, which would throw.
-            this._activeEffects.Remove(magicEffect.Id);
-            this._contains[magicEffect.Id] = false;
-            foreach (var powerUp in magicEffect.PowerUpElements)
-            {
-                this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
-            }
-
-            this.AddFreshEffect(effect);
+            // Stale corpse entry from a publish race.
+            this.ReplaceEndedEffect(magicEffect, effect);
             return true;
         }
 
@@ -510,7 +519,13 @@ public class MagicEffectsList : AsyncDisposable
         //// I change the existing Timer and Buff Value, without removing the effect itself.
         //// This doesn't only save traffic, it also looks better in game.
         magicEffect.Duration = effect.Duration;
-        magicEffect.ResetTimer();
+        if (!magicEffect.TryResetTimer())
+        {
+            // It ended after the check above, because its timer doesn't wait for our lock.
+            this.ReplaceEndedEffect(magicEffect, effect);
+            return true;
+        }
+
         updatedEffect = magicEffect;
 
         if (magicEffect.PowerUpElements.Select(e => e.Element)
@@ -530,7 +545,8 @@ public class MagicEffectsList : AsyncDisposable
             this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
         }
 
-        magicEffect.PowerUpElements = effect.PowerUpElements;
+        // The replaced effect gets the previous elements, so that they're disposed together with it.
+        (magicEffect.PowerUpElements, effect.PowerUpElements) = (effect.PowerUpElements, magicEffect.PowerUpElements);
         foreach (var powerUp in magicEffect.PowerUpElements)
         {
             this._owner.Attributes.AddElement(powerUp.Element, powerUp.Target);

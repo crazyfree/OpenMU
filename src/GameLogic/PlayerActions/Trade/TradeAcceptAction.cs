@@ -18,6 +18,14 @@ public class TradeAcceptAction : BaseTradeAction
     /// <param name="accept">Indicates if the trader accepted the trade request.</param>
     public async ValueTask HandleTradeAcceptAsync(ITrader tradeAccepter, bool accept)
     {
+        if (tradeAccepter.PlayerState.CurrentState != PlayerState.TradeRequested)
+        {
+            // The requester may have left in the meantime. Cancelling here could restore an inventory
+            // backup which belongs to something else, e.g. to an opened NPC dialog.
+            tradeAccepter.Logger.LogDebug("Ignoring trade answer of {Trader}: there is no open request.", tradeAccepter.Name);
+            return;
+        }
+
         var tradePartner = tradeAccepter.TradingPartner;
         if (accept && (HasOpenStore(tradeAccepter) || (tradePartner is not null && HasOpenStore(tradePartner))))
         {

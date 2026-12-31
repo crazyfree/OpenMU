@@ -1779,4 +1779,202 @@
   <data name="DiscordIntegrationFeaturePlugIn_Description" xml:space="preserve">
     <value>Tells game clients which ask for it how the server is connected to Discord (invite link, Rich Presence application, account link, mirrored chats), lets players link their account from the client, and sends them messages written in Discord as such.</value>
   </data>
+  <data name="PartyPasswordChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Party password command</value>
+  </data>
+  <data name="PartyPasswordChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles the chat command '/setpt'. '/setpt &lt;password&gt;' opens the own party, '/setpt off' closes it, and '/setpt &lt;leader&gt; &lt;password&gt;' joins the party of another player on the same game server.</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name" xml:space="preserve">
+    <value>Success Rate %</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description" xml:space="preserve">
+    <value>The success rate percentage of adding or increasing the item option.</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name" xml:space="preserve">
+    <value>Result of a failure</value>
+  </data>
+  <data name="LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description" xml:space="preserve">
+    <value>What happens with the existing option when increasing it fails: nothing, back to the base level (e.g. +4), or it is removed.</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption" xml:space="preserve">
+    <value>Maximum Accounts Per Ip</value>
+  </data>
+  <data name="MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description" xml:space="preserve">
+    <value>The maximum number of accounts of the same IP address, online and in offline sessions, on all game servers together. 0 = no limit.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugIn_Name" xml:space="preserve">
+    <value>New player experience bonus</value>
+  </data>
+  <data name="NewPlayerExperiencePlugIn_Description" xml:space="preserve">
+    <value>Multiplies the experience of recently registered accounts on the game servers without PvP.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name" xml:space="preserve">
+    <value>Experience Multiplier</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description" xml:space="preserve">
+    <value>1 = no bonus. It multiplies the experience rate of the server: 1.5 on a server with a rate of 0.8 results in 1.2.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Name" xml:space="preserve">
+    <value>Duration In Days</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_DurationInDays_Description" xml:space="preserve">
+    <value>The number of days after the registration of the account in which the bonus applies.</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name" xml:space="preserve">
+    <value>Registered Since (UTC)</value>
+  </data>
+  <data name="NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description" xml:space="preserve">
+    <value>Accounts which registered before get no bonus, e.g. the release date of the server.</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Name" xml:space="preserve">
+    <value>Poison damage limit</value>
+  </data>
+  <data name="PoisonDamageLimitPlugIn_Description" xml:space="preserve">
+    <value>Limits the damage which poison of players deals to monsters, so that bosses can't be killed with poison alone.</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name" xml:space="preserve">
+    <value>Maximum Damage Per Tick</value>
+  </data>
+  <data name="PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description" xml:space="preserve">
+    <value>Poison hurts a monster every 3 seconds. 600 only affects monsters with more than 20000 health, at the usual 3 % of the current health.</value>
+  </data>
+  <data name="ChaosMixRatesPlugIn_Name" xml:space="preserve">
+    <value>Chaos Machine: luck, skill and option rates</value>
+  </data>
+  <data name="ChaosMixRatesPlugIn_Description" xml:space="preserve">
+    <value>Configures the chances with which mixes of the Chaos Machine add luck, the skill or an item option. While it is not active, the built-in rates apply.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name" xml:space="preserve">
+    <value>Chaos weapons: Luck (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description" xml:space="preserve">
+    <value>Chance at a success rate of 0 %. The bonus for the success rate is added to it.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name" xml:space="preserve">
+    <value>Chaos weapons: Skill (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description" xml:space="preserve">
+    <value>Chance at a success rate of 0 %. The bonus for the success rate is added to it.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name" xml:space="preserve">
+    <value>Chaos weapons: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name" xml:space="preserve">
+    <value>Chaos weapons: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name" xml:space="preserve">
+    <value>Chaos weapons: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name" xml:space="preserve">
+    <value>Chaos weapons: Bonus at 100 % success rate</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description" xml:space="preserve">
+    <value>Percentage points added at a success rate of 100 %, and proportionally less below. Luck and skill get all of it, the three options share it evenly. 0 makes the chances independent of the success rate.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name" xml:space="preserve">
+    <value>1st level wings: Luck (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description" xml:space="preserve">
+    <value>Chance at a success rate of 0 %. The bonus for the success rate is added to it.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name" xml:space="preserve">
+    <value>1st level wings: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name" xml:space="preserve">
+    <value>1st level wings: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name" xml:space="preserve">
+    <value>1st level wings: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name" xml:space="preserve">
+    <value>1st level wings: Bonus at 100 % success rate</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description" xml:space="preserve">
+    <value>Percentage points added at a success rate of 100 %, and proportionally less below. Luck and skill get all of it, the three options share it evenly. 0 makes the chances independent of the success rate.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name" xml:space="preserve">
+    <value>2nd level wings: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name" xml:space="preserve">
+    <value>2nd level wings: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name" xml:space="preserve">
+    <value>2nd level wings: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name" xml:space="preserve">
+    <value>3rd level wings: Option +4 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name" xml:space="preserve">
+    <value>3rd level wings: Option +8 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name" xml:space="preserve">
+    <value>3rd level wings: Option +12 (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description" xml:space="preserve">
+    <value>Share of all created items which get exactly this option. An item gets at most one of the three; if they add up to more than 100 %, the higher options take precedence.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name" xml:space="preserve">
+    <value>Dinorant: Option (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description" xml:space="preserve">
+    <value>Chance that a created Dinorant gets an option.</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name" xml:space="preserve">
+    <value>Dinorant: Second option (%)</value>
+  </data>
+  <data name="ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description" xml:space="preserve">
+    <value>Chance of another roll, if the first one gave an option. It adds nothing if it hits the same option again.</value>
+  </data>
+  <data name="LoginCheckPlugIn_Name" xml:space="preserve">
+    <value>Login check: log VPNs and emulators</value>
+  </data>
+  <data name="LoginCheckPlugIn_Description" xml:space="preserve">
+    <value>Writes a line to the log for every login: account, IP address, whether the address belongs to a VPN provider or a data center, and what the mobile app reports: a scrambled device ID, and on Android signs of an emulator, an active VPN and mobile data. It never refuses a login.</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Name" xml:space="preserve">
+    <value>VPN list address</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_VpnListUrl_Description" xml:space="preserve">
+    <value>The address of a text file with one IPv4 network per line. The server downloads it once a day. The addresses of players are not sent anywhere. Empty = not used.</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Name" xml:space="preserve">
+    <value>Data center list address</value>
+  </data>
+  <data name="LoginCheckPlugInConfiguration_DataCenterListUrl_Description" xml:space="preserve">
+    <value>The same for the networks of data centers. Many VPNs use them, but also some companies.</value>
+  </data>
 </root>

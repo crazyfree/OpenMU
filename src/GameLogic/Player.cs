@@ -26,6 +26,7 @@ using MUnique.OpenMU.GameLogic.Views.Guild;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.MuHelper;
 using MUnique.OpenMU.GameLogic.Views.Quest;
+using MUnique.OpenMU.GameLogic.Views.Trade;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Pathfinding;
@@ -270,6 +271,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Gets or sets a custom login result to override the default when login fails.
     /// </summary>
     public Views.Login.LoginResult? LoginResultOverride { get; set; }
+
+    /// <summary>
+    /// Gets the login name of the account which is about to be played by this player: while a login of this player
+    /// is in progress, or while its offline session is starting. Otherwise, it's <c>null</c>.
+    /// </summary>
+    public string? PendingLoginName { get; internal set; }
 
     /// <summary>
     /// Gets the point in time (UTC) when the client of this player reported the last time that it's alive,
@@ -1366,6 +1373,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public async ValueTask RemoveFromGameAsync()
     {
+        // When the player disconnects, it's already done. Here it's for the way back to the character selection.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
+
         if (this.Party is { } party)
         {
             await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
@@ -2622,12 +2632,43 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private async ValueTask CloseTradeIfNeededAsync()
     {
+        await this.WithdrawTradeRequestAsync().ConfigureAwait(false);
+
         if (this.PlayerState.CurrentState == GameLogic.PlayerState.TradeButtonPressed
             || this.PlayerState.CurrentState == GameLogic.PlayerState.TradeOpened)
         {
             var cancelAction = new TradeCancelAction();
             await cancelAction.CancelTradeAsync(this).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Ends a trade request which wasn't answered yet, so that the partner can't accept it after this player left.
+    /// </summary>
+    /// <remarks>
+    /// It's not cancelled like an open trade: there is no backup of the inventory yet, and the temporary
+    /// storage may still contain items of another window.
+    /// </remarks>
+    private async ValueTask WithdrawTradeRequestAsync()
+    {
+        if (this.PlayerState.CurrentState != GameLogic.PlayerState.TradeRequested
+            || !await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var partner = this.TradingPartner;
+        this.TradingPartner = null;
+        if (partner is null
+            || !ReferenceEquals(partner.TradingPartner, this)
+            || partner.PlayerState.CurrentState != GameLogic.PlayerState.TradeRequested
+            || !await partner.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        await partner.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(false)).ConfigureAwait(false);
+        partner.TradingPartner = null;
     }
 
     private sealed record PendingMapChangeDeath(Character Character, IAttacker? Killer, DeathInformation Information);

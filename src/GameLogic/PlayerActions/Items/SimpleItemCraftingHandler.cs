@@ -245,8 +245,9 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// Randomly adds skill to the <paramref name="resultItem"/>.
     /// </summary>
     /// <param name="resultItem">The result item.</param>
+    /// <param name="player">The player.</param>
     /// <param name="successRate">The crafting combination success rate.</param>
-    protected virtual void AddRandomSkill(Item resultItem, byte successRate)
+    protected virtual void AddRandomSkill(Item resultItem, Player player, byte successRate)
     {
         if (this._settings.ResultItemSkillChance > 0 && Rand.NextRandomBool(this._settings.ResultItemSkillChance)
             && !resultItem.HasSkill
@@ -274,7 +275,7 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
 
             this.AddRandomLuckOption(resultItem, player, successRate);
             this.AddRandomItemOption(resultItem, player, successRate);
-            this.AddRandomSkill(resultItem, successRate);
+            this.AddRandomSkill(resultItem, player, successRate);
             this.AddRandomExcellentOptions(resultItem, player);
 
             resultItem.Durability = craftingResultItem.Durability ?? resultItem.GetMaximumDurabilityOfOnePiece();

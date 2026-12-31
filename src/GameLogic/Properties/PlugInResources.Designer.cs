@@ -1699,6 +1699,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to What happens with the existing option when increasing it fails: nothing, back to the base level (e.g. +4), or it is removed..
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Result of a failure.
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_FailResult_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The success rate percentage of adding or increasing the item option..
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Success Rate %.
+        /// </summary>
+        public static string LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name {
+            get {
+                return ResourceManager.GetString("LifeJewelConsumeHandlerPlugInConfiguration_SuccessRatePercentage_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Lists all the commands..
         /// </summary>
         public static string ListCommand_Description {
@@ -4678,6 +4714,12 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized MaximumConnectionsPerIpPlugInConfiguration_MaximumConnectionsPerIp_Caption text.</summary>
         public static string MaximumConnectionsPerIpPlugInConfiguration_MaximumConnectionsPerIp_Caption => ResourceManager.GetString("MaximumConnectionsPerIpPlugInConfiguration_MaximumConnectionsPerIp_Caption", resourceCulture)!;
 
+        /// <summary>Gets the localized MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption text.</summary>
+        public static string MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption => ResourceManager.GetString("MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description text.</summary>
+        public static string MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description => ResourceManager.GetString("MaximumConnectionsPerIpPlugInConfiguration_MaximumAccountsPerIp_Description", resourceCulture)!;
+
         /// <summary>Gets the localized LoginTimeoutPlugInConfiguration_Timeout_Caption text.</summary>
         public static string LoginTimeoutPlugInConfiguration_Timeout_Caption => ResourceManager.GetString("LoginTimeoutPlugInConfiguration_Timeout_Caption", resourceCulture)!;
 
@@ -4896,5 +4938,197 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("DiscordIntegrationFeaturePlugIn_Description", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Party password command.
+        /// </summary>
+        public static string PartyPasswordChatCommandPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PartyPasswordChatCommandPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the chat command '/setpt'. '/setpt &lt;password&gt;' opens the own party, '/setpt off' closes it, and '/setpt &lt;leader&gt; &lt;password&gt;' joins the party of another player on the same game server..
+        /// </summary>
+        public static string PartyPasswordChatCommandPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PartyPasswordChatCommandPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugIn_Name text.</summary>
+        public static string NewPlayerExperiencePlugIn_Name => ResourceManager.GetString("NewPlayerExperiencePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugIn_Description text.</summary>
+        public static string NewPlayerExperiencePlugIn_Description => ResourceManager.GetString("NewPlayerExperiencePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_ExperienceMultiplier_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_DurationInDays_Name text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_DurationInDays_Name => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_DurationInDays_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_DurationInDays_Description text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_DurationInDays_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_DurationInDays_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description text.</summary>
+        public static string NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description => ResourceManager.GetString("NewPlayerExperiencePlugInConfiguration_RegisteredSinceUtc_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugIn_Name text.</summary>
+        public static string PoisonDamageLimitPlugIn_Name => ResourceManager.GetString("PoisonDamageLimitPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugIn_Description text.</summary>
+        public static string PoisonDamageLimitPlugIn_Description => ResourceManager.GetString("PoisonDamageLimitPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name text.</summary>
+        public static string PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name => ResourceManager.GetString("PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description text.</summary>
+        public static string PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description => ResourceManager.GetString("PoisonDamageLimitPlugInConfiguration_MaximumDamagePerTick_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugIn_Name text.</summary>
+        public static string ChaosMixRatesPlugIn_Name => ResourceManager.GetString("ChaosMixRatesPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugIn_Description text.</summary>
+        public static string ChaosMixRatesPlugIn_Description => ResourceManager.GetString("ChaosMixRatesPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponLuckChance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponSkillChance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponOption4Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponOption8Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponOption12Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ChaosWeaponSuccessRateBonus_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsLuckChance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsOption4Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsOption8Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsOption12Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_FirstWingsSuccessRateBonus_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_SecondWingsOption4Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_SecondWingsOption8Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_SecondWingsOption12Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ThirdWingsOption4Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ThirdWingsOption8Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_ThirdWingsOption12Chance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_DinorantOptionChance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description text.</summary>
+        public static string ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description => ResourceManager.GetString("ChaosMixRatesPlugInConfiguration_DinorantSecondOptionChance_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugIn_Name text.</summary>
+        public static string LoginCheckPlugIn_Name => ResourceManager.GetString("LoginCheckPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugIn_Description text.</summary>
+        public static string LoginCheckPlugIn_Description => ResourceManager.GetString("LoginCheckPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_VpnListUrl_Name text.</summary>
+        public static string LoginCheckPlugInConfiguration_VpnListUrl_Name => ResourceManager.GetString("LoginCheckPlugInConfiguration_VpnListUrl_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_VpnListUrl_Description text.</summary>
+        public static string LoginCheckPlugInConfiguration_VpnListUrl_Description => ResourceManager.GetString("LoginCheckPlugInConfiguration_VpnListUrl_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_DataCenterListUrl_Name text.</summary>
+        public static string LoginCheckPlugInConfiguration_DataCenterListUrl_Name => ResourceManager.GetString("LoginCheckPlugInConfiguration_DataCenterListUrl_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LoginCheckPlugInConfiguration_DataCenterListUrl_Description text.</summary>
+        public static string LoginCheckPlugInConfiguration_DataCenterListUrl_Description => ResourceManager.GetString("LoginCheckPlugInConfiguration_DataCenterListUrl_Description", resourceCulture)!;
     }
 }
