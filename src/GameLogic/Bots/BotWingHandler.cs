@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.Bots;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Offline;
+using MUnique.OpenMU.GameLogic.PlugIns;
 
 /// <summary>
 /// Grants a bot its wings at the classic level milestones, like a player who saves up for them:
@@ -93,6 +94,9 @@ internal static class BotWingHandler
         }
 
         player.Logger.LogDebug("Bot '{Name}' earned its tier {Tier} wings: '{Wings}'.", player.Name, plan.Tier, wings);
+
+        // No player earns wings like this, so they count as a gift of the staff.
+        player.GameContext.PlugInManager.GetPlugInPoint<IStaffItemCreatedPlugIn>()?.StaffItemCreated(player, wings);
 
         try
         {

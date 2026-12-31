@@ -166,18 +166,25 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     /// </returns>
     private async ValueTask<Item?> DoTheMixAsync(IList<CraftingRequiredItemLink> requiredItems, Player player, byte socketSlot, byte successRate)
     {
+        var sourceItems = requiredItems.SelectMany(link => link.Items).Select(item => (Item: item, PreviousLevel: item.Level)).ToList();
         foreach (var requiredItemLink in requiredItems)
         {
             await this.RequiredItemChangeAsync(player, requiredItemLink, true).ConfigureAwait(false);
         }
 
         var resultItems = await this.CreateOrModifyResultItemsAsync(requiredItems, player, socketSlot, successRate).ConfigureAwait(false);
-        var sourceItems = requiredItems.SelectMany(link => link.Items).ToList();
-        var origin = new ItemOrigin(ItemOriginType.Crafting, SourceItems: sourceItems);
-        var plugInPoint = player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>();
-        foreach (var newItem in resultItems.Except(sourceItems))
+        var origin = new ItemOrigin(ItemOriginType.Crafting, SourceItems: sourceItems.Select(source => source.Item).ToList());
+        foreach (var resultItem in resultItems)
         {
-            plugInPoint?.ItemCreated(player, newItem, origin);
+            var sourceIndex = sourceItems.FindIndex(source => ReferenceEquals(source.Item, resultItem));
+            if (sourceIndex < 0)
+            {
+                player.GameContext.PlugInManager.GetPlugInPoint<IItemCreatedPlugIn>()?.ItemCreated(player, resultItem, origin);
+            }
+            else
+            {
+                player.GameContext.PlugInManager.GetPlugInPoint<IItemUsedInCraftingPlugIn>()?.ItemChanged(player, resultItem, sourceItems[sourceIndex].PreviousLevel, true);
+            }
         }
 
         return resultItems.LastOrDefault();
@@ -192,6 +199,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     private async ValueTask RequiredItemChangeAsync(Player player, CraftingRequiredItemLink itemLink, bool success)
     {
         var mixResult = success ? itemLink.ItemRequirement.SuccessResult : itemLink.ItemRequirement.FailResult;
+        var craftingPlugIns = player.GameContext.PlugInManager.GetPlugInPoint<IItemUsedInCraftingPlugIn>();
 
         switch (mixResult)
         {
@@ -202,6 +210,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                     player.Logger.LogDebug("Item {0} is getting destroyed.", item);
                     await player.TemporaryStorage!.RemoveItemAsync(item).ConfigureAwait(false);
                     await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+                    craftingPlugIns?.ItemConsumed(player, item, success);
                     point?.ItemDestroyed(item);
                 }
 
@@ -241,6 +250,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                         item.Level,
                         hadSkill && !item.HasSkill,
                         optionLowered);
+                    craftingPlugIns?.ItemChanged(player, item, previousLevel, success);
                 }
 
                 break;
@@ -256,6 +266,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
 
                     item.Durability = item.GetMaximumDurabilityOfOnePiece();
                     player.Logger.LogDebug("Item {0} was downgraded from level {1} to {2}. Item option was removed.", item, previousLevel, item.Level);
+                    craftingPlugIns?.ItemChanged(player, item, previousLevel, success);
                 }
 
                 break;

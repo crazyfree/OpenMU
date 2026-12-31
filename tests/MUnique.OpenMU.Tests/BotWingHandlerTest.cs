@@ -14,6 +14,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Bots;
+using MUnique.OpenMU.GameLogic.PlugIns;
 
 /// <summary>
 /// Tests the wing milestone policy of <see cref="BotWingHandler"/> - which wings a bot has earned
@@ -70,6 +71,26 @@ public class BotWingHandlerTest
         Assert.That(plan!.Value.Definition.Number, Is.EqualTo(expectedNumber));
         Assert.That(plan.Value.ItemLevel, Is.EqualTo(expectedItemLevel));
         Assert.That(plan.Value.OptionLevel, Is.EqualTo(expectedOptionLevel));
+    }
+
+    /// <summary>
+    /// Plugins get told that the free wings are a gift of the staff, so nobody takes them for a find.
+    /// </summary>
+    [Test]
+    public async ValueTask GrantedWingsAreReportedAsStaffItemAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var bot = await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(player.GameContext).ConfigureAwait(false);
+        AddWingDefinition(bot, FirstTierWingNumber, Stats.PhysicalBaseDmg);
+        bot.Attributes![Stats.Level] = 180;
+        var plugIn = new Mock<IStaffItemCreatedPlugIn>();
+        bot.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint(plugIn.Object);
+
+        await BotWingHandler.TryAdvanceWingsAsync(bot).ConfigureAwait(false);
+
+        var wings = bot.Inventory!.GetItem(InventoryConstants.WingsSlot);
+        Assert.That(wings, Is.Not.Null);
+        plugIn.Verify(p => p.StaffItemCreated(bot, wings!), Times.Once);
     }
 
     /// <summary>

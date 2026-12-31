@@ -95,13 +95,15 @@ public class ItemOriginPlugInPointsTest
         Assert.That(created.Item, Is.SameAs(item));
         Assert.That(created.Origin.Type, Is.EqualTo(ItemOriginType.Crafting));
         Assert.That(created.Origin.SourceItems, Is.EqualTo(new[] { ingredient }));
+        Assert.That(recorder.Consumed, Is.EqualTo(new[] { ((Item)ingredient, true) }));
+        Assert.That(recorder.Changed, Is.Empty);
     }
 
     /// <summary>
-    /// An upgraded item isn't a new one, so it isn't reported.
+    /// An upgraded item isn't a new one, so it's reported as changed.
     /// </summary>
     [Test]
-    public async ValueTask UpgradedItemIsNotReportedAsync()
+    public async ValueTask UpgradedItemIsReportedAsChangedAsync()
     {
         var (player, recorder) = await CreatePlayerAsync().ConfigureAwait(false);
         var upgraded = new Persistence.BasicModel.Item { Id = Guid.NewGuid(), Definition = CreateDefinition(), Durability = 1 };
@@ -116,6 +118,37 @@ public class ItemOriginPlugInPointsTest
 
         Assert.That(item, Is.SameAs(upgraded));
         Assert.That(recorder.Created, Is.Empty);
+        Assert.That(recorder.Changed, Is.EqualTo(new[] { ((Item)upgraded, (byte)0, true) }));
+        Assert.That(upgraded.Level, Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// A failed crafting reports what happened to the items: lost, downgraded, or nothing when they stay as they are.
+    /// </summary>
+    /// <param name="failResult">The result of the failure for the item.</param>
+    /// <param name="isConsumed">If set to <c>true</c>, the item is expected to be lost.</param>
+    /// <param name="isChanged">If set to <c>true</c>, the item is expected to be changed.</param>
+    [TestCase(DataModel.Configuration.ItemCrafting.MixResult.Disappear, true, false)]
+    [TestCase(DataModel.Configuration.ItemCrafting.MixResult.ThirdWingsDowngradedRandom, false, true)]
+    [TestCase(DataModel.Configuration.ItemCrafting.MixResult.ChaosWeaponAndFirstWingsDowngradedRandom, false, true)]
+    [TestCase(DataModel.Configuration.ItemCrafting.MixResult.StaysAsIs, false, false)]
+    public async ValueTask FailedCraftingIsReportedAsync(DataModel.Configuration.ItemCrafting.MixResult failResult, bool isConsumed, bool isChanged)
+    {
+        var (player, recorder) = await CreatePlayerAsync().ConfigureAwait(false);
+        var item = new Persistence.BasicModel.Item { Id = Guid.NewGuid(), Definition = CreateDefinition(), Durability = 1, Level = 9 };
+        await player.TemporaryStorage!.AddItemAsync(item).ConfigureAwait(false);
+        var required = new Persistence.BasicModel.ItemCraftingRequiredItem { MinimumAmount = 1, MaximumAmount = 1, MaximumItemLevel = 15, FailResult = failResult };
+        required.PossibleItems.Add(item.Definition);
+        var settings = new Persistence.BasicModel.SimpleCraftingSettings();
+        settings.RequiredItems.Add(required);
+        settings.ResultItems.Add(new Persistence.BasicModel.ItemCraftingResultItem { ItemDefinition = CreateDefinition() });
+
+        var (result, _) = await new SimpleItemCraftingHandler(settings).DoMixAsync(player, 0).ConfigureAwait(false);
+
+        Assert.That(result, Is.EqualTo(MUnique.OpenMU.GameLogic.Views.NPC.CraftingResult.Failed));
+        Assert.That(recorder.Created, Is.Empty);
+        Assert.That(recorder.Consumed, Is.EqualTo(isConsumed ? new[] { ((Item)item, false) } : []));
+        Assert.That(recorder.Changed, Is.EqualTo(isChanged ? new[] { ((Item)item, (byte)9, false) } : []));
     }
 
     private static ItemDefinition CreateDefinition()
@@ -130,6 +163,7 @@ public class ItemOriginPlugInPointsTest
         var recorder = new Recorder();
         player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IStaffItemCreatedPlugIn>(recorder);
         player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IItemCreatedPlugIn>(recorder);
+        player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IItemUsedInCraftingPlugIn>(recorder);
         return (player, recorder);
     }
 
@@ -137,7 +171,7 @@ public class ItemOriginPlugInPointsTest
     /// Records the calls of the plugin points.
     /// </summary>
     [Guid("0EA8AF92-7218-4D8A-8710-AC0762EE2E4B")]
-    private sealed class Recorder : IStaffItemCreatedPlugIn, IItemCreatedPlugIn
+    private sealed class Recorder : IStaffItemCreatedPlugIn, IItemCreatedPlugIn, IItemUsedInCraftingPlugIn
     {
         /// <summary>
         /// Gets the reported items of the staff.
@@ -148,6 +182,22 @@ public class ItemOriginPlugInPointsTest
         /// Gets the reported new items.
         /// </summary>
         public List<(Player Player, Item Item, ItemOrigin Origin)> Created { get; } = [];
+
+        /// <summary>
+        /// Gets the items which a crafting changed.
+        /// </summary>
+        public List<(Item Item, byte PreviousLevel, bool Success)> Changed { get; } = [];
+
+        /// <summary>
+        /// Gets the items which a crafting consumed.
+        /// </summary>
+        public List<(Item Item, bool Success)> Consumed { get; } = [];
+
+        /// <inheritdoc />
+        public void ItemChanged(Player player, Item item, byte previousLevel, bool success) => this.Changed.Add((item, previousLevel, success));
+
+        /// <inheritdoc />
+        public void ItemConsumed(Player player, Item item, bool success) => this.Consumed.Add((item, success));
 
         /// <inheritdoc />
         public void ItemCreated(Player player, Item item, ItemOrigin origin) => this.Created.Add((player, item, origin));
