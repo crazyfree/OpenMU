@@ -178,6 +178,15 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
         return CreateDefaultConfiguration();
     }
 
+    /// <summary>
+    /// Determines whether the bots of the extra accounts play on the given game server.
+    /// </summary>
+    /// <param name="gameContext">The context of the game server.</param>
+    /// <param name="configuration">The bot configuration.</param>
+    /// <returns><c>True</c>, if they play on this server.</returns>
+    internal static bool IsServerOfExtraAccounts(IGameContext gameContext, BotConfiguration configuration)
+        => gameContext is not IGameServerContext server || server.Id == configuration.ExtraAccountsServerId;
+
     private static BotConfiguration CreateDefaultConfiguration()
     {
         return new BotConfiguration();
@@ -422,13 +431,15 @@ public class BotFeaturePlugIn : IFeaturePlugIn, IPeriodicTaskPlugIn, ISupportCus
 
     /// <summary>
     /// Spawns the bots of the extra accounts which aren't running, as long as the accounts aren't in use. These
-    /// accounts are not part of the partitioned population, so only one server animates them.
+    /// accounts are not part of the partitioned population, so only the configured server animates them.
     /// </summary>
     /// <returns>The number of started bots.</returns>
     private async ValueTask<int> SpawnExtraAccountsAsync(GameContext gameContext, ServerState state, BotConfiguration configuration)
     {
-        if (state.Partition is not { IsGenerator: true })
+        if (!IsServerOfExtraAccounts(gameContext, configuration))
         {
+            // The configured server may have been changed while they were playing here.
+            await state.Manager.StopExtraAccountsAsync(gameContext).ConfigureAwait(false);
             return 0;
         }
 

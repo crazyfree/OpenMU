@@ -20,20 +20,15 @@ internal sealed class BotExtraAccountPreparer
     private const int SecondClassQuestLevel = 150;
 
     /// <summary>
-    /// The Zen a character starts with. The potions for its level are expensive, and it can't warp without Zen.
-    /// </summary>
-    private const int StartMoney = 1_000_000;
-
-    /// <summary>
     /// The builds, in the order in which they are handed out. The elf supports the party, the others deal the damage.
     /// </summary>
     private static readonly Build[] Builds =
     [
-        new(BotClassNumbers.FairyElfNumber, ["NgocLan", "ThuyLinh"], [(Stats.BaseEnergy, 20), (Stats.BaseAgility, 7), (Stats.BaseVitality, 3)]),
-        new(BotClassNumbers.DarkKnightNumber, ["ThienLong", "HungDung"], [(Stats.BaseStrength, 14), (Stats.BaseAgility, 8), (Stats.BaseVitality, 7), (Stats.BaseEnergy, 1)]),
-        new(BotClassNumbers.DarkLordNumber, ["LongVuong", "HacVuong"], [(Stats.BaseStrength, 15), (Stats.BaseAgility, 6), (Stats.BaseVitality, 4), (Stats.BaseLeadership, 3), (Stats.BaseEnergy, 2)]),
-        new(BotClassNumbers.DarkWizardNumber, ["BachVan", "MinhTri"], [(Stats.BaseEnergy, 18), (Stats.BaseAgility, 8), (Stats.BaseVitality, 4)]),
-        new(BotClassNumbers.RageFighterNumber, ["ThietQuyen", "ManhHo"], [(Stats.BaseStrength, 12), (Stats.BaseVitality, 9), (Stats.BaseAgility, 5), (Stats.BaseEnergy, 4)]),
+        new(BotClassNumbers.FairyElfNumber, ["NgocLan", "ThuyLinh"], new(new(5, 4), 14), [(Stats.BaseEnergy, 18), (Stats.BaseAgility, 7), (Stats.BaseVitality, 3), (Stats.BaseStrength, 2)]),
+        new(BotClassNumbers.DarkKnightNumber, ["ThienLong", "HungDung"], new(new(10, 0), 1), [(Stats.BaseStrength, 14), (Stats.BaseAgility, 8), (Stats.BaseVitality, 7), (Stats.BaseEnergy, 1)]),
+        new(BotClassNumbers.DarkLordNumber, ["LongVuong", "HacVuong"], new(new(10, 2), 25), [(Stats.BaseStrength, 15), (Stats.BaseAgility, 6), (Stats.BaseVitality, 4), (Stats.BaseLeadership, 3), (Stats.BaseEnergy, 2)]),
+        new(BotClassNumbers.DarkWizardNumber, ["BachVan", "MinhTri"], new(new(5, 5), 3), [(Stats.BaseEnergy, 17), (Stats.BaseAgility, 7), (Stats.BaseVitality, 4), (Stats.BaseStrength, 2)]),
+        new(BotClassNumbers.RageFighterNumber, ["ThietQuyen", "ManhHo"], new(new(32, 0), 59), [(Stats.BaseStrength, 12), (Stats.BaseVitality, 9), (Stats.BaseAgility, 5), (Stats.BaseEnergy, 4)]),
     ];
 
     private static readonly string[] FemaleNameStarts = ["Ngoc", "Thuy", "Kim", "Bich", "Hong", "Thu", "My", "Thanh", "Bao", "Tuyet"];
@@ -85,13 +80,24 @@ internal sealed class BotExtraAccountPreparer
         character.Attributes.First(a => a.Definition == Stats.Level).Value = level;
         character.Experience = this._gameContext.ExperienceTable[level];
         character.InventoryExtensions = BotGenerator.BotInventoryExtensions;
-        character.Inventory!.Money = StartMoney;
+        character.Inventory!.Money = Math.Clamp(configuration.ExtraAccountsStartZen, 0, this._gameContext.Configuration.MaximumInventoryMoney);
         DistributeStatPoints(character, build, configuration.ExtraAccountsStatPoints);
         BotGenerator.LearnClassSkills(context, this._gameContext.Configuration, character, characterClass, level);
 
         var gear = new BotStarterGearEquipper(context, this._gameContext.Configuration, character, BotStartupProfile.For(false).StarterItemLevel);
-        gear.EquipWeapon();
-        gear.EquipArmorSet();
+        if (build.Gear.TryEquip(context, this._gameContext.Configuration, character))
+        {
+            if (character.Inventory.Items.Any(i => i.ItemSlot == InventoryConstants.RightHandSlot))
+            {
+                gear.AddAmmunition();
+            }
+        }
+        else
+        {
+            gear.EquipWeapon();
+            gear.EquipArmorSet();
+        }
+
         gear.AddPotions();
 
         account.Vault ??= context.CreateNew<ItemStorage>();
@@ -200,6 +206,7 @@ internal sealed class BotExtraAccountPreparer
     /// </summary>
     /// <param name="ClassNumber">The number of the class.</param>
     /// <param name="Names">The preferred names.</param>
+    /// <param name="Gear">The gear.</param>
     /// <param name="StatWeights">How the stat points are split.</param>
-    private sealed record Build(byte ClassNumber, string[] Names, (AttributeDefinition Stat, int Weight)[] StatWeights);
+    private sealed record Build(byte ClassNumber, string[] Names, BotPreparedGear Gear, (AttributeDefinition Stat, int Weight)[] StatWeights);
 }

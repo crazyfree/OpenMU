@@ -220,6 +220,21 @@ public sealed class BotManager
     }
 
     /// <summary>
+    /// Stops all bots of the extra accounts, because they play on another game server.
+    /// </summary>
+    /// <param name="gameContext">The game context.</param>
+    public async ValueTask StopExtraAccountsAsync(IGameContext gameContext)
+    {
+        foreach (var bot in this._bots.Values.ToList())
+        {
+            if (bot.ExtraAccountLoginName is { } loginName)
+            {
+                await this.RemoveExtraAccountAsync(gameContext, bot, loginName).ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>
     /// Stops and removes all currently active bots.
     /// </summary>
     /// <returns>The task.</returns>

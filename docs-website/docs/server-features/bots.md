@@ -90,10 +90,13 @@ The *Bots* feature plugin, in the "Feature Plugins" section of the
 - **`Extra accounts to animate`** — comma separated login names of existing
   accounts, which are animated in addition to the generated population. See
   [Extra accounts](#extra-accounts).
+- **`Extra accounts game server`** — the id of the game server on which the extra
+  accounts play. The default is 0, usually the first one.
 - **`Prepare extra accounts`** — creates a character for each extra account which has
   none. Off by default. See [Prepared characters](#prepared-characters).
-- **`Extra accounts start level`** and **`Extra accounts stat points`** — the level
-  (180) and the stat points (3000) of these characters.
+- **`Extra accounts start level`**, **`Extra accounts stat points`** and
+  **`Extra accounts start Zen`** — the level (180), the stat points (3000) and the
+  Zen (100,000,000) of these characters.
 - **`Extra accounts use jewels`** — the extra accounts upgrade their gear with
   jewels. Off by default.
 - **`Extra accounts sell excellent items`** — the extra accounts sell excellent and
@@ -114,15 +117,17 @@ The *Bots* feature plugin, in the "Feature Plugins" section of the
 
 An extra account is an ordinary account of a player whose character is played by
 a bot while nobody is logged in. The bot plays the character in the **first used
-slot** of the account; the other characters stay offline. One game server
-animates all extra accounts, and the presence rotation leaves them alone. An
+slot** of the account; the other characters stay offline. All extra accounts play
+on the game server whose id is set as `Extra accounts game server`. When it's changed,
+the bots log out and continue on the other server within about two minutes. The
+presence rotation leaves them alone. An
 account which is added to the list starts within about a minute; one which is
 removed from it keeps playing until the feature gets disabled and enabled again.
 
 The owner can log in at any time, on every game server: the bot stops and saves
 first, so the character is never played twice. It takes over again within about
-a minute after the owner logged out, but not earlier than 2 minutes after it stopped. An `/offlevel` session of the account keeps
-the bot away in the same way.
+a minute after the owner logged out, but not earlier than 2 minutes after it stopped.
+An `/offlevel` session of the account keeps the bot away in the same way.
 
 These characters belong to a player, so the bot decides less for them: it doesn't
 spend their stat points, doesn't pick up skill orbs and scrolls, and casts only
@@ -168,9 +173,11 @@ When the bot of an account without any character starts, the server first create
   equal numbers. Ten accounts result in two parties with one of each.
 - From level 150, a class with a second generation starts as that one, e.g. as Soul Master.
 - The stat points are spent for the role: the elf gets mostly energy, for example.
-- The character knows the skills and buffs which it could have learned at its level. It
-  wears a basic weapon and armor set, and has potions, 1,000,000 Zen and all inventory
-  extensions.
+- The character knows the skills and buffs which it could have learned at its level.
+- It wears a mid-level weapon and armor set +6 with luck, an additional option of +12
+  and the weapon skill, but without excellent options. When its level or stats are too
+  low for that, it gets a basic set instead.
+- It has potions and all inventory extensions.
 - The names are Vietnamese names without diacritics.
 
 An account which has a character is never changed. As long as the option is on, an

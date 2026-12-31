@@ -139,6 +139,24 @@ internal sealed class BotStarterGearEquipper
         this.AddPotionStack(6, (byte)(InventoryConstants.EquippableSlotsCount + 1)); // Large Mana Potion, second backpack slot
     }
 
+    /// <summary>
+    /// Adds the arrows for an equipped bow.
+    /// </summary>
+    public void AddAmmunition()
+    {
+        var arrows = this._configuration.Items.FirstOrDefault(d => d.Group == 4 && d.Number == 15);
+        if (arrows is null)
+        {
+            return;
+        }
+
+        var item = this._context.CreateNew<Item>();
+        item.Definition = arrows;
+        item.Durability = 255;
+        item.ItemSlot = InventoryConstants.LeftHandSlot;
+        this._inventory.Items.Add(item);
+    }
+
     private void EquipArmorPiece(byte slot, int group, int number)
     {
         var definition = this._configuration.Items.FirstOrDefault(d => d.Group == group && d.Number == number);
@@ -162,21 +180,6 @@ internal sealed class BotStarterGearEquipper
         item.Level = this._starterItemLevel;
         item.Durability = definition.Durability;
         item.ItemSlot = slot;
-        this._inventory.Items.Add(item);
-    }
-
-    private void AddAmmunition()
-    {
-        var arrows = this._configuration.Items.FirstOrDefault(d => d.Group == 4 && d.Number == 15);
-        if (arrows is null)
-        {
-            return;
-        }
-
-        var item = this._context.CreateNew<Item>();
-        item.Definition = arrows;
-        item.Durability = 255;
-        item.ItemSlot = InventoryConstants.LeftHandSlot;
         this._inventory.Items.Add(item);
     }
 

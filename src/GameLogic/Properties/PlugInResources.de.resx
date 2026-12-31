@@ -1383,6 +1383,12 @@
   <data name="BotConfiguration_ProofOfConceptAccounts_Description" xml:space="preserve">
     <value>Kommagetrennte Anmeldenamen bestehender Konten, die zusätzlich zur generierten Population als Bots belebt werden.</value>
   </data>
+  <data name="BotConfiguration_ExtraAccountsServerId_Name" xml:space="preserve">
+    <value>Spielserver der zusätzlichen Konten</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsServerId_Description" xml:space="preserve">
+    <value>Die Id des Spielservers, auf dem die zusätzlichen Konten spielen, z.B. 0 oder 1. Nach einer Änderung wechseln sie innerhalb von etwa zwei Minuten.</value>
+  </data>
   <data name="BotConfiguration_PrepareExtraAccounts_Name" xml:space="preserve">
     <value>Zusätzliche Konten vorbereiten</value>
   </data>
@@ -1400,6 +1406,12 @@
   </data>
   <data name="BotConfiguration_ExtraAccountsStatPoints_Description" xml:space="preserve">
     <value>Die Statuspunkte, die für die durch 'Zusätzliche Konten vorbereiten' erstellten Charaktere verteilt werden, zusätzlich zu den Grundwerten der Klasse.</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStartZen_Name" xml:space="preserve">
+    <value>Start-Zen der zusätzlichen Konten</value>
+  </data>
+  <data name="BotConfiguration_ExtraAccountsStartZen_Description" xml:space="preserve">
+    <value>Das Zen der Charaktere, die durch 'Zusätzliche Konten vorbereiten' erstellt werden.</value>
   </data>
   <data name="BotConfiguration_ExtraAccountsUseJewels_Name" xml:space="preserve">
     <value>Zusätzliche Konten verwenden Juwelen</value>

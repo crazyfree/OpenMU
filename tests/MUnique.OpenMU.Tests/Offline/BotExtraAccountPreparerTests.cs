@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Tests.Offline;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
@@ -15,6 +16,7 @@ using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.PlugIns;
+using Moq;
 
 /// <summary>
 /// Tests for the <see cref="BotExtraAccountPreparer"/>, with the data of season 6.
@@ -109,10 +111,10 @@ public class BotExtraAccountPreparerTests
     /// <param name="index">The index of the account, which determines the class.</param>
     /// <param name="mainPoints">The expected points of the main stat.</param>
     /// <param name="buffs">The numbers of the expected buffs.</param>
-    [TestCase(0, 2000, new short[] { 26, 27, 28 }, TestName = "PreparedElf")]
+    [TestCase(0, 1800, new short[] { 26, 27, 28 }, TestName = "PreparedElf")]
     [TestCase(2, 1400, new short[] { 48 }, TestName = "PreparedKnight")]
     [TestCase(3, 1500, new short[] { 64 }, TestName = "PreparedLord")]
-    [TestCase(4, 1800, new short[] { 16 }, TestName = "PreparedWizard")]
+    [TestCase(4, 1700, new short[] { 16 }, TestName = "PreparedWizard")]
     [TestCase(5, 1200, new short[] { 266, 267, 268 }, TestName = "PreparedFighter")]
     public async ValueTask PreparesCharacterAsync(int index, int mainPoints, short[] buffs)
     {
@@ -130,7 +132,7 @@ public class BotExtraAccountPreparerTests
         Assert.That(spent.Sum(), Is.EqualTo(StatPoints));
         Assert.That(spent.Max(), Is.EqualTo(mainPoints));
         Assert.That(character.LevelUpPoints, Is.Zero);
-        Assert.That(character.Inventory!.Money, Is.EqualTo(1_000_000));
+        Assert.That(character.Inventory!.Money, Is.EqualTo(100_000_000));
         Assert.That(character.Attributes.Single(a => a.Definition == Stats.Level).Value, Is.EqualTo(180));
         Assert.That(character.Experience, Is.EqualTo(this._gameContext.ExperienceTable[180]));
 
@@ -139,6 +141,76 @@ public class BotExtraAccountPreparerTests
         Assert.That(character.Inventory!.Items.Select(i => (int)i.ItemSlot), Is.SupersetOf(new[] { 3, 4, 6 }));
         Assert.That(character.Inventory.Items.Any(i => i.ItemSlot == InventoryConstants.LeftHandSlot || i.ItemSlot == InventoryConstants.RightHandSlot), Is.True);
         Assert.That(character.Inventory.Items.Select(i => i.ItemSlot), Is.Unique);
+
+        var gear = character.Inventory.Items.Where(i => i.ItemSlot < InventoryConstants.EquippableSlotsCount && !i.Definition!.IsAmmunition).ToList();
+        Assert.That(gear.Select(i => i.Level), Is.All.EqualTo(6));
+        foreach (var item in gear)
+        {
+            Assert.That(
+                item.ItemOptions.Select(o => (o.ItemOption!.OptionType, o.Level)),
+                Is.EquivalentTo(new[] { (ItemOptionTypes.Luck, 0), (ItemOptionTypes.Option, 3) }),
+                item.Definition!.Name.ToString());
+            Assert.That(item.HasSkill, Is.EqualTo(item.Definition.Skill is not null));
+        }
+    }
+
+    /// <summary>
+    /// A character which is too weak for the better gear gets the basic one.
+    /// </summary>
+    [Test]
+    public async ValueTask WeakCharacterGetsBasicGearAsync()
+    {
+        this._configuration.ExtraAccountsStatPoints = 0;
+        this._configuration.ExtraAccountsStartLevel = 1;
+
+        var character = await this.PrepareAsync("extra1").ConfigureAwait(false);
+
+        Assert.That(character!.CharacterClass!.Number, Is.EqualTo(8));
+        Assert.That(character.Inventory!.Items.Single(i => i.ItemSlot == InventoryConstants.RightHandSlot).Definition!.Number, Is.Zero);
+        Assert.That(character.Inventory.Items.SelectMany(i => i.ItemOptions), Is.Empty);
+        Assert.That(character.Inventory.Items.Select(i => i.ItemSlot), Is.Unique);
+    }
+
+    /// <summary>
+    /// The bots only play on the configured game server.
+    /// </summary>
+    /// <param name="serverId">The id of the game server.</param>
+    /// <param name="configuredId">The configured id.</param>
+    /// <param name="expected">Whether they're expected to play there.</param>
+    [TestCase(0, 0, true)]
+    [TestCase(1, 0, false)]
+    [TestCase(0, 1, false)]
+    [TestCase(1, 1, true)]
+    public void PlaysOnConfiguredServer(byte serverId, int configuredId, bool expected)
+    {
+        var server = new Mock<IGameServerContext>();
+        server.SetupGet(s => s.Id).Returns(serverId);
+        this._configuration.ExtraAccountsServerId = configuredId;
+
+        Assert.That(BotFeaturePlugIn.IsServerOfExtraAccounts(server.Object, this._configuration), Is.EqualTo(expected));
+    }
+
+    /// <summary>
+    /// When they play on another game server from now on, their bots are stopped and can be started again at once.
+    /// </summary>
+    [Test]
+    public async ValueTask LeavesServerAsync()
+    {
+        var manager = new BotManager();
+        try
+        {
+            await manager.SpawnExtraAccountAsync(this._gameContext, "extra1").ConfigureAwait(false);
+
+            await manager.StopExtraAccountsAsync(this._gameContext).ConfigureAwait(false);
+
+            Assert.That(manager.BotCount, Is.Zero);
+            Assert.That(this._gameContext.OfflinePlayerManager.OfflinePlayers, Is.Empty);
+            Assert.That(await manager.SpawnExtraAccountAsync(this._gameContext, "extra1").ConfigureAwait(false), Is.True);
+        }
+        finally
+        {
+            await manager.StopAllAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>

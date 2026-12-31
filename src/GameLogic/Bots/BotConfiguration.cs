@@ -133,6 +133,13 @@ public class BotConfiguration
     public string ProofOfConceptAccounts { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the id of the game server on which the bots of the <see cref="ProofOfConceptAccounts"/> play.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsServerId_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsServerId_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    [Range(0, byte.MaxValue)]
+    public int ExtraAccountsServerId { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether a character is created for each of the <see cref="ProofOfConceptAccounts"/>
     /// which has none. The classes are chosen so that they result in balanced parties.
     /// </summary>
@@ -152,6 +159,13 @@ public class BotConfiguration
     [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStatPoints_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStatPoints_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
     [Range(0, 100000)]
     public int ExtraAccountsStatPoints { get; set; } = 3000;
+
+    /// <summary>
+    /// Gets or sets the Zen of the characters which are created by <see cref="PrepareExtraAccounts"/>.
+    /// </summary>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStartZen_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.BotConfiguration_ExtraAccountsStartZen_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    [Range(0, int.MaxValue)]
+    public int ExtraAccountsStartZen { get; set; } = 100_000_000;
 
     /// <summary>
     /// Gets or sets a value indicating whether the bots of the <see cref="ProofOfConceptAccounts"/> may upgrade
